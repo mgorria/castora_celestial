@@ -19,7 +19,9 @@
     '2026-11-02': 18, '2026-11-03': 23, '2026-11-04': 31, '2026-11-05': 43,
     '2026-11-06': 8, '2026-11-07': 12, '2026-11-08': 10,
     '2026-11-09': 18, '2026-11-10': 26, '2026-11-11': 58, '2026-11-12': 67,
-    '2026-11-13': 76
+    '2026-11-13': 76,
+    '2026-11-28': 40, '2026-11-29': 55, '2026-11-30': 70,
+    '2026-12-01': 80, '2026-12-02': 70, '2026-12-03': 55, '2026-12-04': 40
   };
   const orbits = [
     { limit: 30, outlook: 'quiet', signal: 'Órbita exterior' },
@@ -41,10 +43,10 @@
       const date = new Date(firstDay + index * 86400000), iso = date.toISOString().slice(0, 10);
       const dayNumber = Math.floor(date.getTime() / 86400000);
       const weekend = [0, 6].includes(date.getUTCDay());
-      // After the confirmed visit, every future date keeps a small, stable signal.
-      const chance = iso >= '2026-11-14'
+      // Planned windows take priority; other post-visit dates keep a quiet signal.
+      const chance = visitSignals[iso] ?? (iso >= '2026-11-14'
         ? (dayNumber * 17 % 21 + 21) % 21
-        : visitSignals[iso] ?? (22 + (dayNumber * 17 % 33 + 33) % 33 + (weekend ? 10 : 0));
+        : (22 + (dayNumber * 17 % 33 + 33) % 33 + (weekend ? 10 : 0)));
       const orbit = orbits.find(item => chance < item.limit);
       return { iso, weekday: index === 0 ? 'Hoy' : weekday.format(date).replace('.', ''), dateLabel: shortDate.format(date).replace('.', ''), chance, signal: orbit.signal, outlook: orbit.outlook };
     });
