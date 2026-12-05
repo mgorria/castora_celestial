@@ -6,95 +6,79 @@
     {
       "id": "winter26-01",
       "release_at": "2026-12-05T00:00:00+01:00",
-      "title": "Las vocales desaparecidas",
+      "title": "Un sitio sin dirección",
       "lines": [
-        "Le he dado un mordisco a esta palabra. Solo han desaparecido las vocales.",
-        "C_R__S_D_D",
-        "Cada raya guarda una vocal. ¿Qué palabra falta?",
-        "Es lo que te hace querer saber qué habrá en el siguiente sobre. Muuu, a mí me sobra."
+        "Vengo de un sitio al que ya has ido, aunque no sabrías ponerlo en un mapa.",
+        "Estos siete sobres hablan de la misma cosa. No esperes que te diga cómo se llama.",
+        "He intentado señalar el camino con una pezuña. Ahora hay purpurina en una provincia equivocada."
       ],
-      "hint": "Empieza por CURI y termina por SIDAD.",
-      "solution": "CURIOSIDAD"
+      "hint": "Quizá no llegaste allí desplazándote. No hace falta que busques un destino de vacaciones."
     },
     {
       "id": "winter26-02",
       "release_at": "2026-12-08T00:00:00+01:00",
-      "title": "Una ruta diminuta",
+      "title": "Una sospecha conocida",
       "lines": [
-        "He dibujado un camino de pezuña. Empieza en la V.",
-        "Da dos pasos a la derecha y dos hacia abajo; lee también la letra de salida.",
-        "V · I · A",
-        "M · U · J",
-        "B · O · E",
-        "¿Qué palabra has recorrido?"
+        "Hay cosas que se reconocen antes de saber qué son.",
+        "Si eso te ocurre conmigo, no será del todo casualidad.",
+        "Mi consejo profesional es poner cara de sorpresa de todas formas. Yo llevo ensayando desde el desayuno. Muuu."
       ],
-      "hint": "Lee la fila superior y sigue bajando por la última columna.",
-      "solution": "VIAJE"
+      "hint": "Reconocer no siempre significa haber visto exactamente lo mismo."
     },
     {
       "id": "winter26-03",
       "release_at": "2026-12-11T00:00:00+01:00",
-      "title": "El establo no tiene la exclusiva",
+      "title": "Lo que faltaba en la lista",
       "lines": [
-        "Sirvo para ponerse a salvo o encontrar calma.",
-        "Puedo ser un lugar, una persona o algo que te hace sentir en casa.",
-        "No siempre tengo paredes.",
-        "¿Qué palabra de siete letras soy? Mi establo se ha puesto celoso."
+        "Para acercarme, alguien tuvo que prestar atención a cosas que no se apuntan en una lista.",
+        "Una lista habría sido bastante más cómoda, pero se habría dejado lo importante.",
+        "La mía solo pone: no decirlo, no decirlo, no decirlo. En la cuarta línea hay una mancha de merienda."
       ],
-      "hint": "Empieza por RE y termina por FUGIO.",
-      "solution": "REFUGIO"
+      "hint": "Piensa en lo que alguien puede aprender de ti sin hacerte una pregunta."
     },
     {
       "id": "winter26-04",
       "release_at": "2026-12-14T00:00:00+01:00",
-      "title": "Una excusa con principio",
+      "title": "La medida equivocada",
       "lines": [
-        "Puedo ser real o inventada.",
-        "Tengo un principio y un final; pueden contarme, escucharme y recordarme.",
-        "Soy una palabra de ocho letras. ¿Quién soy?",
-        "La excusa que estoy preparando para la purpurina también podría ser una. ¿Muuu, yo?"
+        "Lo que a otros les parecería pequeño puede ser aquí lo más importante.",
+        "Mi tamaño no te va a ayudar a resolver este asunto.",
+        "He retirado la cinta métrica de la investigación. Me estaba midiendo la barriga y eso era completamente innecesario."
       ],
-      "hint": "Cuando alguien empieza con “Érase una vez”, va a contarte una.",
-      "solution": "HISTORIA"
+      "hint": "Un detalle puede ocupar muy poco y significar mucho."
     },
     {
       "id": "winter26-05",
       "release_at": "2026-12-17T00:00:00+01:00",
-      "title": "Cinco letras y una mancha",
+      "title": "Antes de existir",
       "lines": [
-        "Soy líquida y dejo trazos; cuando me seco, puedo quedarme contando cosas.",
-        "Mi nombre se ha desparramado: A · T · I · N · T.",
-        "Reordena las cinco letras.",
-        "Y no mires mi pezuña. Esa mancha está bajo investigación."
+        "Una parte de mí ya estaba aquí cuando todavía no había nada que envolver.",
+        "Por eso no sabría decirte qué día empezó todo.",
+        "Me han pedido una fecha exacta. He contestado con un MUUU muy largo y he salido andando despacito."
       ],
-      "hint": "Las dos T ocupan el primer y el cuarto lugar.",
-      "solution": "TINTA"
+      "hint": "Hay cosas que empiezan bastante antes de que alguien piense en regalarlas."
     },
     {
       "id": "winter26-06",
       "release_at": "2026-12-19T00:00:00+01:00",
-      "title": "La bola sospechosa",
+      "title": "La pregunta del cajón",
       "lines": [
-        "Puedo ser reciclado y guardar una carta, un dibujo o una lista.",
-        "Si me doblas, hago pliegues; si me arrugas, una bola.",
-        "¿Qué material soy? Tiene cinco letras.",
-        "Yo estaba probando lo de la bola. Por rigor científico, muuu."
+        "Mi sitio quizá no sea donde se guarda lo nuevo, sino donde se conserva lo que importa.",
+        "No hace falta que prepares un cajón. Era una sospecha, no una instrucción de mobiliario.",
+        "Yo he preparado una merienda. Tampoco era una instrucción, pero me pareció prudente."
       ],
-      "hint": "Puede ser de regalo, de periódico o de carta.",
-      "solution": "PAPEL"
+      "hint": "Guardar algo y querer conservarlo no siempre son la misma cosa."
     },
     {
       "id": "winter26-07",
       "release_at": "2026-12-21T00:00:00+01:00",
-      "title": "El último sobre",
+      "title": "El falso estreno",
       "lines": [
-        "Tenemos hojas que no se riegan y lomo sin patas.",
-        "Por dentro guardamos historias.",
-        "¿Qué somos? Seis letras; la última es S.",
-        "Este es mi último sobre. El nombre y el momento siguen bajo secreto de pezuña. ¡Muuu!"
+        "Parecerá que llego por primera vez.",
+        "Eso es solo lo que dirá el envoltorio.",
+        "Hasta aquí llega mi colaboración con la investigación. El resto lo sabrás cuando toque. Tengo la boca MUUU cerrada."
       ],
-      "hint": "En singular son cinco letras y empieza por LI.",
-      "solution": "LIBROS"
+      "hint": "Vuelve al primer sobre. Quizá venir y volver se parezcan más de lo que parecía."
     }
   ]
 }
