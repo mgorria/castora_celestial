@@ -29,6 +29,7 @@ from telegram.request import HTTPXRequest
 
 import database
 from character_voice import has_out_of_character_language
+from private_context import context_for
 from salchicher import Salchicher
 from vaca import Vaca
 from vaca_campaigns import VacaCampaigns
@@ -1326,15 +1327,20 @@ async def court_defense_callback(update: Update, context: ContextTypes.DEFAULT_T
 
     await query.answer("Estrategia incorporada al acta.")
     await database.add_court_message(case_id, accused, f"[Estrategia de defensa] {style}")
+    private_context = None
     try:
         precedents = await database.get_recent_court_precedents(3)
+        private_context = context_for(query.message.chat_id, "corte") if accused == "patita" else ""
         interrogation = await generate_court_interrogation(
             case_id=case_id,
             accusation=case["accusation"],
             accused=accused,
             defense_style=style,
             precedents=precedents,
+            private_context=private_context,
         )
+        if accused == "patita" and context_for(query.message.chat_id, "corte") != private_context:
+            return
         question = interrogation["question"]
     except Exception as exc:
         logger.exception("No se pudo generar interrogatorio de la Corte")
@@ -1344,6 +1350,9 @@ async def court_defense_callback(update: Update, context: ContextTypes.DEFAULT_T
         )
 
     await database.add_court_message(case_id, "court", question)
+    if (private_context is not None and accused == "patita"
+            and context_for(query.message.chat_id, "corte") != private_context):
+        return
     await query.message.reply_text(question)
     if accused == "admin":
         await query.message.reply_text("Responde con /alegar <texto> para presentar defensa.")
@@ -2413,6 +2422,7 @@ async def process_court_buffer(buffer_key: str) -> None:
     messages = await database.get_court_messages(case["id"])
     try:
         precedents = await database.get_recent_court_precedents(5)
+        private_context = context_for(chat_id, "corte")
         decision = await generate_court_reply(
             case_id=case["id"],
             accusation=case["accusation"],
@@ -2420,7 +2430,10 @@ async def process_court_buffer(buffer_key: str) -> None:
             new_allegations=new_messages,
             new_allegations_sender=allegation_sender,
             precedents=precedents,
+            private_context=private_context,
         )
+        if context_for(chat_id, "corte") != private_context:
+            return
     except Exception as exc:
         logger.exception("No se pudo generar respuesta de la Corte")
         await centralita_app.bot.send_message(
@@ -2431,6 +2444,8 @@ async def process_court_buffer(buffer_key: str) -> None:
 
     reply = decision["reply"]
     await court_app.bot.send_chat_action(chat_id, ChatAction.TYPING)
+    if context_for(chat_id, "corte") != private_context:
+        return
     await court_app.bot.send_message(chat_id=chat_id, text=reply)
     append_history("corte", "out", reply)
     await database.add_court_message(case["id"], "court", reply)
@@ -2558,6 +2573,7 @@ async def process_auto_reply_buffer(buffer_key: str) -> None:
             narrator="Mimosuga",
             telegram_user_id=int(buffer["chat_id"]),
         )
+        private_context = context_for(int(buffer["chat_id"]), "mimosuga")
         draft = await generate_soft_mimosuga_reply(
             incoming_messages=messages,
             recent_history=recent_history,
@@ -2566,7 +2582,11 @@ async def process_auto_reply_buffer(buffer_key: str) -> None:
             previous_date=day_context["previous_date"],
             is_first_message_today=bool(buffer.get("first_message_today")),
             latest_story=latest_story,
+            private_context=private_context,
         )
+        if context_for(int(buffer["chat_id"]), "mimosuga") != private_context:
+            # A revoked or replaced private fact cannot survive an in-flight reply.
+            return
     except Exception as exc:
         logger.exception("No se pudo generar borrador automatico de Mimosuga")
         detail = str(exc)

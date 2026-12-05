@@ -155,6 +155,45 @@ class VacaTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.bot.session(1)["wishes"], [])
         self.notify.assert_not_awaited()
 
+    async def test_private_context_is_bound_to_the_actual_recipient(self):
+        def private(chat_id, animal):
+            self.assertEqual(animal, "vaca")
+            return "SYNTHETIC_ACHIEVEMENT" if chat_id == 1 else ""
+        with patch("vaca.context_for", side_effect=private), \
+                patch("vaca.generate_vaca_reply", AsyncMock(return_value=answer())) as model:
+            await self.bot.receive(update("Hola", user_id=1), None)
+            await self.finish()
+            self.assertEqual(model.call_args.kwargs, {"private_context": "SYNTHETIC_ACHIEVEMENT"})
+            await self.bot.receive(update("Hola", user_id=2), None)
+            await self.finish()
+            self.assertNotIn("SYNTHETIC_ACHIEVEMENT", str(model.call_args))
+        self.assertNotIn("SYNTHETIC_ACHIEVEMENT", str(self.data))
+        self.notify.assert_not_awaited()
+
+    async def test_revoked_private_context_discards_an_inflight_answer(self):
+        started, release = asyncio.Event(), asyncio.Event()
+        current_context = ["SYNTHETIC_ACHIEVEMENT"]
+        calls = []
+
+        async def generate(history, wishes, anticipation, **kwargs):
+            calls.append(kwargs)
+            if len(calls) == 1:
+                started.set()
+                await release.wait()
+                return answer("OBSOLETE_PRIVATE_REPLY")
+            return answer("Qué alegría verte, Patita.")
+
+        with patch("vaca.context_for", side_effect=lambda *args: current_context[0]), \
+                patch("vaca.generate_vaca_reply", generate):
+            await self.bot.receive(update("Hola"), None)
+            await asyncio.wait_for(started.wait(), 1)
+            current_context[0] = ""
+            release.set()
+            await self.finish()
+        self.assertEqual(calls, [{"private_context": "SYNTHETIC_ACHIEVEMENT"}, {}])
+        self.assertNotIn("OBSOLETE_PRIVATE_REPLY", str(self.send.call_args_list))
+        self.send.assert_awaited_once_with(1, "Qué alegría verte, Patita.")
+
     async def test_invalid_operation_batch_is_atomic(self):
         good = operation()
         bad = operation(action="remove", identity="w999", name="", evidence="quiero zapatillas")

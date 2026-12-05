@@ -13,6 +13,7 @@ from telegram.ext import ContextTypes
 from salchicher_service import CARE, EMERGENCY_TEXT, generate_care_reply, urgent_signal, _answered_in_current
 from salchicher_copy import REPLIES, retired_automatic_message, select_reply, reply_style_ids, reply_style_history
 from salchicher_vademecum import recipe_style_ids, recipe_style_history
+from private_context import greeting_for
 
 logger = logging.getLogger("control-castora.salchicher")
 RETENTION_SECONDS = 48 * 60 * 60
@@ -422,9 +423,11 @@ class Salchicher:
                 history = session["history"]
                 style_history = self._style_history(chat_id)
                 asked = list(dict.fromkeys(session["asked"] + session.get("answered", [])))
+                private_greeting = greeting_for(chat_id, "salchicher")
+                private_arguments = {"private_greeting": private_greeting} if private_greeting else {}
                 try:
                     reply, questions = await asyncio.wait_for(
-                        generate_care_reply(history, asked, style_history=style_history), timeout=70,
+                        generate_care_reply(history, asked, style_history=style_history, **private_arguments), timeout=70,
                     )
                 except Exception as exc:
                     # Do not log health text, model bodies, or provider exception messages.
@@ -437,6 +440,8 @@ class Salchicher:
                         or current.get("session_id") != session_id):
                     return
                 if current["version"] != version:
+                    continue
+                if greeting_for(chat_id, "salchicher") != private_greeting:
                     continue
                 # Reserve before sending: a restart/ambiguous timeout must not repeat the message.
                 current["pending"] = False

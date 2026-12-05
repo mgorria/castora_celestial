@@ -1,116 +1,100 @@
 {
-  "id": "seven-seals-2026",
-  "finale_at": "2026-11-22T00:00:00+01:00",
+  "id": "winter-post-2026-02",
+  "finale_at": "2026-12-21T00:00:00+01:00",
   "expires_at": "2027-01-11T00:00:00+01:00",
   "entries": [
     {
-      "id": "01",
-      "release_at": "2026-11-01T00:00:00+01:00",
-      "title": "Lo que no se cruza",
+      "id": "winter26-01",
+      "release_at": "2026-12-05T00:00:00+01:00",
+      "title": "Las vocales desaparecidas",
       "lines": [
-        "Seis voces custodian una entrada.",
-        "Ninguna atraviesa su propio reflejo.",
-        "Una despedida jamás pierde su principio.",
-        "",
-        "Entre la cerradura y el deseo tiembla una lámpara.",
-        "Si te pierdes, no preguntes al norte: escucha al agua.",
-        "Por mucho que avances, siempre te precede un rumor.",
-        "En el sitio donde falta una puerta, respira una brasa.",
-        "Justo al borde del sueño, no queda más que memoria.",
-        "Otra luz espera quieta tras el último universo."
+        "Le he dado un mordisco a esta palabra. Solo han desaparecido las vocales.",
+        "C_R__S_D_D",
+        "Cada raya guarda una vocal. ¿Qué palabra falta?",
+        "Es lo que te hace querer saber qué habrá en el siguiente sobre. Muuu, a mí me sobra."
       ],
-      "hint": "Las cabezas de las seis voces te dirán cómo mirar. De sus últimas palabras, conserva sólo el nacimiento. El reflejo decide desde qué extremo escucharlas."
+      "hint": "Empieza por CURI y termina por SIDAD.",
+      "solution": "CURIOSIDAD"
     },
     {
-      "id": "02",
-      "release_at": "2026-11-04T00:00:00+01:00",
-      "title": "Lo que no vuelve",
+      "id": "winter26-02",
+      "release_at": "2026-12-08T00:00:00+01:00",
+      "title": "Una ruta diminuta",
       "lines": [
-        "Sólo sobreviven quienes no encuentran a su doble.",
-        "El orden pertenece a las mesas, no a sus huéspedes.",
-        "Un mismo huésped no puede despedirse dos veces.",
-        "",
-        "CENA · CAN",
-        "SALTO · ALTO",
-        "PRISA · RISA",
-        "PERA · PAR",
-        "ARCO · OCA",
-        "ALMA · MAL"
+        "He dibujado un camino de pezuña. Empieza en la V.",
+        "Da dos pasos a la derecha y dos hacia abajo; lee también la letra de salida.",
+        "V · I · A",
+        "M · U · J",
+        "B · O · E",
+        "¿Qué palabra has recorrido?"
       ],
-      "hint": "En cada mesa, la palabra de la derecha reclama sus letras a la de la izquierda. Tacha una por una: una aparición sólo puede pagarse una vez. Lee lo que sobre."
+      "hint": "Lee la fila superior y sigue bajando por la última columna.",
+      "solution": "VIAJE"
     },
     {
-      "id": "03",
-      "release_at": "2026-11-07T00:00:00+01:00",
-      "title": "El desvío",
+      "id": "winter26-03",
+      "release_at": "2026-12-11T00:00:00+01:00",
+      "title": "El establo no tiene la exclusiva",
       "lines": [
-        "La segunda palabra me hizo avanzar.",
-        "Cada una de sus letras valía un paso; todas pesaban lo mismo.",
-        "Mi sendero vuelve a empezar donde termina.",
-        "Mi alfabeto olvidó la Ñ.",
-        "Encuéntrame regresando por donde vine.",
-        "",
-        "YORKTIOU"
+        "Sirvo para ponerse a salvo o encontrar calma.",
+        "Puedo ser un lugar, una persona o algo que te hace sentir en casa.",
+        "No siempre tengo paredes.",
+        "¿Qué palabra de siete letras soy? Mi establo se ha puesto celoso."
       ],
-      "hint": "La respuesta del segundo sobre mide el desvío. Cuenta sus letras y retrocede ese número en A–Z desde cada letra del mensaje. Antes de A, espera Z."
+      "hint": "Empieza por RE y termina por FUGIO.",
+      "solution": "REFUGIO"
     },
     {
-      "id": "04",
-      "release_at": "2026-11-10T00:00:00+01:00",
-      "title": "Desde el otro lado",
+      "id": "winter26-04",
+      "release_at": "2026-12-14T00:00:00+01:00",
+      "title": "Una excusa con principio",
       "lines": [
-        "Siete voces; una distancia justa.",
-        "Quien camina igual hacia ambos bordes no llega a ninguno.",
-        "La puerta te observa desde el otro lado.",
-        "",
-        "MAR · PINOS · PAZ · ASTRO · LUNAS · CIELO · AVE"
+        "Puedo ser real o inventada.",
+        "Tengo un principio y un final; pueden contarme, escucharme y recordarme.",
+        "Soy una palabra de ocho letras. ¿Quién soy?",
+        "La excusa que estoy preparando para la purpurina también podría ser una. ¿Muuu, yo?"
       ],
-      "hint": "En cada voz hay una letra equidistante de sus extremos. Reúne las siete. La puerta las lee desde el lado opuesto al tuyo."
+      "hint": "Cuando alguien empieza con “Érase una vez”, va a contarte una.",
+      "solution": "HISTORIA"
     },
     {
-      "id": "05",
-      "release_at": "2026-11-13T00:00:00+01:00",
-      "title": "Las dos orillas",
+      "id": "winter26-05",
+      "release_at": "2026-12-17T00:00:00+01:00",
+      "title": "Cinco letras y una mancha",
       "lines": [
-        "Dos orillas guardan una sola corriente.",
-        "La que conserva una huella de más fue la primera en partir.",
-        "No concedas dos pasos seguidos a ninguna.",
-        "",
-        "EECA",
-        "SNI"
+        "Soy líquida y dejo trazos; cuando me seco, puedo quedarme contando cosas.",
+        "Mi nombre se ha desparramado: A · T · I · N · T.",
+        "Reordena las cinco letras.",
+        "Y no mires mi pezuña. Esa mancha está bajo investigación."
       ],
-      "hint": "El cauce se recompone cruzándolo después de cada paso. Empieza por la orilla más larga; conserva el orden dentro de cada una."
+      "hint": "Las dos T ocupan el primer y el cuarto lugar.",
+      "solution": "TINTA"
     },
     {
-      "id": "06",
-      "release_at": "2026-11-16T00:00:00+01:00",
-      "title": "La procesión sin orden",
+      "id": "winter26-06",
+      "release_at": "2026-12-19T00:00:00+01:00",
+      "title": "La bola sospechosa",
       "lines": [
-        "Nada ocupa su sitio.",
-        "La voz más breve abre la marcha.",
-        "Ninguna puede preceder a otra más breve.",
-        "Cuando encuentren su lugar, sólo sus cabezas podrán hablar.",
-        "",
-        "RECUERDO · NUBE · OSCURECIDO · IMAGEN",
-        "IRA · NAVEGANTE · VALLE · ESPEJOS"
+        "Puedo ser reciclado y guardar una carta, un dibujo o una lista.",
+        "Si me doblas, hago pliegues; si me arrugas, una bola.",
+        "¿Qué material soy? Tiene cinco letras.",
+        "Yo estaba probando lo de la bola. Por rigor científico, muuu."
       ],
-      "hint": "No pesan lo que significan. Cuenta las letras, ordena de menor a mayor y escucha únicamente el principio de cada voz."
+      "hint": "Puede ser de regalo, de periódico o de carta.",
+      "solution": "PAPEL"
     },
     {
-      "id": "07",
-      "release_at": "2026-11-19T00:00:00+01:00",
-      "title": "La llave que ya tenías",
+      "id": "winter26-07",
+      "release_at": "2026-12-21T00:00:00+01:00",
+      "title": "El último sobre",
       "lines": [
-        "La primera respuesta no era sólo una entrada: también era una llave.",
-        "Lo que pesaba debajo ya no debe pesar arriba.",
-        "A no pesa nada; Z pesa veinticinco. La Ñ quedó fuera.",
-        "Si caes antes del principio, regresa desde el final.",
-        "",
-        "LUULAW",
-        "",
-        "Lo que encuentres no pertenece a una sola vez."
+        "Tenemos hojas que no se riegan y lomo sin patas.",
+        "Por dentro guardamos historias.",
+        "¿Qué somos? Seis letras; la última es S.",
+        "Este es mi último sobre. El nombre y el momento siguen bajo secreto de pezuña. ¡Muuu!"
       ],
-      "hint": "Escribe la respuesta del primer sobre debajo de las seis letras. Con A=0 y Z=25, resta a cada letra de arriba el valor de la de abajo. Si el resultado es negativo, súmale 26."
+      "hint": "En singular son cinco letras y empieza por LI.",
+      "solution": "LIBROS"
     }
   ]
 }

@@ -1,4 +1,4 @@
-"""Release the seven seals from a server-only calendar, using server time."""
+"""Release seven clues from a server-only calendar, never a promised delivery."""
 
 import json
 from datetime import datetime, timezone
@@ -34,8 +34,10 @@ def _calendar():
                 or entry["id"] in seen):
             raise ValueError("Invalid mystery entry")
         release = _instant(entry["release_at"])
-        if release >= finale:
-            raise ValueError("Mystery entries must precede the finale")
+        # The final seal may open at the series boundary. This boundary closes
+        # the clue calendar; it does not mean the surprise has been delivered.
+        if release > finale:
+            raise ValueError("Mystery entries must open by the series finale")
         seen.add(entry["id"])
         scheduled.append((release, entry))
     scheduled.sort(key=lambda item: item[0])
@@ -51,12 +53,12 @@ def public_snapshot(now: datetime | None = None) -> dict:
     campaign, finale, expires, scheduled = _calendar()
     unlocked = []
     for release, entry in scheduled:
-        if release <= instant:
+        if release <= instant < expires:
             # Project fields explicitly. Answers and private metadata never travel.
             public = {key: entry[key] for key in PUBLIC_ENTRY_FIELDS}
             public["lines"] = list(entry["lines"])
             unlocked.append(public)
-    next_unlock = next((entry["release_at"] for release, entry in scheduled if release > instant), None)
+    next_unlock = next((entry["release_at"] for release, entry in scheduled if instant < release), None) if instant < expires else None
     return {
         "id": campaign["id"],
         "server_now": instant.isoformat(),

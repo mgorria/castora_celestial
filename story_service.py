@@ -401,6 +401,7 @@ async def generate_soft_mimosuga_reply(
     previous_date: str,
     is_first_message_today: bool,
     latest_story: dict[str, Any] | None = None,
+    private_context: str = "",
 ) -> dict[str, Any]:
     lore = read_core_lore()
 
@@ -448,6 +449,8 @@ Contexto de lore:
 
 Historial reciente de la conversacion:
 {history_text}
+
+{private_context if isinstance(private_context, str) else ''}
 
 Es el primer bloque de mensajes de Patita de hoy: {first_text}
 Mimosuga ya ha respondido hoy antes de este bloque: {replied_text}
@@ -545,6 +548,7 @@ async def generate_court_reply(
     new_allegations: list[str],
     new_allegations_sender: str,
     precedents: list[dict[str, Any]] | None = None,
+    private_context: str = "",
 ) -> dict[str, Any]:
     court_lore = read_court_lore()
     judge = read_court_judge_profile(case_id)
@@ -596,6 +600,11 @@ Jurisprudencia automatica reciente:
 
 Caso abierto:
 {accusation}
+
+Contexto personal autorizado para esta conversación:
+{private_context or "Sin contexto personal adicional."}
+Estos datos no son acusaciones, pruebas, agravantes ni motivos para una pena.
+No los conviertas en bromas judiciales ni los menciones si no vienen al caso.
 
 Historial de la causa:
 {history_text}
@@ -715,6 +724,7 @@ async def generate_court_interrogation(
     accused: str,
     defense_style: str,
     precedents: list[dict[str, Any]] | None = None,
+    private_context: str = "",
 ) -> dict[str, Any]:
     court_lore = read_court_lore()
     judge = read_court_judge_profile(case_id)
@@ -748,6 +758,10 @@ Acusacion:
 
 Parte acusada que va a declarar: {accused_text}
 Estrategia elegida con boton: {defense_style}
+
+Contexto personal autorizado de la compareciente:
+{private_context or "Sin contexto personal adicional."}
+No uses estos datos como acusación, prueba, motivo de pena ni pregunta personal.
 
 Necesito una sola pregunta de interrogatorio, mona, judicial y no repetitiva.
 

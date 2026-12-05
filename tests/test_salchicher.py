@@ -345,6 +345,48 @@ class ConversationTests(unittest.IsolatedAsyncioTestCase):
         self.notify.assert_awaited_once()
         self.assertIn("mocos\ndesde ayer", self.notify.call_args.args[0])
 
+    async def test_private_greeting_is_bound_to_recipient_after_consent(self):
+        self.seed()
+        self.bot.set_session(2, copy.deepcopy(self.bot.session(1)))
+        def private(chat_id, animal):
+            self.assertEqual(animal, "salchicher")
+            return "SYNTHETIC_GREETING" if chat_id == 1 else ""
+        with patch("salchicher.greeting_for", side_effect=private), \
+                patch("salchicher.generate_care_reply", AsyncMock(return_value=("Qué alegría verte.", []))) as model:
+            await self.bot.receive(update("Hola", user_id=1), None)
+            await self.finish()
+            self.assertEqual(model.call_args.kwargs["private_greeting"], "SYNTHETIC_GREETING")
+            await self.bot.receive(update("Hola", user_id=2), None)
+            await self.finish()
+            self.assertNotIn("SYNTHETIC_GREETING", str(model.call_args))
+        self.assertNotIn("SYNTHETIC_GREETING", str(self.data))
+        self.notify.assert_not_awaited()
+
+    async def test_revoked_greeting_discards_an_inflight_answer(self):
+        self.seed()
+        started, release = asyncio.Event(), asyncio.Event()
+        current_greeting = ["SYNTHETIC_GREETING"]
+        calls = []
+
+        async def generate(history, asked, **kwargs):
+            calls.append(kwargs.get("private_greeting", ""))
+            if len(calls) == 1:
+                started.set()
+                await release.wait()
+                return "OBSOLETE_PRIVATE_GREETING", []
+            return "Qué alegría verte.", []
+
+        with patch("salchicher.greeting_for", side_effect=lambda *args: current_greeting[0]), \
+                patch("salchicher.generate_care_reply", generate):
+            await self.bot.receive(update("Hola"), None)
+            await asyncio.wait_for(started.wait(), 1)
+            current_greeting[0] = ""
+            release.set()
+            await self.finish()
+        self.assertEqual(calls, ["SYNTHETIC_GREETING", ""])
+        self.send.assert_awaited_once_with(1, "Qué alegría verte.")
+        self.assertNotIn("OBSOLETE_PRIVATE_GREETING", str(self.data))
+
     async def test_new_message_during_generation_discards_stale_answer(self):
         self.seed()
         started = asyncio.Event()

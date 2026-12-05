@@ -564,6 +564,18 @@ El bot de Centralita refleja mensajes, teclados y resultados en un registro sepa
 
 Pruebas offline: `python -m unittest discover -s tests -q`. Los tests de web utilizan HTTP local y Telegram/OpenAI simulados. Pasar estas pruebas no acredita un despliegue en producción; su versión y funcionamiento deben comprobarse por separado.
 
+### Contexto privado de los personajes
+
+`private_context.py` permite aportar hechos fechados y felicitaciones aprobadas por destinatario en `PRIVATE_CONTEXT_JSON` (versión 1, mapa `profiles` por ID exacto, con `as_of`, `facts` y `greetings`). El contenido se configura sólo en el servidor y no forma parte del repositorio ni del estado público. Si la variable existe, es autoritativa: un valor vacío o inválido desactiva el contexto sin restaurar archivos antiguos. Si no existe, se lee `PRIVATE_CONTEXT_FILE` o `private-context.json` junto a `DATA_FILE`; estos archivos están excluidos de Git.
+
+Mimosuga, Vaca y Corte reciben únicamente el contexto de la conversación actual y descartan respuestas en vuelo si cambia. Salchicher usa sólo una felicitación aprobada ante un saludo sencillo, conservando sus filtros y su prioridad para consultas urgentes. Castori continúa con respuesta manual y Dulcimiel aún no tiene servicio automático. Configurar el contexto no envía mensajes ni inicia conversaciones.
+
+### Veredicto navideño y nueva correspondencia
+
+La portada publica el **5,1/10**, primer aprobado de Casa Tosico, desde el cierre del plazo del 1 de diciembre de 2026. La Vaca lo celebra y el termómetro marca el 51 %. La previsión del radar conserva su pico del 80 % el 1 de diciembre y su ventana de días próximos.
+
+`seasonal_mystery.json` sustituye la campaña anterior por siete sobres que se abren los días **5, 8, 11, 14, 17, 19 y 21 de diciembre de 2026**, a medianoche de Madrid. El 21 cierra las pistas, sin prometer ni confirmar una entrega. El servidor filtra sobres futuros y soluciones; el navegador recibe sólo las cartas ya abiertas. La serie se retira el 11 de enero de 2027.
+
 ## Avisos de mensajes sin leer
 
 Con el portal configurado, las conversaciones de Sandra se entregan en la web.

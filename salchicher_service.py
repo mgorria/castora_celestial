@@ -191,7 +191,8 @@ def _answered_in_current(text: str) -> list[str]:
     return answered
 
 
-async def generate_care_reply(history: list[dict[str, str]], asked: list[str], *, style_history=None) -> tuple[str, list[str]]:
+async def generate_care_reply(history: list[dict[str, str]], asked: list[str], *, style_history=None,
+                              private_greeting: str = "") -> tuple[str, list[str]]:
     current = _current_turn(history)
     if urgent_signal(current):
         return EMERGENCY_TEXT, []
@@ -200,6 +201,14 @@ async def generate_care_reply(history: list[dict[str, str]], asked: list[str], *
     style = [*(style_history or []), *history]
     social = _social_intent(current)
     if social:
+        # This is owner-approved social copy, never a diagnosis or model prose.
+        # Only a plain greeting can introduce it; symptoms and urgent/medical
+        # requests keep their existing priority and never reach this branch.
+        if (social == "greeting" and isinstance(private_greeting, str)
+                and 0 < len(private_greeting.strip()) <= 500
+                and not any(normalized(private_greeting.strip()) in normalized(text)
+                            for text in assistant_texts(history))):
+            return private_greeting.strip(), []
         return select_reply(social, style), []
     answered = sorted(_blocked_questions([], history))
     blocked = _blocked_questions(asked, history)

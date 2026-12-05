@@ -12,12 +12,12 @@
     const entry = snapshot.entries.find(item => item.id === selected) || snapshot.entries.at(-1);
     if (!entry) return '';
     const index = snapshot.entries.indexOf(entry);
-    return `<div class="mystery-heading"><div><p class="mystery-kicker">CORRESPONDENCIA RESERVADA · CASA TOSICO</p><h2 id="mystery-title">El gabinete de los siete sellos</h2><p class="mystery-intro">La Vaca ha escondido algo y se le escapa un MUUU cada vez que preguntas. Ha dejado siete sobres. Dice que no son pistas. Miente fatal.</p></div><span class="mystery-emblem" aria-hidden="true">✧<small>VII</small></span></div>
+    return `<div class="mystery-heading"><div><p class="mystery-kicker">NUEVA CORRESPONDENCIA RESERVADA · CASA TOSICO</p><h2 id="mystery-title">El gabinete de los siete sellos</h2><p class="mystery-intro">Una nueva travesura y siete sobres recién sellados. La Vaca asegura que no sabe nada. Lleva un MUUU atragantado desde que lo dijo.</p></div><span class="mystery-emblem" aria-hidden="true">✧<small>VII</small></span></div>
       <div class="mystery-body"><article class="mystery-letter" aria-labelledby="mystery-clue-title"><p class="mystery-letter-number">SOBRE ${numerals[index]} <span>·</span> ${escape(date(entry.release_at))}</p><h3 id="mystery-clue-title">${escape(entry.title)}</h3><div class="mystery-lines">${entry.lines.map(line => `<p>${escape(line) || '&nbsp;'}</p>`).join('')}</div><details class="mystery-hint"><summary>Mirar el reverso del sobre</summary><p>${escape(entry.hint)}</p></details></article>
       <aside class="mystery-dossier" aria-label="Los siete sobres"><p class="mystery-dossier-label">EL ARCHIVO DE LA VACA</p><div class="mystery-seals">${numerals.map((roman, i) => {
         const item = snapshot.entries[i];
         return item ? `<button type="button" data-mystery-id="${escape(item.id)}" aria-label="Leer sobre ${i + 1}" aria-pressed="${item.id === entry.id}"><span>${roman}</span><small>abierto</small></button>` : `<button type="button" disabled aria-label="Sobre ${i + 1}, todavía sellado"><span>${roman}</span><small>sellado</small></button>`;
-      }).join('')}</div><p class="mystery-next">${snapshot.next_unlock_at ? `El siguiente sello cederá el <strong>${escape(date(snapshot.next_unlock_at))}</strong>.` : snapshot.closed ? 'Los siete sellos están abiertos. La última respuesta vive fuera de esta página.' : `El <strong>${escape(date(snapshot.finale_at))}</strong>, la última respuesta vivirá fuera de esta página.`}</p><p class="mystery-footnote">Conserva lo que encuentres.<br>Ninguna palabra ha llegado por casualidad.</p></aside></div>`;
+      }).join('')}</div><p class="mystery-next">${snapshot.next_unlock_at ? `El siguiente sello cederá el <strong>${escape(date(snapshot.next_unlock_at))}</strong>.` : 'Los siete sobres están abiertos. Las pistas terminan aquí; la sorpresa sigue bien guardada. Muuu.'}</p><p class="mystery-footnote">Conserva lo que encuentres.<br>Ninguna palabra ha llegado por casualidad.</p></aside></div>`;
   }
   function render() {
     return `<section class="seasonal-mystery" data-seasonal-mystery aria-label="El gabinete de los siete sellos"${snapshot?.visible === false ? ' hidden' : ''}><div data-mystery-content>${content()}</div><span class="mystery-announcement" role="status" aria-live="polite"></span></section>`;
@@ -25,7 +25,7 @@
   function paint() {
     if (!section) return;
     section.hidden = snapshot?.visible === false || snapshot?.entries.length === 0;
-    const key = JSON.stringify([snapshot?.entries, snapshot?.closed, snapshot?.next_unlock_at, selected]);
+    const key = JSON.stringify([snapshot?.id, snapshot?.entries, snapshot?.closed, snapshot?.next_unlock_at, selected]);
     if (key === painted) return;
     section.querySelector('[data-mystery-content]').innerHTML = content();
     painted = key;
@@ -48,14 +48,17 @@
     try {
       const value = await root.CastoriBridge.seasonalMystery(controller.signal);
       if (version !== generation || !section?.isConnected) return;
-      if (!Array.isArray(value.entries) || !Number.isFinite(Date.parse(value.server_now))) throw new Error('Invalid mystery response');
-      const previous = snapshot?.entries.at(-1)?.id;
+      if (typeof value.id !== 'string' || !value.id || !Array.isArray(value.entries) || !Number.isFinite(Date.parse(value.server_now))) throw new Error('Invalid mystery response');
+      const campaignChanged = !!snapshot && snapshot.id !== value.id;
+      const previous = campaignChanged ? null : snapshot?.entries.at(-1)?.id;
       snapshot = value;
       fetchedAt = tick();
       const latest = snapshot.entries.at(-1)?.id;
-      if (!selected || selected === previous) selected = latest;
+      if (campaignChanged || !selected || selected === previous) selected = latest;
       paint();
-      if (previous && latest !== previous) section.querySelector('.mystery-announcement').textContent = 'La Vaca ha abierto un nuevo sobre.';
+      if (campaignChanged) section.querySelector('.mystery-announcement').textContent = latest ? 'La Vaca ha dejado una nueva serie de sobres.' : '';
+      else if (previous && latest && latest !== previous) section.querySelector('.mystery-announcement').textContent = 'La Vaca ha abierto un nuevo sobre.';
+      else if (!latest) section.querySelector('.mystery-announcement').textContent = '';
     } catch (error) {
       if (version !== generation || error.cancelled || error.name === 'AbortError' || !section?.isConnected) return;
       if (!snapshot) section.querySelector('[data-mystery-content]').innerHTML = '<div class="mystery-loading"><p>El sobre está de camino. No se ha perdido ninguna pista.</p><button type="button" data-mystery-retry>Volver a mirar el buzón</button></div>';

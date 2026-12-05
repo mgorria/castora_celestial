@@ -115,6 +115,26 @@ class GeneratedVoiceTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(story_service.StoryGenerationError):
                 await story_service.generate_court_reply(case_id=1, accusation='Una galleta', messages=[], new_allegations=[], new_allegations_sender='patita')
 
+    async def test_court_private_context_is_explicit_and_never_reused_by_another_call(self):
+        marker = 'Dato ficticio de la compareciente: ha aprobado un examen de música.'
+        calls = [
+            (story_service.generate_court_reply,
+             dict(case_id=1, accusation='Una galleta', messages=[], new_allegations=[], new_allegations_sender='patita'),
+             dict(reply='Queda absuelta.', personal_assessment='He escuchado las alegaciones.')),
+            (story_service.generate_court_interrogation,
+             dict(case_id=1, accusation='Una galleta', accused='patita', defense_style='calma'),
+             dict(question='¿Dónde quedó la galleta?')),
+        ]
+        for generate, kwargs, response in calls:
+            with self.subTest(generator=generate.__name__), patch.object(
+                    story_service, '_generate_json', AsyncMock(return_value=response)) as provider:
+                await generate(**kwargs, private_context=marker)
+                prompt = provider.call_args.args[0]
+                self.assertIn(marker, prompt)
+                self.assertIn('prueba', prompt)
+                await generate(**kwargs)
+                self.assertNotIn(marker, provider.call_args.args[0])
+
     async def test_system_instructions_are_separate_from_story_input_and_outputs_not_stored(self):
         create = AsyncMock(return_value=SimpleNamespace(output_text='{"ok": true}'))
         with patch.object(story_service, '_client', return_value=SimpleNamespace(responses=SimpleNamespace(create=create))):

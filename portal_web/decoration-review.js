@@ -64,10 +64,21 @@
     return { closed: now >= DEADLINE, days: Math.floor(total / 86400), hours: Math.floor(total / 3600) % 24, minutes: Math.floor(total / 60) % 60, seconds: total % 60 };
   }
   const pad = value => String(value).padStart(2, '0');
-  const heading = closed => closed ? 'La Vaca prepara su veredicto' : 'La Vaca está puntuando la decoración navideña';
+  const heading = closed => closed ? '¡Primer aprobado navideño!' : 'La Vaca está puntuando la decoración navideña';
   const copy = closed => closed
-    ? 'El plazo para modificar la decoración ha terminado. La última palabra la tiene la Vaca.'
+    ? '5,1 sobre 10. La Vaca está MUUUUUUUUY contenta: ¡es el primer año que Casa Tosico aprueba la decoración navideña! Tiene las pezuñas a punto de salir disparadas.'
     : 'La casa ya está decorada y cada detalle cuenta. Aún tienes tiempo para hacer modificaciones.';
+  const thought = closed => (closed ? ['✦', '♥', '✦'] : ['?', '?', '?']).map(symbol => `<span>${symbol}</span>`).join('');
+  const kicker = closed => closed ? 'EL VEREDICTO DE LA VACA' : 'EL JURADO DE CASA TOSICO';
+  const reviewDate = closed => `${closed ? 'VEREDICTO NAVIDEÑO' : 'CIERRE DE LA EVALUACIÓN'}<time datetime="2026-12-01T00:00:00+01:00">1 de diciembre</time>`;
+  const verdict = closed => closed ? '<strong>¡5,1 · APROBADO!</strong><br>El primero de la casa.<br>¡Esto se celebra, muuu!' : '';
+  function rating(closed) {
+    return `<div class="decoration-review-rating-heading"><span>Termómetro navideño</span><strong aria-label="${closed ? 'Puntuación: 5,1 sobre 10' : 'Puntuación pendiente'}">${closed ? '5,1' : '—'} <small>/ 10</small></strong></div>
+      <div class="decoration-review-thermometer" ${closed ? 'role="meter" aria-label="Puntuación de la decoración navideña" aria-valuemin="0" aria-valuemax="10" aria-valuenow="5.1" aria-valuetext="5,1 sobre 10: aprobado" style="--decoration-review-fill:51%"' : 'aria-hidden="true"'}><span class="decoration-review-mercury"></span><span class="decoration-review-bulb"></span></div>
+      ${closed ? `<p class="decoration-review-rating-note"><span class="decoration-review-pass">¡APROBADO!</span><span>Primer aprobado navideño de la casa</span></p>
+        <div class="decoration-review-celebration"><p>LA VACA NO DISIMULA</p><blockquote>«El camino de mesa y esa guirnalda, las “preciosas”, las velas LED, las luces del dormitorio y los cascabeles… ¡Muuu, qué casa! Iba a dar el veredicto muy seria. Se me ha escapado un mugido de alegría.»</blockquote></div>`
+        : `<p class="decoration-review-rating-note"><span class="decoration-review-deliberation">Deliberando<span class="decoration-review-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></span><span>Puntuación pendiente de la Vaca</span></p>${root.CastoriDecorationComments?.render() || ''}`}`;
+  }
 
   function render(now = currentTime()) {
     if (now >= END) return '';
@@ -77,21 +88,16 @@
       <div class="decoration-review-main">
         <div class="decoration-review-intro">
           <div class="decoration-review-juror" aria-hidden="true">
-            <span class="decoration-review-thought"><span>?</span><span>?</span><span>?</span></span>
+            <span class="decoration-review-thought">${thought(value.closed)}</span>
             <img class="decoration-review-portrait" src="assets/vaca-v2.png" alt="" width="88" height="104">
           </div>
-          <div class="decoration-review-copy"><p class="decoration-review-kicker">EL JURADO DE CASA TOSICO</p><h2 id="decoration-review-title">${heading(value.closed)}</h2><p data-decoration-review-copy>${copy(value.closed)}</p></div>
+          <div class="decoration-review-copy"><p class="decoration-review-kicker">${kicker(value.closed)}</p><h2 id="decoration-review-title">${heading(value.closed)}</h2><p data-decoration-review-copy>${copy(value.closed)}</p></div>
         </div>
-        <div class="decoration-review-rating">
-          <div class="decoration-review-rating-heading"><span>Termómetro navideño</span><strong aria-label="Puntuación pendiente">— <small>/ 10</small></strong></div>
-          <div class="decoration-review-thermometer" aria-hidden="true"><span class="decoration-review-mercury"></span><span class="decoration-review-bulb"></span></div>
-          <p class="decoration-review-rating-note"><span class="decoration-review-deliberation">Deliberando<span class="decoration-review-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></span><span>Puntuación pendiente de la Vaca</span></p>
-          ${root.CastoriDecorationComments?.render() || ''}
-        </div>
+        <div class="decoration-review-rating">${rating(value.closed)}</div>
       </div>
-      <div class="decoration-review-deadline"><p class="decoration-review-date">CIERRE DE LA EVALUACIÓN<time datetime="2026-12-01T00:00:00+01:00">1 de diciembre</time></p>
+      <div class="decoration-review-deadline"><p class="decoration-review-date">${reviewDate(value.closed)}</p>
         <div class="decoration-review-clock" role="timer" aria-live="off" aria-label="Tiempo para modificar la decoración antes del 1 de diciembre"${value.closed ? ' hidden' : ''}>${units.map(([key, label]) => `<div class="decoration-review-unit"><span data-decoration-review-unit="${key}">${pad(value[key])}</span><span class="decoration-review-label">${label}</span></div>`).join('')}</div>
-        <p class="decoration-review-verdict"${value.closed ? '' : ' hidden'}>Evaluación cerrada.<br>Esperando el veredicto de la Vaca.</p>
+        <p class="decoration-review-verdict"${value.closed ? '' : ' hidden'}>${verdict(value.closed)}</p>
       </div>
       ${renderForecast(now)}
       <span class="decoration-review-announcement" role="status" aria-live="polite"></span>
@@ -141,9 +147,16 @@
     section.querySelector('.decoration-review-clock').hidden = value.closed;
     section.querySelector('.decoration-review-verdict').hidden = !value.closed;
     if (wasClosed !== value.closed) {
+      root.CastoriDecorationComments?.unmount();
       section.querySelector('#decoration-review-title').textContent = heading(value.closed);
       section.querySelector('[data-decoration-review-copy]').textContent = copy(value.closed);
-      section.querySelector('.decoration-review-announcement').textContent = value.closed ? 'Evaluación cerrada. Esperando el veredicto de la Vaca.' : '';
+      section.querySelector('.decoration-review-kicker').textContent = kicker(value.closed);
+      section.querySelector('.decoration-review-thought').innerHTML = thought(value.closed);
+      section.querySelector('.decoration-review-rating').innerHTML = rating(value.closed);
+      section.querySelector('.decoration-review-date').innerHTML = reviewDate(value.closed);
+      section.querySelector('.decoration-review-verdict').innerHTML = verdict(value.closed);
+      if (!value.closed) root.CastoriDecorationComments?.mount(section.querySelector('[data-decoration-comments]'));
+      section.querySelector('.decoration-review-announcement').textContent = value.closed ? 'Veredicto de la Vaca: 5,1 sobre 10. ¡Primer aprobado navideño de Casa Tosico! La Vaca está MUUUUUUUUY contenta.' : '';
     }
     for (const [key] of units) {
       const node = section.querySelector(`[data-decoration-review-unit="${key}"]`);
@@ -160,7 +173,7 @@
     unmount();
     section = node;
     if (!section) return;
-    root.CastoriDecorationComments?.mount(section.querySelector('[data-decoration-comments]'));
+    if (!remaining().closed) root.CastoriDecorationComments?.mount(section.querySelector('[data-decoration-comments]'));
     section.ownerDocument.addEventListener('visibilitychange', refresh);
     section.ownerDocument.addEventListener('castori:seasonchange', refresh);
     if (!visiting(currentTime())) root.CastoriVacaRadar?.mount(section.querySelector('[data-vaca-forecast]'));

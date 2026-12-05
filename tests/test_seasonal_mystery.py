@@ -14,7 +14,7 @@ from portal import COOKIE
 from web_bridge import WebBridge
 
 
-DAYS = (1, 4, 7, 10, 13, 16, 19)
+DAYS = (5, 8, 11, 14, 17, 19, 21)
 TOKEN = "fictional-mystery-server-token-more-than-32-characters"
 ORIGIN = "https://house.example"
 INTERNAL = {"Authorization": "Bearer " + TOKEN, "X-Castori-Actor": "sandra"}
@@ -22,13 +22,13 @@ INTERNAL = {"Authorization": "Bearer " + TOKEN, "X-Castori-Actor": "sandra"}
 
 def fixture():
     return {
-        "id": "seven-seals-2026",
-        "finale_at": "2026-11-22T00:00:00+01:00",
+        "id": "winter-post-2026-02",
+        "finale_at": "2026-12-21T00:00:00+01:00",
         "expires_at": "2027-01-11T00:00:00+01:00",
         "brand": "PRIVATE_BRAND",
         "solution": "PRIVATE_FINAL_SOLUTION",
         "entries": [
-            {"id": f"{index:02d}", "release_at": f"2026-11-{day:02d}T00:00:00+01:00",
+            {"id": f"winter26-{index:02d}", "release_at": f"2026-12-{day:02d}T00:00:00+01:00",
              "title": f"TITLE_{index}", "lines": [f"RIDDLE_{index}", f"SECOND_LINE_{index}"],
              "hint": f"HINT_{index}", "solution": f"PRIVATE_ANSWER_{index}", "brand": "PRIVATE_BRAND"}
             for index, day in enumerate(DAYS, 1)
@@ -38,6 +38,28 @@ def fixture():
 
 def at(value):
     return datetime.fromisoformat(value)
+
+
+class CurrentCampaignTests(unittest.TestCase):
+    def test_december_replaces_the_old_campaign_without_publishing_its_solution(self):
+        calendar = json.loads(seasonal_mystery.DATA_PATH.read_text(encoding="utf-8-sig"))
+        self.assertNotEqual(calendar["id"], "seven-seals-2026")
+        self.assertEqual([entry["release_at"] for entry in calendar["entries"]],
+                         [f"2026-12-{day:02d}T00:00:00+01:00" for day in DAYS])
+        self.assertEqual(calendar["finale_at"], calendar["entries"][-1]["release_at"])
+        self.assertEqual(calendar["expires_at"], "2027-01-11T00:00:00+01:00")
+        self.assertTrue({entry["id"] for entry in calendar["entries"]}.isdisjoint({f"{i:02d}" for i in range(1, 8)}))
+        for count, entry in enumerate(calendar["entries"], 1):
+            instant = at(entry["release_at"])
+            before, after = seasonal_mystery.public_snapshot(instant - timedelta(microseconds=1)), seasonal_mystery.public_snapshot(instant)
+            self.assertEqual(len(before["entries"]), count - 1)
+            self.assertEqual(len(after["entries"]), count)
+            self.assertNotIn(entry["title"], json.dumps(before, ensure_ascii=False))
+            self.assertNotIn("solution", json.dumps(after))
+            self.assertNotIn("castora celestial", json.dumps(after, ensure_ascii=False).lower())
+        self.assertTrue(after["closed"])
+        self.assertIsNone(after["next_unlock_at"])
+        self.assertEqual(len(seasonal_mystery.public_snapshot(at("2026-12-24T12:00:00+01:00"))["entries"]), 7)
 
 
 class MysteryCalendarTests(unittest.TestCase):
@@ -57,7 +79,7 @@ class MysteryCalendarTests(unittest.TestCase):
             for offset, expected in ((-1, count - 1), (0, count), (1, count)):
                 with self.subTest(day=release.day, offset=offset):
                     snapshot = seasonal_mystery.public_snapshot(release + timedelta(microseconds=offset))
-                    self.assertEqual([item["id"] for item in snapshot["entries"]], [f"{i:02d}" for i in range(1, expected + 1)])
+                    self.assertEqual([item["id"] for item in snapshot["entries"]], [f"winter26-{i:02d}" for i in range(1, expected + 1)])
                     self.assertEqual(snapshot["total"], 7)
                     self.assertEqual(snapshot["next_unlock_at"], self.calendar["entries"][expected]["release_at"] if expected < 7 else None)
                     encoded = json.dumps(snapshot)
@@ -79,26 +101,33 @@ class MysteryCalendarTests(unittest.TestCase):
         self.assertTrue(seasonal_mystery.public_snapshot(finale)["closed"])
         self.assertTrue(seasonal_mystery.public_snapshot(expiry - timedelta(microseconds=1))["visible"])
         self.assertFalse(seasonal_mystery.public_snapshot(expiry)["visible"])
+        self.assertEqual(seasonal_mystery.public_snapshot(expiry)["entries"], [])
         self.assertEqual(seasonal_mystery.public_snapshot(finale)["next_unlock_at"], None)
 
     def test_clock_is_server_utc_by_default_and_equivalent_offsets_match(self):
-        instant = at("2026-11-03T23:00:00+00:00")
+        instant = at("2026-12-07T23:00:00+00:00")
         snapshot = seasonal_mystery.public_snapshot(instant)
         self.assertEqual(snapshot["server_now"], instant.isoformat())
-        self.assertEqual(snapshot, seasonal_mystery.public_snapshot(at("2026-11-04T00:00:00+01:00")))
+        self.assertEqual(snapshot, seasonal_mystery.public_snapshot(at("2026-12-08T00:00:00+01:00")))
         before = datetime.now(timezone.utc)
         snapshot = seasonal_mystery.public_snapshot()
         after = datetime.now(timezone.utc)
         self.assertLessEqual(before, at(snapshot["server_now"]))
         self.assertLessEqual(at(snapshot["server_now"]), after)
         with self.assertRaises(ValueError):
-            seasonal_mystery.public_snapshot(datetime(2026, 11, 22))
+            seasonal_mystery.public_snapshot(datetime(2026, 12, 21))
 
     def test_invalid_source_fails_closed_and_source_is_not_mutated(self):
         contents = self.path.read_bytes()
-        seasonal_mystery.public_snapshot(at("2026-11-01T00:00:00+01:00"))
+        seasonal_mystery.public_snapshot(at("2026-12-05T00:00:00+01:00"))
         self.assertEqual(self.path.read_bytes(), contents)
-        self.calendar["entries"][0]["release_at"] = "2026-11-01T00:00:00"
+        self.calendar["entries"][0]["release_at"] = "2026-12-05T00:00:00"
+        self.path.write_text(json.dumps(self.calendar), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            seasonal_mystery.public_snapshot()
+
+    def test_a_seal_after_the_series_boundary_is_rejected(self):
+        self.calendar["entries"][-1]["release_at"] = "2026-12-21T00:00:00.000001+01:00"
         self.path.write_text(json.dumps(self.calendar), encoding="utf-8")
         with self.assertRaises(ValueError):
             seasonal_mystery.public_snapshot()
@@ -132,7 +161,7 @@ class MysteryHttpTests(unittest.IsolatedAsyncioTestCase):
         self.directory.cleanup()
 
     async def test_both_authenticated_transports_return_the_same_filtered_read_only_snapshot(self):
-        expected = seasonal_mystery.public_snapshot(at("2026-11-04T00:00:00+01:00"))
+        expected = seasonal_mystery.public_snapshot(at("2026-12-08T00:00:00+01:00"))
         with patch.object(seasonal_mystery, "public_snapshot", return_value=expected) as provider:
             for actor in ("sandra", "owner"):
                 for path, headers in (

@@ -359,10 +359,12 @@ def _validate_reply(data: dict, payload: dict) -> dict:
 
 
 async def generate_vaca_reply(history: list[dict], wishes: list[dict],
-                             anticipation: dict | None = None) -> dict:
+                             anticipation: dict | None = None, *, private_context: str = "") -> dict:
     """Use public text plus permission bits; the caller persists validated ops."""
     try:
         payload = build_public_payload(history, wishes, anticipation)
+        if isinstance(private_context, str) and private_context:
+            payload["personal_context"] = private_context
         persona = LORE_FILE.read_text(encoding="utf-8")
         data = await _generate(PUBLIC_INSTRUCTIONS + "\nFicha de personaje:\n" + persona,
                                payload, REPLY_SCHEMA, "vaca_public_reply")

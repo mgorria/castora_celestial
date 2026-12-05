@@ -6,5 +6,7 @@ venv/
 .env
 data.json
 data.json.tmp
+private-context.json
+private-context.json.tmp
 .idea/
 .vscode/
