@@ -209,7 +209,10 @@
   const dayKey = ms => new Date(ms).toISOString().slice(0, 10).replace(/-/g, '');
   const todayMs = () => Date.parse(madrid.format(ctx.date()) + 'T00:00:00Z');
   const issueIndex = ms => ((ms - Date.UTC(2026, 11, 15)) / dayMs % issues.length + issues.length) % issues.length;
-  const bookIndex = () => todayMs() / dayMs % books.length;
+  const nightClock = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', hourCycle: 'h23' });
+  // Keep the same bedtime story across midnight, including the two clock changes.
+  const bookIndex = () => (todayMs() / dayMs - (Number(nightClock.format(ctx.date())) < 20 ? 1 : 0)) % books.length;
+  const replyFor = date => 1 + Math.abs(Math.floor((date - Date.UTC(2026, 11, 15)) / (7 * dayMs))) % 2;
   let ctx, current;
 
   function parse(id) {
@@ -304,8 +307,7 @@
 
   function newspaper({ date, index }) {
     const item = issues[index];
-    const younger = date < todayMs();
-    const older = date > todayMs() - (issues.length - 1) * dayMs;
+    const daily = date === todayMs();
     const page = show('paper', `
       <header class="vl-print-head">
         <span class="vl-kicker">La Castora Celestial</span>
@@ -324,19 +326,17 @@
         <aside><small class="vl-kicker">${item.column[0]}</small><p>${item.column[1]}</p></aside>
       </div>
       <div class="vl-actions">
-        ${button('talk', ctx.icon('chat') + 'Ir a la tertulia', 'data-solid')}
+        ${daily ? button('talk', ctx.icon('chat') + 'Ir a la tertulia', 'data-solid') : ''}
         ${save('paper-' + dayKey(date))}
       </div>
-      <nav class="vl-archive" aria-label="Hemeroteca de la semana">
-        ${older ? button('older', 'Edición anterior') : ''}${younger ? button('younger', date < todayMs() - (issues.length - 1) * dayMs ? 'Edición de hoy' : 'Edición siguiente') : ''}
-      </nav>`);
-    page.actions.older = () => newspaper(parse('paper-' + dayKey(date - dayMs)));
-    page.actions.younger = () => newspaper(date < todayMs() - (issues.length - 1) * dayMs ? parse('paper') : parse('paper-' + dayKey(date + dayMs)));
-    page.actions.talk = () => conversation({ index, date });
+      <p class="vl-tomorrow">${daily ? 'A medianoche, Castori vuelve a poner en marcha la imprenta.' : 'Un recorte que Brumilda guardó para ti.'}</p>`);
+    page.stitch = 'paper-' + dayKey(date);
+    if (daily) page.actions.talk = () => conversation(parse('talk'));
   }
 
-  function conversation({ index, choice = 0, date }) {
+  function conversation({ index, choice = 0 }, replay = false) {
     const item = issues[index];
+    const reply = replyFor(todayMs());
     const page = show('talk', `
       <header class="vl-talk-head">
         <span class="vl-kicker">${item.place}</span>
@@ -363,34 +363,29 @@
         line('p', text);
         line(speaker, reply);
       }
-      const answers = item.choices.map(([text], i) => button('join', text, `data-answer="${i + 1}"`)).join('');
-      footer.innerHTML = `${answer ? '' : `<fieldset><legend>¿Te apuntas, Patita?</legend><div class="vl-actions">${answers}</div></fieldset>`}
-        <div class="vl-actions">
-          ${save(key + (answer ? '-' + answer : ''))}
-          ${answer ? button('again', 'Probar otro final') : ''}
-          ${date ? button('paper', 'Volver al periódico') : button('next', 'Otra tertulia')}
-        </div>`;
+      page.stitch = key + (answer ? '-' + answer : '');
+      footer.innerHTML = `${answer || replay ? '' : `<fieldset><legend>¿Te apuntas, Patita?</legend><div class="vl-actions">${button('join', item.choices[reply - 1][0])}</div></fieldset>`}
+        <div class="vl-actions">${save(page.stitch)}</div>
+        <p class="vl-tomorrow">${replay ? 'Una charla que se quedó cosida a tu manta.' : 'Mañana nos volvemos a sentar juntos. Te guardamos la silla.'}</p>`;
       if (focus) footer.querySelector('button:not(:disabled)')?.focus();
     }
-    function reveal(all = false, focus = false) {
+    function reveal() {
       if (shown === item.lines.length) return;
       do {
         line(...item.lines[shown++]);
-      } while ((all || !ctx.motion()) && shown < item.lines.length);
+      } while (!ctx.motion() && shown < item.lines.length);
       if (shown === item.lines.length) {
-        finish(choice, focus || footer.contains(document.activeElement));
+        finish(choice);
       } else {
         page.wait(() => reveal(), 1450 + 16 * item.lines[shown - 1][1].length);
       }
     }
-    footer.innerHTML = button('all', 'Ver la charla completa');
-    actions.all = () => reveal(true, true);
-    actions.join = b => finish(Number(b.dataset.answer), true);
-    actions.again = () => conversation({ index, date });
-    actions.next = () => conversation({ index: (index + 1) % issues.length });
-    actions.paper = () => newspaper({ index, date });
-    page.pause = () => { if (page.active()) reveal(true); };
-    reveal(Boolean(choice));
+    if (!replay) actions.join = () => {
+      if (shown !== item.lines.length) return;
+      delete actions.join;
+      finish(reply, true);
+    };
+    reveal();
   }
 
   // A noise loop and filtered crackles; generated only after an explicit press.
@@ -531,8 +526,8 @@
           <h3 id="vl-story-title">${book.title}</h3>
           <div class="vl-actions">
             ${button('speak', 'Escuchar el cuento', 'data-solid aria-pressed="false"')}
-            ${button('next', 'Otro cuento')}
           </div>
+          <p class="vl-tomorrow">Cada tarde, a las 20:00, Mimosuga abre otro cuento para ti.</p>
           <div class="vl-turn">
             ${button('prev', 'Anterior', 'aria-label="Página anterior"')}
             <span class="vl-number" role="status"></span>
@@ -585,7 +580,7 @@
     }
     actions.prev = () => turn(-1);
     actions.more = actions.turn = () => turn(1);
-    actions.next = () => bedtime({ index: (index + 1) % books.length });
+    page.stitch = 'night-' + index;
     actions.sleep = () => {
       page.pause();
       host.classList.add('vl-dark');
@@ -609,8 +604,10 @@
     open(id) {
       const selected = parse(id);
       if (!selected) return false;
+      const replay = id !== selected.kind;
+      if (replay && !root.CastoriQuilt?.has?.(id)) return false;
       if (selected.kind === 'paper') newspaper(selected);
-      if (selected.kind === 'talk') conversation(selected);
+      if (selected.kind === 'talk') conversation(selected, replay);
       if (selected.kind === 'night') bedtime(selected);
       return true;
     },
@@ -618,6 +615,7 @@
       const issue = issues[issueIndex(todayMs())];
       return { paper: issue.headline, talk: issue.title, night: books[bookIndex()].title };
     },
+    canStitch(id) { return current?.active() === true && current.stitch === id; },
     title, stop
   };
 })(typeof window === 'undefined' ? globalThis : window);

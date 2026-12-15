@@ -34,7 +34,6 @@ body .decoration-review .vaca-forecast-intro { max-width:450px; margin:0; color:
 .vr-scale { stroke:none; position:absolute; inset:0; width:100%; height:100%; }
 .vr-deg { font:600 16px ui-monospace,Consolas,monospace; }
 .vr-cardinal { font:700 24px var(--sans); fill:#ffe4a4; }
-.vr-buoy { color:#9bffbb; filter:drop-shadow(0 0 4px #49ffab); }
 .vr-beam {
   position:absolute; inset:9%; border-radius:50%; transform-origin:center;
   background:conic-gradient(transparent 0 275deg,#58ff9b0a 291deg,#60ffa82e 320deg,#58ff9675 350deg,#7dffaeaa 358deg,#b8ffbd 359.7deg,transparent 360deg);
@@ -44,7 +43,21 @@ body .decoration-review .vaca-forecast-intro { max-width:450px; margin:0; color:
   content:''; position:absolute; bottom:50%; right:50%; width:max(1.5px,.47cqw); height:50%; border-radius:4px;
   background:#ceffb9; box-shadow:0 0 5px #a4ff99,0 0 14px #4fffac;
 }
-.vr-boat { position:absolute; inset:43.7%; filter:drop-shadow(0 0 8px #f7ffa74d); }
+.vr-port {
+  position:absolute; z-index:6; width:10.4%; transform:translate(-50%,-50%); pointer-events:none; text-align:center;
+}
+.vr-port svg {
+  display:block; width:100%; height:auto; aspect-ratio:1.2; overflow:visible;
+  filter:drop-shadow(0 2px 3px #001c1e) drop-shadow(0 0 7px #89ffd05c);
+}
+.vr-port span {
+  position:absolute; top:98%; left:50%; transform:translateX(-50%); white-space:nowrap; color:#fff5cb;
+  font:650 clamp(11px,3cqw,16px)/1.15 var(--sans); text-shadow:0 1px 2px #011811,0 -1px 2px #011811,1px 0 2px #011811,-1px 0 2px #011811;
+}
+.vr-port:is([data-station=market],[data-station=lookout]) span { top:auto;bottom:98%; }
+.vr-port[data-station=post] span { left:63% }
+.vr-port[data-station=fuel] span { left:37% }
+.vr-boat { position:absolute; inset:44.4%; filter:drop-shadow(0 0 8px #f7ffa74d); }
 .vr-boat svg {stroke:none; display:block;width:100%;height:100%}
 .vr-meter { position:absolute; left:5%; top:13%; color:#91ebbf; }
 .vr-meter span { display:block; font:600 .8rem/1.35 var(--sans); letter-spacing:.14em; color:#bcd3c4; }
@@ -54,26 +67,24 @@ body .decoration-review .vaca-forecast-intro { max-width:450px; margin:0; color:
 .vr-range strong { font-size:clamp(16px,2.25cqw,24px); }
 .vr-contact strong {font:italic 500 clamp(19px,2.7cqw,30px)/1.2 var(--serif)}
 .vr-contact svg { display:block; height:auto; margin-top:9px; width:12cqw; opacity:.7; }
-.vr-contact i,.vaca-radar-live-dot { display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%; color:#6affb4; background:currentColor; box-shadow:0 0 7px currentColor; }
+.vr-contact i { display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%; color:#6affb4; background:currentColor; box-shadow:0 0 7px currentColor; }
 [data-echo=visible] .vr-contact,[data-echo=visible] .vr-contact i { color:#ffcb98; }
 .vaca-radar-cow {
-  position:absolute; z-index:5; left:var(--cow-x); top:var(--cow-y); width:17%;
+  position:absolute; z-index:5; left:var(--cow-x); top:var(--cow-y); width:15%;
   transform:translate(-50%,-50%); opacity:0; pointer-events:none;
 }
 [data-echo=hidden] .vaca-radar-cow { visibility:hidden; }
 .vaca-radar-cow-portrait { position:relative; transform:rotate(var(--cow-tilt)); filter:drop-shadow(0 0 2px #ffffbf) drop-shadow(0 0 11px #dfff8173); }
 .vaca-radar-cow-portrait img { display:block; width:100%; height:auto; }
 .vaca-radar-cow-ping { position:absolute; inset:4%; border:2px solid #f8ff95; border-radius:50%; opacity:calc(1 - var(--pulse)); transform:scale(calc(.73 + var(--pulse) * 1.26)); box-shadow:0 0 12px #fbffb175; }
-.vaca-radar-cow-call { position:absolute; bottom:96%; left:50%; transform:translateX(-50%) rotate(-6deg); padding:4px 8px; border-radius:12px 12px 12px 2px; color:#522334; background:#fff0c1; box-shadow:0 2px 3px #02151988; font:750 clamp(11px,2.4cqw,15px)/1.2 var(--sans); white-space:nowrap; }
-.vaca-radar-map-caption { position:relative; text-align:center; color:#cfebd5; padding:16px 16px 18px; font:500 .92rem/1.45 var(--sans); }
-.vaca-radar-live-dot { display:none; }
-.vaca-radar-station-rail { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:12px; gap:7px; border-top:1px solid #c5fdd331; background:#09192066; }
-.vaca-radar-station-rail button { display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:56px; padding:6px; border:1px solid #b2ebce3b; border-radius:10px; background:linear-gradient(#2c4848,#163339); color:#d5edde; cursor:pointer; font:500 .92rem/1.3 var(--sans); box-shadow:0 2px 0 #0005,inset 0 1px 0 #ffffff0f; }
-.vaca-radar-station-rail button svg { flex-shrink:0; width:40px; height:35px; }
-.vaca-radar-station-rail button:hover { color:#fff1d4; border-color:#dfc5a784; background:#c9a87417; }
-.vaca-radar-station-rail button[aria-pressed=true] { color:#ffe5bc; border-color:#dfc5a7aa; background:#c9a87424; box-shadow:inset 0 -2px 0 #d4ae87; }
-.vaca-radar-station-rail button:focus-visible,.vaca-radar-actions button:focus-visible { outline:2px solid #ffe1b5; outline-offset:3px; }
-.vaca-radar-route-meta { display:flex; justify-content:space-between; gap:8px; padding:6px 16px 13px; font:500 .83rem/1.4 var(--sans); color:#b1ccbf; }
+.vaca-radar-map-caption { display:flex; justify-content:center; flex-wrap:wrap; align-items:center; gap:8px 24px; text-align:center; color:#cfebd5; padding:13px 15px 20px; font:500 .95rem/1.45 var(--sans); }
+.vaca-radar-map-caption button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; gap:9px; color:#dcffea; font:600 .92rem var(--sans); border-radius:24px; border:1px solid #93d8b274; background:#73c19b16; }
+.vaca-radar-map-caption button::before { content:''; width:4px; height:12px; border-inline:3px solid currentColor; }
+.vaca-radar-map-caption button[aria-pressed=true]::before { width:0; height:0; border:6px solid transparent; border-right:0; border-left:10px solid; }
+.vaca-radar-map-caption button:disabled { opacity:.78;cursor:default; }
+.vaca-radar-map-caption button:disabled::before {display:none}
+.vaca-radar-map-caption button:hover { background:#73c19b33; border-color:#a6e2bb; }
+.vaca-radar-map-caption button:focus-visible { outline:2px solid #ffe1b5; outline-offset:3px; }
 .vaca-radar-route-progress { height:3px; overflow:hidden; background:#dcffe31a; }
 .vaca-radar-route-progress>span { display:block; width:var(--route-progress,0%); height:100%; background:linear-gradient(90deg,#95e3bb,#ffe0a7); }
 @container (max-width:740px) {
@@ -88,12 +99,9 @@ body .decoration-review .vaca-forecast-intro { max-width:450px; margin:0; color:
   .vr-contact svg {display:none}
   .vr-cardinal {font-size:26px}
   .vr-deg {font-size:19px}
-  .vaca-radar-map-caption { padding:5px 11px 15px; font-size:.86rem; }
-  .vaca-radar-station-rail { padding:9px; gap:4px; }
-  .vaca-radar-station-rail button { flex-direction:column; gap:2px; padding:5px 0; font-size:.82rem; }
-  .vaca-radar-route-meta { font-size:.78rem; }
-  .vaca-radar-cow {width:19%}
-  .vaca-radar-cow-call {bottom:91%; padding:3px 5px}
+  .vaca-radar-map-caption { padding:6px 12px 15px; font-size:.9rem; text-wrap:balance; }
+  .vaca-radar-cow {width:16%}
+  .vr-port {width:11.5%}
 }
 @container (max-width:395px) {
   .vr-face {width:91%}
@@ -103,22 +111,13 @@ body .decoration-review .vaca-forecast-intro { max-width:450px; margin:0; color:
   .vaca-radar-stage {padding:71px 0 53px}
   .vr-deg {display:none}
   .vr-cardinal {font-size:30px}
-  .vaca-radar-station-rail { padding:8px 6px; gap:3px; }
-  .vaca-radar-station-rail button {font-size:.75rem}
-  .vaca-radar-route-meta { justify-content:center }
-  .vaca-radar-route-meta>span:first-child {display:none}
 }
-@container (max-width:300px) {
-  .vaca-radar-station-rail { grid-template-columns:repeat(6,1fr); gap:5px; padding:8px; }
-  .vaca-radar-station-rail button { grid-column:span 2; }
-  .vaca-radar-station-rail button:nth-child(4) { grid-column:2 / span 2; }
-}
-.vaca-radar-cow-prop { display:none; position:absolute; z-index:2; width:55%; aspect-ratio:120/100; bottom:-16%; right:-25%; pointer-events:none; }
+.vaca-radar-cow-prop { display:none; position:absolute; z-index:2; width:55%; aspect-ratio:120/100; bottom:-14%; right:-9%; pointer-events:none; }
 .vaca-radar-cow-prop svg { display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 2px 4px #161b2b99); }
 .vaca-forecast[data-radar-action=browse] [data-prop=browse],.vaca-forecast[data-radar-action=refuel] [data-prop=refuel],.vaca-forecast[data-radar-action=nibble] [data-prop=nibble],.vaca-forecast[data-radar-action=post] [data-prop=post],.vaca-forecast[data-radar-action=look] [data-prop=look] { display:block; }
 .vaca-forecast[data-radar-action=browse] .vaca-radar-cow-prop { animation:vaca-radar-bags .85s ease-in-out infinite; }
 .vaca-forecast[data-radar-action=refuel] .vaca-radar-cow-portrait { animation:vaca-radar-shiver .23s ease-in-out infinite alternate; }
-.vaca-forecast[data-radar-action=refuel] .vaca-radar-cow-prop { animation:vaca-radar-pour 1.8s ease-in-out infinite; }
+.vaca-forecast[data-radar-action=refuel] .vaca-radar-cow-prop { right:auto; left:-9%; animation:vaca-radar-pour 1.8s ease-in-out infinite; }
 .vaca-forecast[data-radar-action=nibble] .vaca-radar-cow-prop { animation:vaca-radar-nibble 1.4s ease-in-out infinite; }
 .vaca-forecast[data-radar-action=nibble] .vaca-radar-cow-portrait { animation:vaca-radar-chew .7s ease-in-out infinite; }
 .vaca-forecast[data-radar-action=post] .vaca-radar-cow-prop { animation:vaca-radar-letter 2.5s ease-in-out infinite; }
@@ -137,17 +136,10 @@ body .decoration-review .vaca-radar-quote { min-height:34px; margin:0; color:#e8
 .vaca-radar-telemetry>div { padding-left:11px; border-left:1px solid #bb859f55; }
 .vaca-radar-telemetry dt { margin:0 0 3px; color:#ab9bb7; font:600 7px/1.3 var(--sans); text-transform:uppercase; letter-spacing:.9px; }
 .vaca-radar-telemetry dd { margin:0; color:#d9cbdc; font:400 10px/1.5 var(--sans); text-wrap:pretty; }
-.vaca-radar-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:9px; }
-.vaca-radar-actions button { min-height:38px; padding:9px 13px; border:1px solid #dfbfa977; border-radius:7px; background:#e7bc9915; color:#f5d9ba; cursor:pointer; font:600 10px/1.35 var(--sans); transition:background .18s,border-color .18s; }
-.vaca-radar-actions button:hover { background:#e7bc9930; border-color:#f6d1ad; }
-.vaca-radar-actions button[data-radar-pause] { border-color:#b6a1c444; background:transparent; color:#bfb0ce; font-weight:400; }
-.vaca-radar-actions button:disabled { cursor:default; opacity:.72; }
-.vaca-radar-actions button>span { margin-left:6px; }
 .vaca-radar-log { display:flex; flex-wrap:wrap; gap:8px 16px; list-style:none; margin:0; padding:12px 4px 0; color:#aaa5bd; font:400 9px/1.5 var(--sans); }
 .vaca-radar-logbook { grid-column:1/-1; padding-top:12px; border-top:1px solid #bba2c126; }
 .vaca-radar-logbook .vaca-radar-log { padding-top:8px; }
 .vaca-radar-log li>i { display:none; }
-.vaca-radar-announcement { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .vaca-radar-log li::before { content:'✧'; margin-right:6px; color:#d5b78e; }
 .vaca-radar-log li:first-child { color:#dbc6cf; }
 .vaca-radar-week-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px; margin:25px 0 12px; }
@@ -200,7 +192,6 @@ body .decoration-review .vaca-forecast-note { margin:13px 0 0; color:#b5a3bb; fo
  .vaca-radar-telemetry>div { display:grid; grid-template-columns:76px minmax(0,1fr); align-items:baseline; gap:7px; padding-left:8px; }
  .vaca-radar-telemetry dt { margin:0; font-size:6px; letter-spacing:.6px; }
  .vaca-radar-telemetry dd { font-size:10px; }
- .vaca-radar-actions button { font-size:9px; padding:8px 10px; }
  .vaca-radar-log { gap:4px; padding:4px 2px 0; flex-direction:column; font-size:8px; }
  .vaca-radar-week-heading { margin-top:20px; }
  body .decoration-review .vaca-radar-week-heading h4 { font-size:20px; }
@@ -226,7 +217,6 @@ body .decoration-review .vaca-forecast-note { margin:13px 0 0; color:#b5a3bb; fo
 body .decoration-review .vaca-forecast-kicker,.vaca-radar-report-kicker,.vaca-radar-telemetry dt {font-size:.76rem; letter-spacing:.08em}
 body .decoration-review .vaca-forecast-intro,.vaca-radar-telemetry dd,.vaca-radar-log {font-size:.91rem;line-height:1.45}
 body .decoration-review .vaca-radar-quote {font-size:1.12rem}
-.vaca-radar-actions button { min-height:44px; font-size:.94rem; }
 .vaca-radar-telemetry dt {color:#bfb1cc}
 @media (max-width:540px) {
   .vaca-radar-telemetry>div { grid-template-columns:92px minmax(0,1fr) }

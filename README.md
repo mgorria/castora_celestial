@@ -2,21 +2,21 @@
 
 ## El radar de a bordo
 
-El barrido da una vuelta en 5,6 segundos y el eco de la Vaca dura 2,1 segundos. El rumbo de la última detección sigue visible entre barridos. Al elegir una parada, el haz apunta a la Vaca. Al pausar o activar el movimiento reducido, la imagen queda fija.
+El barrido da una vuelta en 5,6 segundos y el eco de la Vaca dura 2,1 segundos. El rumbo de la última detección sigue visible entre barridos. Las cinco paradas aparecen siempre, con su nombre e ilustración. La Vaca decide su próxima posición después de desvanecerse, y puede volver a aparecer en el mismo sitio. La pausa congela la imagen exacta, incluido un eco oculto. Con movimiento reducido se muestra una detección fija.
 
-El porcentaje y el relato cambian juntos a los 44 segundos de actividad y luego cada 80 segundos. El tiempo se detiene al cerrar el radar, dejarlo fuera de la vista, ocultar la pestaña o ver la película. Hay siete historias por destino, incluida la órbita. Las selecciones manuales siguen respondiendo al instante.
+El porcentaje y el relato cambian juntos a los 44 segundos de actividad y luego cada 80 segundos. El tiempo se detiene al cerrar el radar, dejarlo fuera de la vista, ocultar la pestaña o ver la película. Cada día se muestra una de las siete historias de cada destino, incluida la órbita. Al dar otra vuelta se repite la selección diaria.
 
 ## El botón rojo del Radar de pezuñas
 
 En Mi rincón, la primera apertura del radar estrena «El botón rojo» una vez por navegador, perfil y modo. Puede saltarse o repetirse con «Ver la película». El sonido es opcional. Con movimiento reducido, las escenas avanzan al pulsar «Siguiente» y la cifra cambia solo al tocar el botón o cambiar de día.
 
-Del 15 de diciembre de 2026 al 10 de enero de 2027, las cifras de la Vaca siguen el calendario de Madrid y cambian si el radar queda abierto y a la vista. «Fijar la cifra» detiene los cambios automáticos. «NO TOCAR» siempre provoca una nueva trastada. Los porcentajes son de cuento y no modifican las visitas ni los avisos.
+Del 15 de diciembre de 2026 al 10 de enero de 2027, las cifras de la Vaca siguen el calendario de Madrid y cambian si el radar queda abierto y a la vista. «Pausar radar» detiene también el porcentaje. El botón rojo solo reproduce la película. Los porcentajes son de cuento y no modifican las visitas ni los avisos.
 
 ## La casa viva y el cine
 
 La portada utiliza la hora de Madrid. Hay desayuno desde las 06:00, correo desde las 13:00, chimenea desde las 20:00 y madrugada desde las 00:00. El ambiente meteorológico es de cuento y cambia de forma determinista. «Ver otras horas» solo cambia la ilustración hasta que vuelvas al reloj real o salgas de la vista. Los sobres, las citas y los estrenos mantienen su propio calendario. Las notas musicales son opcionales. La lectura utiliza la voz española disponible en el dispositivo.
 
-Desde el mapa se accede a ocho lugares, con una lista equivalente para pantallas pequeñas y teclado. La cocina incluye tres recetas y el café permite elegir la merienda. Hay siete ediciones rotativas de El Castori Ilustrado con sus tertulias de ficción y tres cuentos de buenas noches. Los diálogos de las tertulias no envían mensajes a los bots. Los toques del reloj, las huellas, la estrella, la puerta y los demás secretos respetan el movimiento reducido.
+Desde el mapa se accede a ocho lugares, con una lista equivalente para pantallas pequeñas y teclado. La cocina incluye tres recetas y el café permite elegir la merienda. El Castori Ilustrado y la tertulia ofrecen una entrega diaria a partir de la medianoche de Madrid, con una única réplica opcional. Mimosuga cambia de cuento a las 20:00 de Madrid. La interfaz permite releer los retales cosidos y reserva las demás entregas para su día. Los textos se distribuyen en los archivos de la web. Los diálogos de las tertulias no envían mensajes a los bots. Los toques del reloj, las huellas, la estrella, la puerta y los demás secretos respetan el movimiento reducido.
 
 «Mis recuerdos» conserva los antiguos favoritos de bienvenida y añade la manta de Brumilda. El servidor guarda en web_quilts una referencia y una fecha por retal, sin copiar el texto. Las cartas se leen desde el historial autorizado y los cuentos desde la biblioteca. Solo la usuaria de la casa puede coser o descoser. La vista del propietario es de lectura. El borrado del historial de la Vaca retira los retales de cartas y la retirada de un estreno elimina su retal. Los recuerdos del boceto quedan en el navegador, separados de los reales.
 

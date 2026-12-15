@@ -158,8 +158,14 @@
 }
 #modal .vl-columns h4 { margin: .24rem 0; font: 500 1.28rem/1.22 var(--serif); }
 #modal .vl-columns aside p { font-style: italic; margin-top: .35rem; }
-#modal .vl-archive { display: flex; justify-content: center; gap: .4rem; margin-top: .2rem; }
-#modal .vl-archive .vl-btn { border-color: transparent; text-decoration: underline; text-underline-offset: .21em; }
+#modal .velada .vl-tomorrow {
+  margin: .9rem auto .3rem;
+  max-width: 46ch;
+  color: var(--vl-accent);
+  text-align: center;
+  text-wrap: balance;
+  font: italic 1rem/1.5 Georgia, serif;
+}
 
 /* Conversations */
 #modal:has(.vl-talk) { max-width: 39rem; }
@@ -219,7 +225,6 @@
 }
 #modal .vl-talk-controls legend { padding-inline: .62rem; font: italic 1.16rem var(--serif); }
 #modal .vl-talk-controls [data-vl="join"] { background: #e5ebd9; }
-#modal .vl-talk-controls :is([data-vl="next"],[data-vl="again"],[data-vl="paper"]) { border-color: transparent; text-decoration: underline; }
 @keyframes vl-say { from { opacity: 0; transform: translateY(5px); } }
 
 /* The lamps are positioned relative to the visible portion of the illustration. */

@@ -80,6 +80,7 @@
   }
   function remember(id) {
     if(!canWrite()||!label(id))return false;
+    if(/^(paper|talk|night)(-|$)/.test(id)&&!root.CastoriVelada?.canStitch(id))return false;
     if(!patches[id])queue(id);
     return true;
   }
@@ -133,5 +134,5 @@
   }
   function clear(){epoch++;patches={};loaded=false;sequence=Promise.resolve();stopLetter();}
   function init(context){ctx=context;doc.addEventListener('click',click);doc.getElementById('modal').addEventListener('close',()=>{if(!doc.getElementById('modal').open)stopLetter();});}
-  root.CastoriQuilt={init,mount,remember,button,clear,shell};
+  root.CastoriQuilt={init,mount,remember,button,clear,shell,has:id=>Object.hasOwn(patches,id)};
 })(typeof window === 'undefined' ? globalThis : window);

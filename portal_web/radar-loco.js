@@ -40,8 +40,7 @@
     ['404','Coartada extraviada','«Se busca una vaca. Responde a cualquier nombre si agitas una bolsa».'],
     ['MUUU','Modo mugido','«Los números me estaban mirando raro. Les he dado la tarde libre».'],
     ['0,01','Una miga','«Solo queda una miga de probabilidad. ¿Te la vas a comer?»'],
-    ['∞+1','Recuento oficial','«He contado dos veces el infinito. Y luego he contado a Donetito».']
-,
+    ['∞+1','Recuento oficial','«He contado dos veces el infinito. Y luego he contado a Donetito».'],
     ['7½','Marea de leche','«Me he bebido media milla. En el mapa parecía un vaso».'],
     ['360','Vuelta completa','«He seguido la flecha y he acabado sentada encima de mi propia cola».'],
     ['SOS','Socorro','«Se me ha caído una magdalena por la borda. ¡Y yo sin bañador!»'],
@@ -56,21 +55,18 @@
     ['5+5','Diez y sereno','«Cinco olas de ida, cinco de vuelta. Me pienso quedar aquí a contar más».'],
     ['13','Gafe de bolsillo','«Patita, me he cruzado con un gato negro. Le he dado mi gorro de capitana».'],
     ['222','Patitos a babor','«¡Tres patitos en fila! ¿Los ves tú también o tengo que limpiar el cristal?»'],
-    ['½','A medias','«Solo asomo medio hocico. El resto está de guardia en la cocina».']
-  ];
-  const shifts = [
-    ['1000','Pezuña atascada','«¡Quita el dedo! Que estoy probando a arreglarlo con el otro cuerno».'],
+    ['½','A medias','«Solo asomo medio hocico. El resto está de guardia en la cocina».'],
+    ['1000','Pezuña atascada','«¡Tengo la pezuña atascada! Voy a probar con el otro cuerno».'],
     ['−1','Te debo una','«Ese uno te lo devuelvo el jueves. Palabra de Mugidora».'],
     ['∞','Infinito','«¡MUUU! ¡Se ha salido el número por detrás!»'],
     ['0','Se ha fundido','«Ya está, arreglado. ¿Por qué está todo tan oscuro?»'],
     ['π','Cifra redonda','«No le encuentro la última cifra. Tú ve merendando».'],
-    ['¿25?','Duda razonable','«¿Así estaba cuando llegamos? Dime que sí, Patita».']
-,
+    ['¿25?','Duda razonable','«¿Así estaba cuando llegamos? Dime que sí, Patita».'],
     ['88','Prismáticos','«Se ve todo doble. Se ve todo doble».'],
     ['−9','Cuentas pendientes','«Se me han caído nueve por la borda. Si flotan, son míos».'],
     ['∞²','Eco del eco','«Un infinito para ti y otro para mí. ¡No los juntes!»'],
     ['33','Revisión médica','«Me han pedido que diga treinta y tres y me ha salido MUUU».'],
-    ['¡AY!','Pellizco','«¡Que ese botón me hace cosquillas en la pezuña!»'],
+    ['¡AY!','Pellizco','«¡He pisado un botón y me ha hecho cosquillas en la pezuña!»'],
     ['¾','Merienda de guardia','«Era una galleta entera cuando salimos del puerto. No tengo más datos».']
   ];
   const start = Date.UTC(2026,11,15);
@@ -79,10 +75,13 @@
     const n=(Date.parse(day+'T00:00:00Z')-start)/86400000;
     return signals[n] || null;
   }
-  function next(current,index,manual=false) {
-    const pool=manual?shifts:caught;
-    const item=pool[index%pool.length];
-    return item[0]===current ? pool[(index+1)%pool.length] : item;
+  // A day's six automatic readings repeat on the next circuit.
+  // The next day starts at a different point in the collection.
+  function next(current,index,day=0) {
+    const offset=day*7;
+    const itemAt=i=>caught[(offset+i%6)%caught.length];
+    const item=itemAt(index);
+    return item[0]===current ? itemAt(index+1) : item;
   }
   const spoken = value => String(value).replace('∞','infinito').replace('²',' al cuadrado').replace('³',' al cubo').replace('+',' más ').replace('−','menos ').replace('12!','doce factorial').replace('½','un medio').replace('⅓','un tercio').replace('⅔','dos tercios').replace('¾','tres cuartos').replace('√','raíz de ').replace('π','pi');
   const seen = new Set();
@@ -95,7 +94,7 @@
     try {root.localStorage.setItem(key,'1');}catch { /* In-memory fallback for this tab. */ }
   }
 
-  let ctx, details, board, observer, film, current, auto=0, manual=0;
+  let ctx, details, board, observer, film, current, auto=0, dayOffset=0;
   const eligible=()=>details?.isConnected && details.open && board?.isConnected && ctx.view()==='home' &&
     ['demo','live'].includes(ctx.mode()) && doc.body.dataset.access==='open' && !doc.hidden;
   function setNumber(node,value) {
@@ -124,22 +123,20 @@
     setNumber(details.querySelector('[data-radar-summary]'),current);
     dayCell(board.querySelector('.vaca-forecast-day'),signal);
     if (action==='initial')return;
-    if(action==='poke') panel.querySelector('[role=status]').textContent=`${spoken(current)} por ciento. ${signal[2]}`;
     if (ctx.motion() && board.dataset.radarPaused!=='true') {
       panel.querySelector('strong').animate?.([
         {transform:'translateY(-8px) rotate(-5deg) scale(.8)',opacity:.4},
         {transform:'translateY(1px) rotate(3deg) scale(1.09)',opacity:1,offset:.55},
         {transform:'none'}
       ],{duration:500,easing:'ease-out'});
-      panel.querySelector('.rmc-button').animate?.([{transform:'scale(.83)'},{transform:'none'}],{duration:240});
     }
   }
   // One new number on the same beat as a new story. A daily offset keeps
   // the first surprise fresh even on short visits.
   function onTurn() {
-    if(!eligible() || film || locked() || !board.querySelector('[data-radar-live]') ||
+    if(!eligible() || film || !board.querySelector('[data-radar-live]') ||
        !ctx.motion() || board.dataset.radarPaused==='true' || doc.querySelector('dialog[open]'))return;
-    display(next(current,auto++),'watch');
+    display(next(current,auto++,dayOffset),'watch');
   }
   function sync(){
     if(film && (!board?.isConnected||!details?.open||doc.body.dataset.access!=='open'||doc.hidden))film.finish(false);
@@ -151,30 +148,20 @@
       summary.querySelector('small').textContent='La Mugidora ha tocado un botón';
     }
     if(!board.querySelector('[data-radar-live]')) {
-      const day=(Date.parse(board.dataset.forecastDay+'T00:00:00Z')-start)/86400000;
-      auto=day*7;
-      manual=day*5;
+      dayOffset=(Date.parse(board.dataset.forecastDay+'T00:00:00Z')-start)/86400000;
+      auto=0;
       board.classList.add('rmc-active');
       board.querySelector('.vaca-forecast-heading').insertAdjacentHTML('afterend',`<section class="rmc-live" data-radar-live aria-label="Probabilidad de visita de hoy">
         <div class="rmc-digits"><span>VISITA HOY</span><strong></strong></div>
         <div class="rmc-message"><span data-live-kind></span><blockquote></blockquote></div>
-        <button type="button" class="rmc-poke" data-radar-poke><i class="rmc-button" aria-hidden="true"></i>NO TOCAR</button>
-        <span class="sr-only" role="status"></span>
-      </section><div class="rmc-toolbar"><button type="button" data-radar-replay><span aria-hidden="true">▶</span> Ver la película</button><button type="button" data-radar-freeze aria-pressed="false">Fijar la cifra</button></div>`);
+        <button type="button" class="rmc-replay" data-radar-replay><i class="rmc-button" aria-hidden="true"></i>Ver película</button>
+      </section>`);
       board.querySelectorAll('.vaca-forecast-day').forEach(cell=>dayCell(cell,reading(cell.querySelector('time')?.dateTime)));
       display(reading(board.dataset.forecastDay));
       board.querySelector('.vaca-forecast-note').textContent='La Vaca ha hecho las cuentas con las pezuñas. Ni el infinito confirma una visita ni el cero la descarta.';
       board.querySelector('.vaca-forecast-intro').textContent='«Patita, mira el número. Pero no mucho rato, que se pone nervioso».';
-      board.querySelector('[data-radar-live]').dataset.fixed='false';
-    }
-    const paused = !ctx.motion() || board.dataset.radarPaused==='true';
-    const freeze=board.querySelector('[data-radar-freeze]');
-    if(freeze){
-      freeze.disabled=paused;
-      freeze.textContent=paused?'Cifra en pausa':locked()?'Soltar la cifra':'Fijar la cifra';
     }
   }
-  const locked=()=>board?.querySelector('[data-radar-live]')?.dataset.fixed==='true';
   function reveal(){
     if(!eligible())return;
     const title=board.querySelector('h3');
@@ -193,13 +180,6 @@
     const b=event.target.closest('button');
     if(!eligible()||!b||b.disabled||film)return;
     if (b.hasAttribute('data-radar-replay'))play();
-    if (b.hasAttribute('data-radar-poke')) {
-      display(next(current,manual++,true),'poke');
-    }
-    if(b.hasAttribute('data-radar-freeze')){
-      const panel=board.querySelector('[data-radar-live]');
-      panel.dataset.fixed=String(!locked());b.setAttribute('aria-pressed',panel.dataset.fixed);sync();
-    }
   }
   function clear(keep=false) {
     observer?.disconnect();

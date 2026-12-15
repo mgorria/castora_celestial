@@ -2,20 +2,20 @@
   'use strict';
 
   const stations = [
-    { id: 'market', name: 'Mercadillo', short: 'Tiendas', angle: 47, dock: 167, action: 'browse', prop: 'bag', call: '¿BOLSAS?',
+    { id: 'market', name: 'Mercadillo', short: 'Tiendas', angle: 36, action: 'browse', prop: 'bag', call: '¿BOLSAS?',
       title: 'Una parada muuu sospechosa', activity: 'Posibles bolsas escondidas bajo la capa.', heading: 'Dice que solo ha entrado a mirar.', quote: '«Eso no es una bolsa. Es una nube con asas.»', log: 'Mercadillo: la capa parece tener más bultos.' },
-    { id: 'fuel', name: 'Gasolinera astral', short: 'Brillo', angle: 112, dock: 155, action: 'refuel', prop: 'glitter', call: '¡BRILLO!',
+    { id: 'fuel', name: 'Gasolinera astral', short: 'Brillo', angle: 110, action: 'refuel', prop: 'glitter', call: '¡BRILLO!',
       title: 'Repostando purpurina', activity: 'El depósito brilla. Las pezuñas, todavía más.', heading: 'Pide gasolina de estrellas sin mirar el precio.', quote: '«¡Lleno, por favor! Y un chorrito en los cuernos.»', log: 'Gasolinera: fuga de purpurina junto al surtidor.' },
-    { id: 'cookies', name: 'Merienda clandestina', short: 'Galletas', angle: 171, dock: 170, action: 'nibble', prop: 'cookie', call: 'ÑAM… MUU',
+    { id: 'cookies', name: 'Merienda clandestina', short: 'Galletas', angle: 180, action: 'nibble', prop: 'cookie', call: 'ÑAM… MUU',
       title: 'La pausa de las migas', activity: 'Bajada inexplicable del nivel de galletas.', heading: 'La investigación requiere otra degustación.', quote: '«No estoy comiendo. Estoy haciendo inventario.»', log: 'Merienda: aparecen migas en el hocico.' },
-    { id: 'post', name: 'Correo astral', short: 'Correo', angle: 234, dock: 161, action: 'post', prop: 'letter', call: 'SHHH…',
+    { id: 'post', name: 'Correo astral', short: 'Correo', angle: 250, action: 'post', prop: 'letter', call: 'SHHH…',
       title: 'Un sobre que no hemos visto', activity: 'Sello torcido. Destinatario ilegible. Muuu raro.', heading: 'Casa Tosico sigue entre sus planes secretos.', quote: '«¿Una carta? No. Un rectángulo con secretos.»', log: 'Correo: una pezuña tapa el nombre del sobre.' },
-    { id: 'lookout', name: 'Mirador de balcones', short: 'Mirador', angle: 289, dock: 165, action: 'look', prop: 'binoculars', call: '¡AJÁ!',
+    { id: 'lookout', name: 'Mirador de balcones', short: 'Mirador', angle: 324, action: 'look', prop: 'binoculars', call: '¡AJÁ!',
       title: 'Vigilancia de vaca curiosa', activity: 'Prismáticos al revés. Disimulo mejorable.', heading: 'Busca Casa Tosico entre las nubes del mapa.', quote: '«Muuu… todo está lejísimos. Ah. Eran al revés.»', log: 'Mirador: gira los prismáticos y se hace la distraída.' }
   ];
-  const phases = [{ duration: 44000, action: 'travel', stop: 'orbit', title: 'Una estela de pezuñas', activity: 'Demasiado MUUU para ir de incógnito.', heading: 'Casa Tosico… con cinco desvíos tentadores.', quote: '«Estoy dando una vuelta. Una muuuuy normal.»', call: 'MUUU', log: 'Señal localizada: la Vaca ha vuelto a escaparse.' }];
+  const phases = [{ duration: 44000, action: 'travel', stop: 'orbit', title: 'Una estela de pezuñas', activity: 'Demasiado MUUU para ir de incógnito.', heading: 'Casa Tosico… con cinco desvíos tentadores.', quote: '«Estoy dando una vuelta. Una muuuuy normal.»', call: '¡MUUU!', log: 'Señal localizada: la Vaca ha vuelto a escaparse.' }];
   for (const station of stations) {
-    phases.push({ duration: 32000, action: 'travel', stop: station.id, call: '¡POR AQUÍ!' });
+    phases.push({ duration: 32000, action: 'travel', stop: station.id, call: '¡AQUÍ!' });
     phases.push({ duration: 48000, ...station, stop: station.id });
   }
   phases.push({ duration: 36000, action: 'travel', stop: 'orbit', call: '¡MUUU!' });
@@ -47,11 +47,6 @@
       const p=polar(a+Math.sin(i*17.4)*n*.39,r-6+Math.cos(i*13.4)*7+Math.sin(i*17)*8);
       return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${1+i%3*.65}" opacity="${.28+i%5*.1}"/>`;
     }).join('')).join('');
-    const contacts=stations.map(({angle,dock,id})=>{
-      const p=polar(angle,dock+35);
-      return `<g transform="translate(${p.x} ${p.y})" data-station="${id}" class="vr-buoy">
-        <circle r="9" stroke-dasharray="2 3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle r="4" fill="currentColor"/></g>`;
-    }).join('');
     return `<svg class="vr-scale" viewBox="0 0 600 600" aria-hidden="true">
       <g fill="none" stroke="#83ffce">
         <g opacity=".34" stroke-width="1.2"><path d="M54 300H546M300 54V546"/>
@@ -69,7 +64,6 @@
         <path d="M0 0q5-6 10 0t10 0t10 0M5 8q5-6 10 0t10 0" transform="translate(145 239)"/>
         <path d="M0 0q5-6 10 0t10 0t10 0M5 8q5-6 10 0t10 0" transform="translate(361 422)"/>
       </g>
-      ${contacts}
       <g class="vr-afterglow" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline stroke="#97ffb2" stroke-width="9" opacity=".17" data-radar-tail-glow points=""/><polyline stroke="#ffef97" stroke-width="3" stroke-dasharray="2 9" data-radar-tail points=""/></g>
       <circle cx="300" cy="300" r="281" stroke="#80523c" stroke-width="3" fill="none"/>
       <circle cx="300" cy="300" r="285" stroke="#ffd99d" stroke-width="2" fill="none"/>
@@ -78,11 +72,22 @@
     </svg>`;
   }
 
+  const sprite = id => `<svg viewBox="0 0 120 100" aria-hidden="true"><use href="assets/vaca-radar-stations.svg#${id}" width="120" height="100"></use></svg>`;
+
+  function landmarks() {
+    return stations.map(({angle,id,short})=>{
+      const p=polar(angle,id==='cookies' ? 183 : 197);
+      return `<div class="vr-port" data-station="${id}" style="left:${(p.x/6).toFixed(2)}%;top:${(p.y/6).toFixed(2)}%">
+        ${sprite(id)}<span>${short}</span></div>`;
+    }).join('');
+  }
+
   function scope(chance,props) {
-    return `<div class="vaca-radar-stage" data-radar-stage data-chance="${chance}" data-echo="hidden" role="img" aria-label="Radar de Casa Tosico. La Vaca aparece un instante cuando la alcanza el haz. Puedes pausar el radar o elegir una parada para encontrarla.">
+    return `<div class="vaca-radar-stage" data-radar-stage data-chance="${chance}" data-echo="hidden" role="img" aria-label="Radar de Casa Tosico. La Vaca se mueve sola entre las tiendas, la gasolinera de brillo, las galletas, el correo y el mirador. El haz la descubre al pasar.">
       <div class="vr-face" aria-hidden="true">
         ${dial()}
         <div class="vr-beam" data-radar-beam></div>
+        ${landmarks()}
         <div class="vr-boat"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <g stroke="#0c3831" stroke-width="2.2"><path fill="#fff1c5" d="M16 43V26h32v17"/><path fill="#e57264" d="m10 30 22-18 22 18-3 4-19-15-19 15Z"/>
           <path fill="#d69854" d="M23 41V30h8v11"/><path fill="#ffc14a" d="M36 30h6v6h-6Z"/>
@@ -93,7 +98,7 @@
         </svg></div>
         <div class="vaca-radar-cow" data-radar-cow>
           <i class="vaca-radar-cow-ping"></i><div class="vaca-radar-cow-portrait"><img src="assets/vaca-vigia.svg" alt="" width="128" height="120"></div>
-          <span class="vaca-radar-cow-call" data-radar-call>¡MUUU!</span>${props}
+          ${props}
         </div>
       </div>
       <div class="vr-meter vr-contact" aria-hidden="true"><span><i></i>SEÑAL</span><strong data-radar-contact>Buscando…</strong>
@@ -108,13 +113,11 @@
   function render(days) {
     if (!Array.isArray(days) || !days.length) return '';
     const today = days[0], chance = safeChance(today.chance);
-    const sprite = id => `<svg viewBox="0 0 120 100" aria-hidden="true"><use href="assets/vaca-radar-stations.svg#${id}" width="120" height="100"></use></svg>`;
-    const stationRail = `<div class="vaca-radar-station-rail" role="group" aria-label="Seguir las cinco paradas de la Vaca">${stations.map(station => `<button type="button" data-radar-station="${station.id}" aria-label="Seguir a la Vaca: ${station.name}" aria-pressed="false">${sprite(station.id)}<span>${station.short}</span><i aria-hidden="true"></i></button>`).join('')}</div>`;
     const props = stations.map(station => `<span class="vaca-radar-cow-prop" data-prop="${station.action}">${sprite(station.prop)}</span>`).join('');
     return `<div class="vaca-forecast-heading"><div><p class="vaca-forecast-kicker">AUTOPISTA ASTRAL · CASA TOSICO</p><h3 id="vaca-forecast-title">Radar de pezuñas</h3><p class="vaca-forecast-intro">Cinco paradas. Una vaca fugada. Muuu pocas explicaciones.</p></div><span class="vaca-radar-seal" aria-hidden="true">PATRULLA<br><b>MUUU</b><span>DE ALTA MAR</span></span></div>
       <div class="vaca-radar-console">
-        <div class="vaca-radar-map-panel">${scope(chance,props)}<div class="vaca-radar-map-caption" aria-hidden="true"><span class="vaca-radar-live-dot"></span><span data-radar-running>El haz delata a la Vaca durante un instante.</span></div>${stationRail}<div class="vaca-radar-route-meta"><span>CASA TOSICO</span><span>5 paradas · 0 explicaciones</span></div><div class="vaca-radar-route-progress" data-radar-progress-track role="progressbar" aria-label="Recorrido de las travesuras" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-radar-progress></span></div></div>
-        <div class="vaca-radar-report"><div class="vaca-radar-today"><div><span>POSIBLE VISITA HOY</span><strong>${escape(today.chance)}<small>%</small></strong></div><p>La probabilidad de visita.<br>El lío está garantizado.</p></div><div class="vaca-radar-phase"><span class="vaca-radar-report-kicker">ÚLTIMA TRAVESURA DETECTADA</span><h4 data-radar-phase>${phases[0].title}</h4><p class="vaca-radar-quote" data-radar-quote>${phases[0].quote}</p></div><dl class="vaca-radar-telemetry"><div><dt>Posición</dt><dd data-radar-distance>${escape(orbitName(chance))}</dd></div><div><dt>Sospechas</dt><dd data-radar-activity>${phases[0].activity}</dd></div><div><dt>Rumbo declarado</dt><dd data-radar-heading>${phases[0].heading}</dd></div></dl><div class="vaca-radar-actions"><button type="button" data-radar-follow>Seguir la señal</button><button type="button" data-radar-pause aria-pressed="false">Pausar radar</button></div><div class="vaca-radar-logbook"><span class="vaca-radar-report-kicker">RASTRO DE TRAVESURAS</span><ol class="vaca-radar-log" data-radar-log aria-live="off"><li><i aria-hidden="true">✦</i><span>${phases[0].log}</span></li></ol></div><span class="vaca-radar-announcement" data-radar-announcement role="status" aria-live="polite"></span></div>
+        <div class="vaca-radar-map-panel">${scope(chance,props)}<div class="vaca-radar-map-caption"><span data-radar-running>La Vaca va a su aire. El haz la descubre al pasar.</span><button type="button" data-radar-pause aria-pressed="false">Pausar radar</button></div><div class="vaca-radar-route-progress" data-radar-progress-track role="progressbar" aria-label="Recorrido de las travesuras" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-radar-progress></span></div></div>
+        <div class="vaca-radar-report"><div class="vaca-radar-today"><div><span>POSIBLE VISITA HOY</span><strong>${escape(today.chance)}<small>%</small></strong></div><p>La probabilidad de visita.<br>El lío está garantizado.</p></div><div class="vaca-radar-phase"><span class="vaca-radar-report-kicker">ÚLTIMA TRAVESURA DETECTADA</span><h4 data-radar-phase>${phases[0].title}</h4><p class="vaca-radar-quote" data-radar-quote>${phases[0].quote}</p></div><dl class="vaca-radar-telemetry"><div><dt>Posición</dt><dd data-radar-distance>${escape(orbitName(chance))}</dd></div><div><dt>Sospechas</dt><dd data-radar-activity>${phases[0].activity}</dd></div><div><dt>Rumbo declarado</dt><dd data-radar-heading>${phases[0].heading}</dd></div></dl><div class="vaca-radar-logbook"><span class="vaca-radar-report-kicker">RASTRO DE TRAVESURAS</span><ol class="vaca-radar-log" data-radar-log aria-live="off"><li><i aria-hidden="true">✦</i><span>${phases[0].log}</span></li></ol></div></div>
       </div>
       <div class="vaca-radar-week-heading"><h4>Las próximas órbitas</h4><p class="vaca-forecast-range">${escape(today.dateLabel)} — ${escape(days[days.length - 1].dateLabel)}</p></div>
       <ol class="vaca-forecast-days">${days.map((day, index) => `<li class="vaca-forecast-day" data-outlook="${escape(day.outlook)}"${index === 0 ? ' aria-current="date"' : ''}><p class="vaca-forecast-weekday">${escape(day.weekday)}</p><time class="vaca-forecast-date" datetime="${escape(day.iso)}">${escape(day.dateLabel)}</time><span class="vaca-forecast-icon">${routeIcon(safeChance(day.chance))}</span><strong class="vaca-forecast-chance" aria-label="${escape(day.chance)}% de probabilidad de visita">${escape(day.chance)}<small>%</small></strong><span class="vaca-forecast-signal">${escape(day.signal)}</span></li>`).join('')}</ol>
@@ -128,23 +131,32 @@
   const wrap = degrees => (degrees%360+360)%360;
   const azimuth = p => wrap(Math.atan2(p.x-300,300-p.y)*180/Math.PI);
   const degreesText = degrees => String(Math.round(degrees)%360).padStart(3,'0')+'°';
-  function position(run,phase,progress){
-    const t=progress*progress*(3-2*progress);
-    const start={angle:-55,dock:run.radius};
-    if(phase===0)return polar(start.angle+69*t,run.radius-12*Math.sin(Math.PI*t));
-    if(phase%2===0){
-      const stop=stations[phase/2-1];
-      return polar(stop.angle,stop.dock);
+  // A contact is a snapshot. The cow can set off again only after that
+  // echo has faded. The outer ring is reserved for the five fixed landmarks.
+  function position(run) {
+    const {index,progress}=phaseAt(run.elapsed);
+    const step=run.step;
+    if(index===0){
+      const route=[306,341,16,16,342,313,351,18];
+      const angle=route[step%route.length];
+      return polar(angle,108+(run.day+angle)%17);
     }
-    const leg=(phase-1)/2;
-    const from=stations[leg-1] || {angle:14,dock:run.radius};
-    const to=stations[leg] || {...start,angle:305};
-    return polar(from.angle+(to.angle-from.angle)*t, from.dock+(to.dock-from.dock)*t-32*Math.sin(Math.PI*t));
+    const current=phases[index];
+    const to=current.stop==='orbit' ? 306 : stations.find(s=>s.id===current.stop).angle;
+    if(current.action!=='travel'){
+      const offsets=[0,0,17,-8,-8,-22,4,20,0];
+      const offset=offsets[step%offsets.length];
+      return polar(to+offset,offset===0?108:115);
+    }
+    const from=index===1 ? 0 : phases[index-1].angle;
+    const t=progress*progress*(3-2*progress);
+    const detour=[-15,12,-7,14,0][step%5];
+    return polar(from+(to-from)*t+detour,102+(step*13)%21);
   }
 
   // The rotating light and the contact share one clock. Detect a crossing even
   // if the frame skips over the target or over the north mark.
-  function scan(run,point,acquire=false) {
+  function scan(run,point,acquire,call) {
     const bearing=azimuth(point);
     if(acquire) run.sweep=bearing;
     const ahead=wrap(bearing-run.sweep);
@@ -160,7 +172,7 @@
     const value=visible?'visible':'hidden';
     if(run.stage.dataset.echo!==value || acquire) {
       run.stage.dataset.echo=value;
-      run.contact.textContent=visible?'¡MUUU!':'Buscando…';
+      run.contact.textContent=visible ? call : 'Buscando…';
     }
     run.cow.style.setProperty('opacity',opacity.toFixed(3));
     run.cow.style.setProperty('--pulse',String(Math.min(age/1100,1)));
@@ -175,7 +187,7 @@
     const stop=phases[phase].stop;
     if(stop!==run.storyKey) {
       const variants=root.CastoriRadarStops?.[stop] || [];
-      const index=(run.day+run.visits[stop]++)%(variants.length+1);
+      const index=(run.day+stations.findIndex(s=>s.id===stop)+1)%(variants.length+1);
       const base=stations.find(s=>s.id===stop)||phases[0];
       run.story=index===0?base:variants[index-1];
       run.storyKey=stop;
@@ -189,10 +201,16 @@
   }
 
   function paint(run, force = false, acquire = false) {
-    const state = phaseAt(run.elapsed), phase = state.index, progress = state.progress;
+    const state = phaseAt(run.elapsed), phase = state.index;
     const current = phases[phase];
-    const point = position(run, phase, progress);
-    scan(run,point,acquire);
+    if (!run.point) run.point=position(run);
+    else if (run.stage.dataset.echo==='visible' && run.elapsed-run.detected>=2100) {
+      run.step++;
+      run.point=position(run);
+      run.ahead=null;
+    }
+    const point=run.point;
+    scan(run,point,acquire,current.call);
     run.cow.style.setProperty('--cow-x', (point.x / 6).toFixed(3) + '%');
     run.cow.style.setProperty('--cow-y', (point.y / 6).toFixed(3) + '%');
     const tilt = run.paused ? -5 : current.action === 'travel' ? Math.sin(run.elapsed / 260) * 9 : Math.sin(run.elapsed / 420) * 5;
@@ -218,10 +236,8 @@
       run.node.dataset.radarAction = current.action; run.node.dataset.radarStop = current.stop;
       run.title.textContent = story.title; run.quote.textContent = story.quote;
       run.activity.textContent = story.activity; run.heading.textContent = story.heading;
-      if (run.call) run.call.textContent = current.call;
       const station = stations.find(item => item.id === current.stop);
       run.distance.textContent = current.stop === 'orbit' ? orbitName(run.chance) : current.action === 'travel' ? `Desvío hacia ${station.name.toLowerCase()}` : station.name;
-      for (const button of run.stationButtons) button.setAttribute('aria-pressed', String(button.getAttribute('data-radar-station') === current.stop));
       if (story!==prior) {
         run.logEntries.unshift(story.log); run.logEntries = run.logEntries.slice(0, 3);
         if (run.log) run.log.innerHTML = run.logEntries.map(entry => `<li><i aria-hidden="true">✦</i><span>${escape(entry)}</span></li>`).join('');
@@ -269,10 +285,10 @@
     run.pause.disabled = reduced || globalPause;
     run.pause.textContent = reduced ? 'Mínimo movimiento' : globalPause ? 'Movimiento en pausa' : run.localPaused ? 'Reanudar radar' : 'Pausar radar';
     run.pause.setAttribute('aria-pressed', String(run.paused));
-    const held = reduced || globalPause || run.localPaused;
-    if (held && !run.held) paint(run,true,true);
-    run.held=held;
-    run.running.textContent = held ? 'Señal fija. Elige una parada para buscarla.' : 'El haz delata a la Vaca durante un instante.';
+    if (reduced && !run.reduced) paint(run,true,true);
+    run.reduced=reduced;
+    run.running.textContent = reduced ? 'La Vaca se ha quedado quietecita.' :
+      globalPause || run.localPaused ? 'Barrido en pausa.' : 'La Vaca va a su aire. El haz la descubre al pasar.';
     if (run.paused) cancelFrame(run);
     else if (run.frame === null && typeof root.requestAnimationFrame === 'function') run.frame = root.requestAnimationFrame(time => frame(run, time));
   }
@@ -294,36 +310,25 @@
     const run = {
       node, stage, sweep: 247, ahead: null, detected: -Infinity,
       day: Math.floor(Date.parse((node.dataset.forecastDay || '2026-12-15')+'T00:00:00Z')/86400000),
-      visits:Object.fromEntries(['orbit',...stations.map(s=>s.id)].map(id=>[id,0])),
+      step:0, point:null,
       beam: stage.querySelector('[data-radar-beam]'), trail: stage.querySelector('.vr-afterglow'),
       degrees: stage.querySelector('[data-radar-bearing]'), lastBearing: stage.querySelector('[data-radar-last]'),
       contact: stage.querySelector('[data-radar-contact]'),
-      chance: safeChance(stage.dataset.chance), radius: 0, elapsed: 0, phase: -1,
+      chance: safeChance(stage.dataset.chance), elapsed: 0, phase: -1,
       frame: null, lastFrame: null, lastTrail: -100, lastPercent: -1, points: [], logEntries: [], localPaused: false, paused: true, inViewport: true,
       cow: node.querySelector('[data-radar-cow]'), tail: node.querySelector('[data-radar-tail]'),
       tailGlow: node.querySelector('[data-radar-tail-glow]'), title: node.querySelector('[data-radar-phase]'),
       quote: node.querySelector('[data-radar-quote]'), distance: node.querySelector('[data-radar-distance]'),
       activity: node.querySelector('[data-radar-activity]'), heading: node.querySelector('[data-radar-heading]'),
       pause: node.querySelector('[data-radar-pause]'), running: node.querySelector('[data-radar-running]'),
-      call: node.querySelector('[data-radar-call]'), log: node.querySelector('[data-radar-log]'),
-      progressTrack: node.querySelector('[data-radar-progress-track]'), announcement: node.querySelector('[data-radar-announcement]'),
-      stationButtons: Array.from(node.querySelectorAll('[data-radar-station]')),
+      log: node.querySelector('[data-radar-log]'),
+      progressTrack: node.querySelector('[data-radar-progress-track]'),
       media: root.matchMedia?.('(prefers-reduced-motion: reduce)'), observer: null, intersection: null, click: null
     };
     if (![run.cow, run.title, run.quote, run.distance, run.activity, run.heading, run.pause, run.running].every(Boolean)) return;
-    run.radius = 183 - run.chance * .7;
     run.click = event => {
-      const button = event.target.closest?.('[data-radar-pause], [data-radar-follow], [data-radar-station]');
-      if (!button || !node.contains(button) || button.disabled) return;
-      if (button.hasAttribute('data-radar-pause')) run.localPaused = !run.localPaused;
-      else {
-        const selected = button.getAttribute('data-radar-station');
-        const next = selected === null ? (phaseAt(run.elapsed).index + 1) % phases.length : phases.findIndex(phase => phase.stop === selected && phase.action !== 'travel');
-        if (next < 0) return;
-        run.elapsed = phases[next].start; run.points = []; run.lastTrail = -100; run.lastFrame = null;
-        paint(run, true, true);
-        if (run.announcement) run.announcement.textContent = `${run.story.title}. ${run.story.activity}`;
-      }
+      if (event.target.closest?.('[data-radar-pause]') !== run.pause || run.pause.disabled) return;
+      run.localPaused = !run.localPaused;
       refresh();
     };
     mounted = run;
