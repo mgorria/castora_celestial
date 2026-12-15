@@ -1,5 +1,11 @@
 # Control Castora
 
+## El radar de a bordo
+
+El barrido da una vuelta en 5,6 segundos y el eco de la Vaca dura 2,1 segundos. El rumbo de la última detección sigue visible entre barridos. Al elegir una parada, el haz apunta a la Vaca. Al pausar o activar el movimiento reducido, la imagen queda fija.
+
+El porcentaje y el relato cambian juntos a los 44 segundos de actividad y luego cada 80 segundos. El tiempo se detiene al cerrar el radar, dejarlo fuera de la vista, ocultar la pestaña o ver la película. Hay siete historias por destino, incluida la órbita. Las selecciones manuales siguen respondiendo al instante.
+
 ## El botón rojo del Radar de pezuñas
 
 En Mi rincón, la primera apertura del radar estrena «El botón rojo» una vez por navegador, perfil y modo. Puede saltarse o repetirse con «Ver la película». El sonido es opcional. Con movimiento reducido, las escenas avanzan al pulsar «Siguiente» y la cifra cambia solo al tocar el botón o cambiar de día.
