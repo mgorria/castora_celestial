@@ -216,8 +216,8 @@
   const replyFor = date => 1 + Math.abs(Math.floor((date - Date.UTC(2026, 11, 15)) / (7 * dayMs))) % 2;
   let ctx, current, pending;
 
-  function parse(id) {
-    if (typeof id !== 'string') return;
+  function parseDemo(id) {
+    if (ctx.mode() !== 'demo' || typeof id !== 'string') return;
     if (id === 'night') return { kind: id, index: bookIndex() };
     if (id === 'talk') return { kind: id, index: issueIndex(todayMs()) };
     const exact = /^(talk|night)-(\d)(?:-([12]))?$/.exec(id);
@@ -234,7 +234,7 @@
   }
 
   function title(id) {
-    const item = parse(id);
+    const item = parseDemo(id);
     if (!item) return '';
     if (item.kind === 'paper') return 'El Castori Ilustrado · ' + shortDate.format(item.date);
     return item.kind === 'night' ? books[item.index].title : issues[item.index].title;
@@ -308,7 +308,7 @@
   const heading = label => `<h2 id="modal-title" tabindex="-1">${label}</h2>`;
   const portrait = (who, alt = '') => `<img src="assets/${cast[who][1]}" alt="${alt}" width="88" height="88">`;
 
-  function newspaper({ date, index, item = issues[index] }, daily = date === todayMs()) {
+  function newspaper({ date, item }, daily) {
     const page = show('paper', `
       <header class="vl-print-head">
         <span class="vl-kicker">La Castora Celestial</span>
@@ -335,8 +335,7 @@
     if (daily) page.actions.talk = () => root.CastoriVelada.open('talk');
   }
 
-  function conversation({ index, choice = 0, item = issues[index], reply = replyFor(todayMs()), answer: lineChoice }, replay = false) {
-    const chosen = lineChoice || item.choices?.[(choice || reply) - 1];
+  function conversation({ index, choice = 0, item, reply, answer: chosen }, replay = false) {
     const page = show('talk', `
       <header class="vl-talk-head">
         <span class="vl-kicker">${ctx.esc(item.place)}</span>
@@ -501,7 +500,7 @@
     return stopReading;
   }
 
-  function bedtime({ index, book = books[index] }) {
+  function bedtime({ index, book }) {
     const page = show('night', `
       <div class="vl-sky">
         <div class="vl-glows" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -610,7 +609,11 @@
     try {
       const delivery = await ctx.bridge.velada(id, controller.signal);
       if (pending !== controller || ctx.mode() !== 'live' || !document.getElementById('modal').open) return;
-      if (delivery?.kind !== kind || !Number.isInteger(delivery.index)) throw Error('missing edition');
+      if (delivery?.kind !== kind || !Number.isInteger(delivery.index)
+          || !(kind === 'night' ? delivery.book : delivery.item)
+          || (kind === 'talk' && (!saved || delivery.choice) && !delivery.answer)) {
+        throw Error('missing edition');
+      }
       pending = null;
       if (kind === 'paper') newspaper({ ...delivery, date: Date.parse(delivery.day + 'T00:00:00Z') }, !saved);
       if (kind === 'talk') conversation(delivery, saved);
@@ -625,23 +628,37 @@
   root.CastoriVelada = {
     init(context) { ctx = context; },
     open(id) {
-      if (ctx.mode?.() === 'live') {
+      const mode = ctx.mode();
+      if (mode === 'live') {
         if (typeof id !== 'string' || !/^(?:paper(?:-[0-9]{8})?|talk(?:-[0-9]{1,2}(?:-[12])?)?|night(?:-[0-9]{1,2})?)$/.test(id)) return false;
         if (id.includes('-') && !root.CastoriQuilt?.has?.(id)) return false;
         live(id);
         return true;
       }
-      const selected = parse(id);
+      // A slow connection or a failed login must never open a second, local edition.
+      if (mode !== 'demo') {
+        const message = mode === 'checking'
+          ? 'Estamos abriendo la casa. Vuelve a probar en unos segundos.'
+          : 'Necesitamos conexión para traer la entrega de hoy. Vuelve a intentarlo en un ratito.';
+        ctx.showModal(`${heading('Casa Tosico')}<p role="status">${message}</p>`);
+        return false;
+      }
+      const selected = parseDemo(id);
       if (!selected) return false;
       const replay = id !== selected.kind;
       if (replay && !root.CastoriQuilt?.has?.(id)) return false;
-      if (selected.kind === 'paper') newspaper(selected);
-      if (selected.kind === 'talk') conversation(selected, replay);
-      if (selected.kind === 'night') bedtime(selected);
+      const { index, choice } = selected;
+      if (selected.kind === 'paper') newspaper({ ...selected, item: issues[index] }, !replay);
+      if (selected.kind === 'talk') {
+        const reply = choice || replyFor(todayMs());
+        const item = issues[index];
+        conversation({ ...selected, item, reply, answer: item.choices[reply - 1] }, replay);
+      }
+      if (selected.kind === 'night') bedtime({ ...selected, book: books[index] });
       return true;
     },
     today() {
-      if (ctx.mode?.() === 'live') return null;
+      if (ctx.mode() !== 'demo') return null;
       const issue = issues[issueIndex(todayMs())];
       return { paper: issue.headline, talk: issue.title, night: books[bookIndex()].title };
     },

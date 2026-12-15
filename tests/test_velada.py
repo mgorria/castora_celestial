@@ -28,6 +28,35 @@ class VeladaTests(unittest.TestCase):
                 self.assertEqual((d, i), (day, v.slot(day)))
                 self.assertEqual(b, v.slot(day if hour >= 20 else prior, night=True))
 
+    def test_each_of_74_days_has_a_single_release_per_kind_and_only_one_reply(self):
+        for n in range(74):
+            midnight = datetime(2026, 12, 15, tzinfo=v.MADRID) + timedelta(days=n)
+            expected = {}
+            for kind in ("paper", "talk", "night"):
+                start = midnight + timedelta(hours=20 if kind == "night" else 0)
+                first = v.delivery(kind, {}, start)
+                expected[kind] = first
+                for offset in (0, 1, 3599, 14400, 43200, 72000, 86399):
+                    when = (start + timedelta(seconds=offset)).astimezone(timezone.utc)
+                    self.assertEqual(v.delivery(kind, {}, when), first)
+                after = v.delivery(kind, {}, start + timedelta(days=1))
+                self.assertNotEqual(first["index"], after["index"])
+            talk = expected["talk"]
+            self.assertEqual(talk["index"], expected["paper"]["index"])
+            self.assertNotIn("choices", talk["item"])
+            self.assertEqual(len(talk["answer"]), 3)
+            now = midnight + timedelta(hours=21)
+            allowed = (f"night-{expected['night']['index']}", f"talk-{talk['index']}",
+                       f"talk-{talk['index']}-{talk['reply']}")
+            for i in range(74):
+                for key in (f"night-{i}", f"talk-{i}", f"talk-{i}-1", f"talk-{i}-2"):
+                    self.assertIsNone(v.delivery(key, {}, now))
+                    self.assertEqual(v.can_save(key, now), key in allowed)
+            for offset in (-1, 1):
+                key = "paper-" + (midnight + timedelta(days=offset)).strftime("%Y%m%d")
+                self.assertFalse(v.can_save(key, now))
+                self.assertIsNone(v.delivery(key, {}, now))
+
     def test_complete_distinct_material_and_known_voices(self):
         data = v.catalogue()
         self.assertNotRegex(json.dumps(data), r'[<>]')
