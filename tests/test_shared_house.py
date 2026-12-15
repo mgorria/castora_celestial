@@ -61,6 +61,51 @@ class SharedHouseTests(unittest.IsolatedAsyncioTestCase):
     async def get(self, path, headers=OWNER, prefix="/castori-web/"):
         return await self.client.get(prefix + path, headers=headers)
 
+    async def test_cinema_uses_both_desk_locks_and_hides_every_future_scene(self):
+        scene = {"action": "schedule", "id": "secret-clock-1234", "kind": "visita",
+                 "at": "2098-01-06T08:30", "note": "Prueba de una sorpresa"}
+        original = copy.deepcopy(self.data)
+        for prefix, owner, reader in (
+                ("/castori-web/", OWNER, SANDRA),
+                ("/api/bridge/", {"Cookie": COOKIE + "=owner", "Origin": ORIGIN},
+                 {"Cookie": COOKIE + "=sandra", "Origin": ORIGIN})):
+            for headers, status in ((owner, 423), (reader, 403)):
+                self.assertEqual((await self.client.post(prefix + "admin-cinema",
+                    headers=headers, json=scene)).status, status)
+                self.assertEqual((await self.get("admin-cinema", headers, prefix)).status, status)
+        self.assertEqual(self.data, original)
+        self.access.status.return_value["unlocked"] = True
+        self.accounts.desk_status.return_value["unlocked"] = True
+        admin = "/castori-web/admin-cinema"
+        portal = "/api/bridge/"
+        owner = {"Cookie": COOKIE + "=owner", "Origin": ORIGIN}
+        reader = {"Cookie": COOKIE + "=sandra"}
+        self.assertEqual((await self.client.post(admin, headers=OWNER, json=scene)).status, 200)
+        private = await (await self.get("admin-cinema", owner, portal)).json()
+        self.assertEqual(private["scenes"][0]["note"], scene["note"])
+        self.assertIn("11", self.data["web_cinema"])
+        for prefix, headers in (("/castori-web/", OWNER), ("/castori-web/", SANDRA), (portal, reader)):
+            self.assertEqual((await (await self.get("cinema", headers, prefix)).json())["scenes"], [])
+            self.assertEqual((await self.get("cinema?id=" + scene["id"], headers, prefix)).status, 404)
+            self.assertEqual((await self.get("cinema?time=2099", headers, prefix)).status, 400)
+        stitch = "/castori-web/stitch"
+        self.assertEqual((await self.client.post(stitch, headers=SANDRA,
+            json={"id": "cinema-" + scene["id"], "keep": True})).status, 404)
+        current = {**scene, "id": "present-clock-22", "at": ""}
+        self.assertEqual((await self.client.post(portal + "admin-cinema", headers=owner, json=current)).status, 200)
+        detail = await (await self.get("cinema?id=" + current["id"], SANDRA)).json()
+        self.assertEqual(detail["scenes"][0]["note"], current["note"])
+        patch = "cinema-" + current["id"]
+        self.assertEqual((await self.client.post(stitch, headers=SANDRA,
+            json={"id": patch, "keep": True})).status, 200)
+        self.assertIn(patch, self.data["web_quilts"]["11"])
+        self.assertEqual((await self.client.post(admin, headers=OWNER, json={
+            "action": "remove", "id": current["id"]})).status, 200)
+        self.assertEqual((await self.get("cinema?id=" + current["id"], reader, portal)).status, 404)
+        self.assertNotIn(patch, self.data["web_quilts"]["11"])
+        self.assertFalse(self.bridge.tasks)
+        self.assertTrue(all(not app.updates for app in self.apps.values()))
+
     async def test_owner_reads_sandra_house_but_not_owners_telegram_test_data(self):
         self.bridge.record("mimosuga", 11, "Cuento para Sandra", message_id=1)
         self.bridge.record("mimosuga", 22, "Ensayo privado del dueño", message_id=2)

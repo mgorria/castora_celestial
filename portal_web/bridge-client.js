@@ -4,6 +4,13 @@
   Object.assign(messages, { history_unavailable: 'No se pueden recuperar los mensajes anteriores en este momento.', stories_unavailable: 'No se puede consultar el archivo de cuentos en este momento.', story_not_found: 'Este cuento no está disponible en tu biblioteca.' });
   Object.assign(messages, { invalid_credentials: 'El usuario o la contraseña no coinciden. Prueba de nuevo.', invalid_invitation: 'Esta invitación ya no está disponible. Pídele a Castori una nueva llave.', invalid_username: 'Elige otro nombre de usuario siguiendo las indicaciones.', weak_password: 'Escribe la contraseña que quieras usar.', rate_limited: 'Ha habido varios intentos seguidos. Espera un momento antes de volver a probar.', temporarily_unavailable: 'No hemos podido abrir la puerta en este momento. Vuelve a intentarlo en un ratito.' });
   let unauthorizedHandler;
+  Object.assign(messages, {
+    invalid_scene: 'Revisa la escena y la dedicatoria antes de guardarlas.',
+    invalid_scene_time: 'Elige una hora futura de Madrid que no coincida con un cambio de hora.',
+    scene_missing: 'Esta escena ya no está en la cartelera.',
+    scene_conflict: 'Ya hay una escena con esa referencia. Actualiza la cartelera.',
+    cinema_full: 'La cartelera está llena. Retira una escena para dejar sitio a la nueva.'
+  });
   Object.assign(messages, { admin_locked: 'Tu Centralita está cerrada. Introduce tu contraseña para volver a entrar.', admin_setup_required: 'Primero elige la contraseña de tu Centralita.', admin_already_configured: 'Tu Centralita ya tiene contraseña. Vuelve a comprobar el acceso para entrar con ella.', invalid_admin_password: 'La contraseña no coincide. Prueba de nuevo.', owner_identity_required: 'Tu cuenta no tiene acceso a esta Centralita.', admin_auth_unavailable: 'No hemos podido comprobar la llave de tu Centralita. Vuelve a intentarlo en un ratito.' });
   Object.assign(messages, { consultation_required: 'Primero entra en una consulta con Salchicher.', consultation_active: 'Ya tienes una consulta abierta. Puedes continuar en ella.', consultation_not_found: 'Esta consulta ya no está disponible.', consultation_action_required: 'Abre el consultorio para empezar una nueva consulta.', consultations_unavailable: 'Ahora no podemos abrir el consultorio. Tus consultas no se han modificado.' });
   Object.assign(messages, { invalid_password: 'Escribe una contraseña de hasta 128 caracteres.', account_exists: 'Esta cuenta ya tiene su llave. Entra con tu usuario o pide a Castori una invitación de recuperación.', no_account: 'Todavía no hay una cuenta que recuperar. Primero hace falta una invitación de entrada.', accounts_unavailable: 'La puerta de acceso no está disponible en este momento. Vuelve a intentarlo en un ratito.', account_identity_unavailable: 'Tu puerta todavía necesita un pequeño ajuste. Pide ayuda a la Oficina Castori.' });
@@ -29,7 +36,12 @@
     } finally { clearTimeout(timer); if (options.signal) options.signal.removeEventListener('abort', abort); }
   }
   window.CastoriBridge = Object.freeze({
+    quilt: signal => request('/quilt', { signal }),
+    stitch: (id, keep) => request('/stitch', { body: { id, keep } }),
     seasonalMystery: signal => request('/seasonal-mystery', { signal }),
+    cinema: (id, signal) => request('/cinema' + (id == null ? '' : '?id=' + encodeURIComponent(id)), { signal }),
+    adminCinema: signal => request('/admin-cinema', { signal }),
+    adminCinemaAction: body => request('/admin-cinema', { body }),
     state: signal => request('/state', { signal }),
     events: (animal, after, signal) => request('/events?animal=' + encodeURIComponent(animal) + '&after=' + encodeURIComponent(after || 0), { signal }),
     read: body => request('/read', { body }),

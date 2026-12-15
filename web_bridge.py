@@ -35,6 +35,7 @@ from telegram import Message, Update
 from telegram.ext import ExtBot
 import unread_notifications as unread
 import seasonal_mystery
+import cinema
 from salchicher_copy import retired_automatic_message
 
 
@@ -208,6 +209,10 @@ class WebBridge:
         state["sequence"] += 1
         state["resets"][self._scope(chat_id, animal)] = state["sequence"]
         if animal == "vaca":
+            quilt = data.get("web_quilts", {}).get(str(chat_id), {})
+            for key in list(quilt):
+                if key.startswith("letter-"):
+                    del quilt[key]
             scope = self._scope(chat_id, animal)
             forgets = data.setdefault("history_forgets", {})
             epoch = forgets.get(scope, {}).get("epoch", 0) + 1
@@ -793,6 +798,9 @@ class WebBridge:
         app.router.add_get("/castori-web/health", self._health)
         app.router.add_get("/castori-web/state", self._state)
         app.router.add_get("/castori-web/seasonal-mystery", self._seasonal_mystery)
+        app.router.add_get("/castori-web/cinema", self._cinema)
+        app.router.add_get("/castori-web/admin-cinema", self._admin_cinema)
+        app.router.add_post("/castori-web/admin-cinema", self._admin_cinema)
         app.router.add_get("/castori-web/events", self._events)
         app.router.add_post("/castori-web/read", self._mark_read)
         app.router.add_get("/castori-web/request", self._request_status)
@@ -801,6 +809,8 @@ class WebBridge:
         app.router.add_get("/castori-web/history", self._history)
         app.router.add_get("/castori-web/stories", self._stories)
         app.router.add_get("/castori-web/story", self._story)
+        app.router.add_get("/castori-web/quilt", self._quilt)
+        app.router.add_post("/castori-web/stitch", self._stitch)
         app.router.add_get("/castori-web/consultations", self._consultations)
         app.router.add_get("/castori-web/consultation", self._consultation)
         app.router.add_post("/castori-web/consultation-action", self._consultation_action)
@@ -883,6 +893,47 @@ class WebBridge:
 
     async def _health(self, request):
         return web.json_response({"ok": True}, headers={"Cache-Control": "no-store"})
+
+    async def _cinema(self, request):
+        if set(request.query) - {"id"} or len(request.query.getall("id", [])) > 1:
+            return _failure("invalid_query")
+        _, chat_id = self._view_identity(request)
+        scenes = self.load().get("web_cinema", {}).get(str(chat_id), {})
+        try:
+            result = cinema.snapshot(scenes, datetime.now(timezone.utc), scene_id=request.query.get("id"))
+        except cinema.CinemaError as exc:
+            return _failure(exc.code, exc.status)
+        return web.json_response(result, headers={"Cache-Control": "no-store"})
+
+    async def _admin_cinema(self, request):
+        if not self._admin_authorized(request):
+            return _failure("owner_required", 403)
+        if request.query:
+            return _failure("invalid_query")
+        if request.method == "POST":
+            if request.content_type != "application/json":
+                return _failure("json_required", 415)
+            try:
+                body = await request.json()
+            except (ValueError, UnicodeError):
+                return _failure("invalid_body")
+        # The same single-loop atomic store as the regular schedule. No Telegram
+        # messages, timers or operations are dispatched when a scene premieres.
+        _, chat_id = self._view_identity(request)
+        data = copy.deepcopy(self.load())
+        scenes = data.setdefault("web_cinema", {}).setdefault(str(chat_id), {})
+        now = datetime.now(timezone.utc)
+        if request.method == "POST":
+            try:
+                cinema.change(scenes, body, now)
+            except cinema.CinemaError as exc:
+                return _failure(exc.code, exc.status)
+            if body["action"] == "remove":
+                patches = data.get("web_quilts", {}).get(str(chat_id), {})
+                patches.pop("cinema-" + body["id"], None)
+            self.save(data)
+        return web.json_response(cinema.snapshot(scenes, now, admin=True),
+                                 headers={"Cache-Control": "no-store"})
 
     async def _seasonal_mystery(self, request):
         if request.query:
@@ -1109,6 +1160,51 @@ class WebBridge:
             logger.warning("Stories read unavailable: %s", type(exc).__name__)
             return _failure("stories_unavailable", 503)
         return web.json_response(result)
+
+    async def _quilt(self, request):
+        if request.query:
+            return _failure("invalid_query")
+        _, chat_id = self._view_identity(request)
+        patches = self.load().get("web_quilts", {}).get(str(chat_id), {})
+        return web.json_response({"patches": patches}, headers={"Cache-Control": "no-store"})
+
+    async def _stitch(self, request):
+        # A patch is a bookmark. No message, wish or story text is copied here.
+        if request["actor"] != "sandra":
+            return _failure("read_only", 403)
+        if request.query or request.content_type != "application/json":
+            return _failure("invalid_body")
+        try:
+            body = await request.json()
+        except (ValueError, UnicodeError):
+            return _failure("invalid_body")
+        if (not isinstance(body, dict) or set(body) != {"id", "keep"}
+                or not isinstance(body["keep"], bool) or not isinstance(body["id"], str)
+                or not re.fullmatch(
+                    r"talk-[0-6](?:-[12])?|night-[0-2]|paper-[0-9]{8}|clock|nose|forest|star|book|door|cow|"
+                    r"visit-20261113|cafe|kitchen|cinema-[A-Za-z0-9_-]{12,80}|"
+                    r"story-[1-9][0-9]{0,18}|letter-(?:(?:archive:)?[1-9][0-9]{0,18}|legacy:[0-9a-f]{24})|"
+                    r"welcome-(?:el-boton-de-mimosuga|el-expediente-de-la-luz|el-deseo-sin-lazo)", body["id"])):
+            return _failure("invalid_patch")
+        _, chat_id = self._view_identity(request)
+        data = copy.deepcopy(self.load())
+        patches = data.setdefault("web_quilts", {}).setdefault(str(chat_id), {})
+        key = body["id"]
+        if body["keep"] and key not in patches:
+            if len(patches) >= 5000:
+                return _failure("quilt_full", 409)
+            now = datetime.now(timezone.utc)
+            if key.startswith("cinema-"):
+                try:
+                    cinema.snapshot(data.get("web_cinema", {}).get(str(chat_id), {}), now, scene_id=key[7:])
+                except cinema.CinemaError as exc:
+                    return _failure(exc.code, exc.status)
+            patches[key] = now.isoformat()
+            self.save(data)
+        elif not body["keep"] and key in patches:
+            del patches[key]
+            self.save(data)
+        return web.json_response({"patches": patches}, headers={"Cache-Control": "no-store"})
 
     async def _story(self, request):
         if set(request.query) != {"id"} or len(request.query.getall("id")) != 1:

@@ -10,10 +10,10 @@ from aiohttp import web
 from account_service import AccountError
 
 COOKIE = "__Host-castori_session"
-PUBLIC_GET = ("state", "events", "request", "history", "stories", "story", "consultations", "consultation", "push-status", "seasonal-mystery")
-PUBLIC_POST = ("message", "callback", "consultation-action", "consultation-message", "read", "push-subscribe", "push-unsubscribe")
-ADMIN_GET = ("admin-state", "admin-events", "admin-invitation", "admin-owner-invitation", "admin-auth")
-ADMIN_POST = ("admin-action", "admin-callback", "admin-invitation", "admin-owner-invitation", "admin-auth")
+PUBLIC_GET = ("state", "events", "request", "history", "stories", "story", "consultations", "consultation", "push-status", "seasonal-mystery", "cinema", "quilt")
+PUBLIC_POST = ("message", "callback", "consultation-action", "consultation-message", "read", "push-subscribe", "push-unsubscribe", "stitch")
+ADMIN_GET = ("admin-state", "admin-events", "admin-invitation", "admin-owner-invitation", "admin-auth", "admin-cinema")
+ADMIN_POST = ("admin-action", "admin-callback", "admin-invitation", "admin-owner-invitation", "admin-auth", "admin-cinema")
 ASSET_EXTENSIONS = {".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ico", ".webmanifest"}
 LOGGABLE_API_PATHS = frozenset(
     "/api/bridge/" + route for route in PUBLIC_GET + PUBLIC_POST + ADMIN_GET + ADMIN_POST

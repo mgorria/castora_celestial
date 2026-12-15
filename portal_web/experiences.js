@@ -316,7 +316,7 @@
     function showLetter(id) {
       const m = isDemo() ? { text: '¡Muuu, Patita! He salido del establo por asuntos de máxima travesura. Si ves purpurina en las pezuñas, no preguntes. Tengo el cuaderno escondido bajo la capa: ¿qué deseo apuntamos?' } : letters.find(x => String(x.id) === id);
       if (!m) return;
-      ctx.showModal(`<div class="eyebrow">${icon('star')} ${isDemo() ? 'CARTA DE EJEMPLO' : 'DEL BUZÓN DE LA VACA'}</div><h2 id="modal-title">Para Patita.<br>¡Que no se entere el establo!</h2><p class="story-delivered-date">${esc(formatDate(m.created_at || m.time))}</p><div class="story-text">${esc(m.text)}</div><div class="story-signature">La Vaca Mágica.</div><button class="button secondary" data-vaca-chat>Contestar a la Vaca ${icon('arrow')}</button>`);
+      ctx.showModal(`<article class="cc-letter"><div class="eyebrow">${icon('star')} ${isDemo() ? 'CARTA DE EJEMPLO' : 'DEL BUZÓN DE LA VACA'}</div><h2 id="modal-title">Para Patita.<br>¡Que no se entere el establo!</h2><p class="story-delivered-date">${esc(formatDate(m.created_at || m.time))}</p><div class="story-text">${esc(m.text)}</div><div class="story-signature">La Vaca Mágica.</div>${isDemo() ? '' : (window.CastoriQuilt?.button('letter-' + m.id) || '')}<button class="button secondary" data-vaca-chat>Contestar a la Vaca ${icon('arrow')}</button></article>`);
       if (ctx.mode() === 'live') ctx.acknowledgeRead?.('vaca', m.event_id ?? m.id);
     }
     async function handle(button) {

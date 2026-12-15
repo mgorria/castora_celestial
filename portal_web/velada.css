@@ -1,0 +1,332 @@
+/* A folded paper, a fireside conversation and a bedside story. */
+#modal:has(.velada) {
+  padding: 0;
+  overflow: hidden;
+  max-width: 46rem;
+  max-height: 92vh;
+  max-height: 92dvh;
+  width: min(96vw, calc(100% - 1.25rem));
+  border: 0;
+  border-radius: 1.1rem;
+}
+#modal:has(.velada) #modal-content {
+  max-height: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#modal:has(.velada) #modal-close {
+  z-index: 3;
+  width: 2.6rem;
+  height: 2.6rem;
+  top: .55rem;
+  right: .6rem;
+  color: #38281a;
+  border: 1px solid #6f533958;
+  background: #fffaefed;
+  box-shadow: 0 2px 6px #37211312;
+}
+#modal:has(.velada) #modal-close:hover { background: white; }
+#modal:has(.vl-night)::backdrop { background: #081125bd; }
+#modal .velada {
+  --vl-bg: #fdf7e9;
+  --vl-ink: #342719;
+  --vl-accent: #76352a;
+  --vl-line: #b6a38a;
+  --vl-gutter: clamp(1.05rem, 5vw, 2.55rem);
+  background-color: var(--vl-bg);
+  color: var(--vl-ink);
+  overflow-wrap: anywhere;
+  font: 1rem/1.55 var(--sans);
+  isolation: isolate;
+}
+#modal .velada :is(h2,h3,h4,p,figure,fieldset) { margin: 0; color: inherit; }
+#modal .velada p { font: 1rem/1.55 var(--sans); }
+#modal .velada h2, #modal .velada h3 {
+  font: 500 clamp(1.75rem, 5.3vw, 2.4rem)/1.16 var(--serif);
+  text-wrap: balance;
+  letter-spacing: -.025em;
+}
+#modal .velada .vl-kicker {
+  display: block;
+  letter-spacing: .14em;
+  font: 700 .75rem/1.5 var(--sans);
+  text-transform: uppercase;
+  color: var(--vl-accent);
+}
+#modal .velada .vl-actions {
+  display: flex;
+  gap: .55rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+#modal .velada :is(.vl-btn, .cc-stitch) {
+  display: inline-flex;
+  gap: .45rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--vl-accent);
+  margin: 0;
+  background: none;
+  border: 1px solid var(--vl-line);
+  border-radius: .62rem;
+  min-height: 2.8rem;
+  padding: .6rem .88rem;
+  font: 600 .91rem/1.35 var(--sans);
+  transition: background-color .18s, box-shadow .18s;
+}
+#modal .velada :is(.vl-btn, .cc-stitch) svg { width: 1.1rem; height: 1.1rem; }
+#modal .velada .vl-btn:is([data-solid],[aria-pressed="true"]) {
+  background: var(--vl-accent);
+  color: var(--vl-bg);
+  border-color: var(--vl-accent);
+}
+#modal .velada :is(.vl-btn, .cc-stitch):hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--vl-accent), 0 2px 8px #28191124;
+  border-color: var(--vl-accent);
+}
+#modal .velada :is(.vl-btn, .cc-stitch):disabled { cursor: default; }
+#modal .velada :is(.vl-btn, .cc-stitch):focus-visible { outline: 3px solid var(--vl-accent); outline-offset: 2px; }
+#modal .velada [tabindex="-1"]:focus { outline: none; }
+#modal .velada [hidden] { display: none; }
+
+/* Newspaper */
+#modal .vl-paper {
+  border-radius: 0;
+  padding: 1.35rem var(--vl-gutter) 1rem;
+  background-image: linear-gradient(90deg, #947b5110, transparent 4%, transparent 48%, #61442307 49.8%, #fff8 50%, transparent 52%),
+    radial-gradient(ellipse at 25% 35%, #fff8, transparent), repeating-linear-gradient(15deg, #915f2605 1px, transparent 2px, transparent 4px);
+}
+#modal .vl-print-head { text-align: center; }
+#modal .vl-print-head .vl-kicker { padding-inline: 2rem; }
+#modal .vl-print-head h2 {
+  margin: .4rem 0 .85rem;
+  font: 500 clamp(2.05rem, 7.6vw, 3.8rem)/1.16 var(--serif);
+  letter-spacing: -.05em;
+  text-shadow: .02em 0 currentColor;
+}
+#modal .vl-print-head time {
+  display: block;
+  font: italic 1rem/1.45 Georgia, serif;
+  padding: .28rem 0;
+  border-top: 3px double;
+  border-bottom: 1px solid;
+}
+#modal .vl-print-head time::first-letter { text-transform: uppercase; }
+#modal .vl-front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28%;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 1.3rem 0;
+}
+#modal .vl-front h3 { margin: .22rem 0 .7rem; font-size: clamp(1.55rem,4.6vw,2.1rem); }
+#modal .vl-paper p { font: 1.08rem/1.52 Georgia, serif; }
+#modal .vl-front p::first-letter {
+  float: left;
+  font: 3.25rem/.9 var(--serif);
+  margin: .1rem .37rem 0 0;
+  color: var(--vl-accent);
+}
+#modal .vl-front figure { text-align: center; }
+#modal .vl-front img {
+  display: block;
+  width: 93%;
+  height: auto;
+  margin: .35rem auto .88rem;
+  border-radius: 50%;
+  border: 3px double;
+  outline: 1px solid var(--vl-line);
+  outline-offset: 4px;
+  filter: sepia(.5) contrast(1.08);
+  mix-blend-mode: multiply;
+}
+#modal .vl-front figcaption { font: italic .94rem/1.35 Georgia, serif; }
+#modal .vl-columns {
+  border-block: 1px solid;
+  border-bottom: 3px double;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  padding-block: 1.15rem;
+  margin-bottom: 1.25rem;
+  gap: 1.3rem;
+}
+#modal .vl-columns aside {
+  border-left: 1px solid var(--vl-line);
+  padding-left: 1.3rem;
+}
+#modal .vl-columns h4 { margin: .24rem 0; font: 500 1.28rem/1.22 var(--serif); }
+#modal .vl-columns aside p { font-style: italic; margin-top: .35rem; }
+#modal .vl-archive { display: flex; justify-content: center; gap: .4rem; margin-top: .2rem; }
+#modal .vl-archive .vl-btn { border-color: transparent; text-decoration: underline; text-underline-offset: .21em; }
+
+/* Conversations */
+#modal:has(.vl-talk) { max-width: 39rem; }
+#modal .vl-talk {
+  --vl-ink: #2e392d;
+  --vl-accent: #375541;
+  --vl-line: #8d9f88;
+  padding: 1.5rem var(--vl-gutter);
+  background-image: radial-gradient(ellipse at 20% 5%, #e8c99c4a, transparent 45%), radial-gradient(ellipse at 95% 85%, #9da98029, transparent 54%);
+}
+#modal .vl-talk-head { text-align: center; }
+#modal .vl-talk-head .vl-kicker { padding-inline: 2.15rem; }
+#modal .vl-talk-head h2 { margin: .44rem auto .68rem; }
+#modal .vl-flourish { display: flex; align-items: center; gap: 1rem; color: #a97a40; }
+#modal .vl-flourish::before, #modal .vl-flourish::after {
+  content: '';
+  border-top: 1px solid #ac875258;
+  flex: 1;
+}
+#modal .vl-voices { padding: .7rem 0 1.1rem; display: grid; gap: .9rem; }
+#modal .vl-voice {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  animation: vl-say .4s ease-out both;
+}
+#modal .vl-voice :is(img,span) {
+  flex: 0 0 auto;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px #90613742, 0 3px 6px #633f241c;
+}
+#modal .vl-voice b {
+  display: block;
+  font: 700 .9rem/1.45 var(--sans);
+  color: #536533;
+}
+#modal .vl-voice-v b { color: #893559; }
+#modal .vl-voice-s b { color: #765028; }
+#modal .vl-voice-d b { color: #12645c; }
+#modal .vl-voice-c b { color: #2b5362; }
+#modal .vl-voice-p {
+  flex-direction: row-reverse;
+  text-align: right;
+  font-style: italic;
+}
+#modal .vl-voice-p span { display: grid; place-items: center; background: #773143; color: #faebcd; font: italic 1.5rem var(--serif); }
+#modal .vl-talk-controls { text-align: center; }
+#modal .vl-talk-controls fieldset {
+  padding: 1rem 0;
+  margin: .45rem 0 .4rem;
+  border: 0;
+  border-top: 1px solid var(--vl-line);
+  min-inline-size: 0;
+}
+#modal .vl-talk-controls legend { padding-inline: .62rem; font: italic 1.16rem var(--serif); }
+#modal .vl-talk-controls [data-vl="join"] { background: #e5ebd9; }
+#modal .vl-talk-controls :is([data-vl="next"],[data-vl="again"],[data-vl="paper"]) { border-color: transparent; text-decoration: underline; }
+@keyframes vl-say { from { opacity: 0; transform: translateY(5px); } }
+
+/* The lamps are positioned relative to the visible portion of the illustration. */
+#modal .vl-night {
+  --vl-bg: #14213d;
+  --vl-accent: #ffdd98;
+  --vl-line: #b7ad94a8;
+  --vl-ink: #fff6e3;
+  background: linear-gradient(130deg,#142543,#1e2340 70%,#2b2b44);
+}
+#modal .vl-sky {
+  position: relative;
+  aspect-ratio: 2.45;
+  background: #101930 url("assets/casa-madrugada.webp") 50% 50% / cover;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+}
+#modal .vl-sky::before,
+#modal .vl-sky::after,
+#modal .vl-glows { position: absolute; inset: 0; content: ''; z-index: -1; }
+#modal .vl-sky::before { background: linear-gradient(0deg,#152542 1%, transparent 41%), linear-gradient(90deg, #0b173dca, transparent 62%); }
+#modal .vl-sky::after { background: #11182f; opacity: 0; transition: opacity .55s; }
+#modal .vl-glows { overflow: hidden; }
+#modal .vl-glows i {
+  position: absolute;
+  width: 21%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #fff4a8ba, #ffae3850 25%, transparent);
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+  transition: opacity .65s;
+}
+#modal .vl-glows i:nth-child(1) { left: 18%; top: 57%; width: 15%; }
+#modal .vl-glows i:nth-child(2) { left: 58.5%; top: 58%; }
+#modal .vl-glows i:nth-child(3) { left: 82%; top: 52%; }
+#modal .vl-night-head { padding: .8rem var(--vl-gutter); text-shadow: 0 1px 5px #0f1730; }
+#modal .vl-night-head h2 { font-style: italic; margin-top: .35rem; max-width: 13ch; }
+#modal .vl-night-panel { padding: .55rem var(--vl-gutter) 1.4rem; }
+#modal .vl-note { display: flex; align-items: center; gap: 1.2rem; }
+#modal .vl-note img {
+  width: 4.7rem;
+  height: 4.7rem;
+  border-radius: 50%;
+  border: 2px solid #ffdfa8;
+  box-shadow: 0 0 0 4px #ffdfa81a;
+}
+#modal .vl-note p { font: 1.08rem/1.53 Georgia, serif; }
+#modal .vl-note em { display: block; color: var(--vl-accent); margin-top: .27rem; font: italic 1.15rem/1.4 var(--serif); }
+#modal .vl-sound { margin-top: 1.2rem; }
+#modal .vl-sound [aria-pressed]::before { content: ''; width: .68rem; height: .68rem; border: 1px solid; border-radius: 50%; }
+#modal .vl-sound [aria-pressed="true"]::before { background: currentColor; box-shadow: inset 0 0 0 2px #ffdd98; }
+#modal .vl-report:not(:empty) { font-size: .95rem; text-align: center; margin-top: 1rem; }
+#modal .vl-reader {
+  --vl-ink: #332d25;
+  --vl-bg: #fff8eb;
+  --vl-accent: #71442d;
+  --vl-line: #b89978;
+  text-align: center;
+  background: var(--vl-bg);
+  color: var(--vl-ink);
+  padding: 1.45rem var(--vl-gutter) 1.8rem;
+  border-top: 4px double var(--vl-line);
+}
+#modal .vl-reader h3 { margin: .25rem auto 1.1rem; font-size: clamp(1.47rem,4vw,2rem); }
+#modal .vl-turn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: .85rem;
+  border-bottom: 1px solid var(--vl-line);
+  scroll-margin-top: 2.75rem;
+}
+#modal .vl-turn .vl-btn { padding-inline: .33rem; border-color: transparent; }
+#modal .vl-turn .vl-btn:disabled { opacity: .58; }
+#modal .vl-number { font: italic .97rem Georgia, serif; }
+#modal .vl-paragraphs { margin: 1.1rem auto 1.35rem; max-width: 57ch; text-align: left; }
+#modal .vl-paragraphs p { font: 1.18rem/1.65 Georgia, serif; margin-bottom: .95rem; animation: vl-say .4s ease both; }
+#modal .vl-paragraphs p.vl-current { background: #f7e6bf; outline: 4px solid #f7e6bf; }
+#modal .vl-dark .vl-glows i { opacity: 0; }
+#modal .vl-dark .vl-glows i:nth-child(2) { transition-delay: .6s; }
+#modal .vl-dark .vl-glows i:nth-child(3) { transition-delay: 1.2s; }
+#modal .vl-dark .vl-sky::after { opacity: .76; transition: opacity 2.4s; }
+#modal .vl-asleep { padding: 1rem var(--vl-gutter) 2rem; text-align: center; animation: vl-say 1.3s ease both; }
+#modal .vl-asleep p { max-width: 33ch; margin: auto; font: italic clamp(1.3rem,4.35vw,1.7rem)/1.44 var(--serif); text-wrap: balance; }
+#modal .vl-asleep em { display: block; margin: .35rem 0 1.55rem; color: #ffdd98; font: italic 1.3rem var(--serif); }
+@media (max-width: 550px) {
+  #modal .vl-front { display: block; gap: 1rem; }
+  #modal .vl-front figure { display: flex; align-items: center; gap: 1.1rem; margin-top: .9rem; text-align: left; }
+  #modal .vl-front img { width: 4.5rem; margin: .28rem 0 .28rem .3rem; }
+  #modal .vl-columns { display: block; }
+  #modal .vl-columns aside { margin-top: 1rem; padding-left: 0; border-left: none; }
+  #modal .vl-voice { gap: .68rem; align-items: flex-start; }
+  #modal .vl-voice :is(img,span) { width: 2.65rem; height: 2.65rem; }
+  #modal .vl-night-head { padding: .95rem var(--vl-gutter) .5rem; }
+  #modal .vl-night-head .vl-kicker { font-size: .75rem; letter-spacing: .09em; }
+  #modal .vl-night-head h2 { font-size: 1.62rem; }
+  #modal .vl-sky { aspect-ratio: 1.6; }
+  #modal .vl-sky::before { background: linear-gradient(0deg,#152542 1%, #101a3999 27%, transparent 64%),linear-gradient(90deg,#0b173d88,transparent 58%); }
+  #modal .vl-note { display: block; }
+  #modal .vl-note img { width: 3.2rem; height: 3.2rem; float: left; margin: .26rem .94rem .42rem 0; }
+  #modal .vl-note p { font-size: 1rem; }
+  #modal .velada .vl-btn { font-size: .885rem; padding-inline: .7rem; }
+  #modal .vl-turn .vl-btn { padding-inline: .25rem; }
+  #modal .vl-paragraphs p { font-size: 1.08rem; }
+}
+#modal .velada.vl-still *,
+#modal .velada.vl-still ::before,
+#modal .velada.vl-still ::after { animation: none; transition: none; }
+

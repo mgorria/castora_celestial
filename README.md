@@ -1,5 +1,16 @@
 # Control Castora
 
+## La casa viva y el cine
+
+La portada utiliza la hora de Madrid. Hay desayuno desde las 06:00, correo desde las 13:00, chimenea desde las 20:00 y madrugada desde las 00:00. El ambiente meteorológico es de cuento y cambia de forma determinista. «Ver otras horas» solo cambia la ilustración hasta que vuelvas al reloj real o salgas de la vista. Los sobres, las citas y los estrenos mantienen su propio calendario. Las notas musicales son opcionales. La lectura utiliza la voz española disponible en el dispositivo.
+
+Desde el mapa se accede a ocho lugares, con una lista equivalente para pantallas pequeñas y teclado. La cocina incluye tres recetas y el café permite elegir la merienda. Hay siete ediciones rotativas de El Castori Ilustrado con sus tertulias de ficción y tres cuentos de buenas noches. Los diálogos de las tertulias no envían mensajes a los bots. Los toques del reloj, las huellas, la estrella, la puerta y los demás secretos respetan el movimiento reducido.
+
+«Mis recuerdos» conserva los antiguos favoritos de bienvenida y añade la manta de Brumilda. El servidor guarda en web_quilts una referencia y una fecha por retal, sin copiar el texto. Las cartas se leen desde el historial autorizado y los cuentos desde la biblioteca. Solo la usuaria de la casa puede coser o descoser. La vista del propietario es de lectura. El borrado del historial de la Vaca retira los retales de cartas y la retirada de un estreno elimina su retal. Los recuerdos del boceto quedan en el navegador, separados de los reales.
+
+En «Despacho del Castor» abre «El cine de la casa». Selecciona la escena y prueba el ensayo. Para programar el estreno elige día y hora de Madrid o marca el estreno inmediato, añade la dedicatoria si quieres y confirma. Se rechazan horas ambiguas o inexistentes por cambio de horario. La cartelera de inicio se actualiza al entrar, al recuperar la pestaña y cada 30 segundos si está visible. Solo el Despacho puede ver los estrenos futuros. No se envían mensajes ni avisos externos. Para cancelar, retira la escena en la misma cartelera del Despacho.
+
+
 Sistema de bots de Telegram para una narrativa personal.
 
 El proyecto ejecuta varios bots en el mismo proceso:

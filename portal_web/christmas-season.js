@@ -109,6 +109,7 @@
   function dressHouse() {
     const arrived = active && visitPeriod(now()) === 'arrival';
     doc.body.classList.toggle('vaca-visit-day', arrived);
+    if (doc.querySelector('.cc-home')) return;
     const changes = arrived ? [
       ['#welcome-title', '¡La Vaca ha venido,<br><em>Patita!</em>'],
       ['.hero-content .eyebrow', '✦ 13 DE NOVIEMBRE · VISITA CONFIRMADA'],
@@ -186,7 +187,8 @@
       if (soundMuted) stopAudio(); else jingle();
     } else if (button.hasAttribute('data-christmas-motion')) {
       motionPaused = !motionPaused; savePreferences(); syncEffects();
-    } else if (button.matches('[data-chat]:not([data-chat="salchicher"]), [data-story], [data-view="home"]')) jingle();
+    } else if (button.matches('[data-chat]:not([data-chat="salchicher"]), [data-story], [data-view="home"]')
+      && !(root.CastoriCasa?.notes() && button.hasAttribute('data-chat'))) jingle();
   }
   function refresh() {
     if (!initialized) return;

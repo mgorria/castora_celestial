@@ -45,6 +45,27 @@ class HistoryBridgeTests(unittest.IsolatedAsyncioTestCase):
         headers = {**HEADERS, "X-Castori-Actor": actor} if authenticated else {}
         return await self.client.get("/castori-web/" + suffix, headers=headers)
 
+    async def test_quilt_uses_shared_view_and_only_sandra_can_write(self):
+        async def submit(body, actor="sandra"):
+            return await self.client.post("/castori-web/stitch", json=body,
+                                          headers={**HEADERS, "X-Castori-Actor": actor})
+        self.assertEqual((await self.get("quilt", authenticated=False)).status, 401)
+        self.assertEqual((await self.get("quilt?chat_id=22")).status, 400)
+        story = {"id": "story-99", "keep": True}
+        self.assertEqual((await submit(story, "owner")).status, 403)
+        self.assertEqual((await submit({**story, "text": "PRIVATE"})).status, 400)
+        self.assertEqual((await submit({"id": "salchicher-4", "keep": True})).status, 400)
+        self.assertEqual((await submit({"id": "cinema-abcdefghijkl", "keep": True})).status, 404)
+        saved = await (await submit(story)).json()
+        self.assertEqual(saved, await (await submit(story)).json())
+        self.assertEqual(saved, await (await self.get("quilt", actor="owner")).json())
+        self.assertEqual(list(saved["patches"]), ["story-99"])
+        await submit({"id": "letter-1234", "keep": True})
+        self.assertEqual(len((await (await self.get("quilt")).json())["patches"]), 2)
+        self.bridge.forget("vaca", 11)
+        self.assertEqual(saved, await (await self.get("quilt")).json())
+        self.assertEqual((await (await submit({**story, "keep": False})).json())["patches"], {})
+
     async def test_history_routes_require_authentication_and_take_identity_from_server(self):
         for route in ("history?animal=mimosuga", "stories", "story?id=7"):
             self.assertEqual((await self.get(route, authenticated=False)).status, 401)
