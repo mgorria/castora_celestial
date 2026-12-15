@@ -1,5 +1,11 @@
 # Control Castora
 
+## El botón rojo del Radar de pezuñas
+
+En Mi rincón, la primera apertura del radar estrena «El botón rojo» una vez por navegador, perfil y modo. Puede saltarse o repetirse con «Ver la película». El sonido es opcional. Con movimiento reducido, las escenas avanzan al pulsar «Siguiente» y la cifra cambia solo al tocar el botón o cambiar de día.
+
+Del 15 de diciembre de 2026 al 10 de enero de 2027, las cifras de la Vaca siguen el calendario de Madrid y cambian si el radar queda abierto y a la vista. «Fijar la cifra» detiene los cambios automáticos. «NO TOCAR» siempre provoca una nueva trastada. Los porcentajes son de cuento y no modifican las visitas ni los avisos.
+
 ## La casa viva y el cine
 
 La portada utiliza la hora de Madrid. Hay desayuno desde las 06:00, correo desde las 13:00, chimenea desde las 20:00 y madrugada desde las 00:00. El ambiente meteorológico es de cuento y cambia de forma determinista. «Ver otras horas» solo cambia la ilustración hasta que vuelvas al reloj real o salgas de la vista. Los sobres, las citas y los estrenos mantienen su propio calendario. Las notas musicales son opcionales. La lectura utiliza la voz española disponible en el dispositivo.

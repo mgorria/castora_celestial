@@ -187,6 +187,7 @@
     try {soundOn=root.localStorage.getItem('castori.sounds')==='yes';} catch{}
     root.CastoriQuilt.init(ctx);
     root.CastoriVelada?.init(ctx);root.CastoriTricks?.init(ctx);
+    root.CastoriRadarChaos?.init(ctx);
     root.CastoriCinema?.init({...ctx,remember:id=>ctx.remember('cinema-'+id)});
     doc.querySelector('#theme-toggle').insertAdjacentHTML('beforebegin',`<button type="button" class="icon-button" data-cc-sound>${art('sound')}</button>`);
     syncSound();
@@ -207,10 +208,12 @@
     }
     root.CastoriQuilt.mount();
     root.CastoriTricks?.mount();
+    root.CastoriRadarChaos?.mount();
     root.CastoriCinema?.mount();
   }
   function clear() {
     observer?.disconnect(); clearTimeout(timer);
+    root.CastoriRadarChaos?.clear();
     root.CastoriQuilt.clear();root.CastoriTricks?.stop?.();root.CastoriVelada?.stop();root.CastoriCinema?.destroy();
     sound?.suspend().catch(()=>{});
   }

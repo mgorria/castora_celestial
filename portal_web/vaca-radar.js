@@ -133,7 +133,8 @@
   function blocked(run) {
     const doc = run.node.ownerDocument, body = doc.body;
     const preferences = root.CastoriChristmas?.preferences?.() || {};
-    return run.localPaused || !run.inViewport || preferences.motionPaused || preferences.reducedMotion || run.media?.matches ||
+    return run.node.closest?.('details')?.open === false || body?.classList.contains('rmc-showing') ||
+      run.localPaused || !run.inViewport || preferences.motionPaused || preferences.reducedMotion || run.media?.matches ||
       body?.classList.contains('christmas-paused') || body?.dataset.christmasMotion === 'off' ||
       body?.dataset.access !== 'open' || doc.visibilityState === 'hidden';
   }
@@ -154,6 +155,7 @@
     run.paused = !!blocked(run);
     run.node.classList.toggle('radar-is-paused', run.paused);
     run.node.dataset.radarPaused = String(run.paused);
+    run.node.dataset.userPaused = String(run.localPaused);
     const preferences = root.CastoriChristmas?.preferences?.() || {};
     const reduced = !!(preferences.reducedMotion || run.media?.matches);
     const globalPause = !!(preferences.motionPaused || run.node.ownerDocument.body?.classList.contains('christmas-paused') || run.node.ownerDocument.body?.dataset.christmasMotion === 'off');
