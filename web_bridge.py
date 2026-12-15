@@ -36,6 +36,7 @@ from telegram.ext import ExtBot
 import unread_notifications as unread
 import seasonal_mystery
 import cinema
+import velada
 from salchicher_copy import retired_automatic_message
 
 
@@ -809,6 +810,7 @@ class WebBridge:
         app.router.add_get("/castori-web/history", self._history)
         app.router.add_get("/castori-web/stories", self._stories)
         app.router.add_get("/castori-web/story", self._story)
+        app.router.add_get("/castori-web/velada", self._velada)
         app.router.add_get("/castori-web/quilt", self._quilt)
         app.router.add_post("/castori-web/stitch", self._stitch)
         app.router.add_get("/castori-web/consultations", self._consultations)
@@ -1161,12 +1163,27 @@ class WebBridge:
             return _failure("stories_unavailable", 503)
         return web.json_response(result)
 
+    async def _velada(self, request):
+        if set(request.query) != {"id"} or len(request.query.getall("id")) != 1:
+            return _failure("invalid_query")
+        _, chat_id = self._view_identity(request)
+        patches = self.load().get("web_quilts", {}).get(str(chat_id), {})
+        result = velada.delivery(request.query["id"], patches, datetime.now(timezone.utc))
+        if result is None:
+            return _failure("edition_not_available", 404)
+        return web.json_response(result, headers={"Cache-Control": "no-store"})
+
+    @staticmethod
+    def _quilt_response(patches):
+        return web.json_response({"patches": patches, "titles": velada.saved_titles(patches)},
+                                 headers={"Cache-Control": "no-store"})
+
     async def _quilt(self, request):
         if request.query:
             return _failure("invalid_query")
         _, chat_id = self._view_identity(request)
         patches = self.load().get("web_quilts", {}).get(str(chat_id), {})
-        return web.json_response({"patches": patches}, headers={"Cache-Control": "no-store"})
+        return self._quilt_response(patches)
 
     async def _stitch(self, request):
         # A patch is a bookmark. No message, wish or story text is copied here.
@@ -1181,7 +1198,7 @@ class WebBridge:
         if (not isinstance(body, dict) or set(body) != {"id", "keep"}
                 or not isinstance(body["keep"], bool) or not isinstance(body["id"], str)
                 or not re.fullmatch(
-                    r"talk-[0-6](?:-[12])?|night-[0-2]|paper-[0-9]{8}|clock|nose|forest|star|book|door|cow|"
+                    velada.KEY.pattern + r"|clock|nose|forest|star|book|door|cow|"
                     r"visit-20261113|cafe|kitchen|cinema-[A-Za-z0-9_-]{12,80}|"
                     r"story-[1-9][0-9]{0,18}|letter-(?:(?:archive:)?[1-9][0-9]{0,18}|legacy:[0-9a-f]{24})|"
                     r"welcome-(?:el-boton-de-mimosuga|el-expediente-de-la-luz|el-deseo-sin-lazo)", body["id"])):
@@ -1194,6 +1211,8 @@ class WebBridge:
             if len(patches) >= 5000:
                 return _failure("quilt_full", 409)
             now = datetime.now(timezone.utc)
+            if velada.KEY.fullmatch(key) and not velada.can_save(key, now):
+                return _failure("edition_not_available", 404)
             if key.startswith("cinema-"):
                 try:
                     cinema.snapshot(data.get("web_cinema", {}).get(str(chat_id), {}), now, scene_id=key[7:])
@@ -1204,7 +1223,7 @@ class WebBridge:
         elif not body["keep"] and key in patches:
             del patches[key]
             self.save(data)
-        return web.json_response({"patches": patches}, headers={"Cache-Control": "no-store"})
+        return self._quilt_response(patches)
 
     async def _story(self, request):
         if set(request.query) != {"id"} or len(request.query.getall("id")) != 1:

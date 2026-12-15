@@ -3,7 +3,8 @@
 import copy
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from datetime import datetime, timezone
+from unittest.mock import AsyncMock, patch
 
 from aiohttp import ClientTimeout
 from aiohttp.test_utils import TestClient, TestServer
@@ -60,6 +61,48 @@ class SharedHouseTests(unittest.IsolatedAsyncioTestCase):
 
     async def get(self, path, headers=OWNER, prefix="/castori-web/"):
         return await self.client.get(prefix + path, headers=headers)
+
+    async def test_only_live_readings_and_saved_clippings_reachable_from_both_websites(self):
+        reader = {"Cookie": COOKIE + "=sandra", "Origin": ORIGIN}
+        with patch("web_bridge.datetime", wraps=datetime) as clock:
+            clock.now.return_value = datetime(2027, 1, 6, 19, 0, tzinfo=timezone.utc)
+            keys = {"paper": "paper-20270106", "talk": "talk-73-1", "night": "night-73"}
+            items = {}
+            for prefix, headers in (("/castori-web/", SANDRA), ("/api/bridge/", reader)):
+                for kind, key in keys.items():
+                    response = await self.get("velada?id=" + kind, headers, prefix)
+                    self.assertEqual(response.status, 200)
+                    self.assertIn("no-store", response.headers["Cache-Control"])
+                    item = await response.json()
+                    self.assertEqual(item["index"], 73)
+                    self.assertNotIn("choices", item.get("item", {}))
+                    self.assertEqual(items.setdefault(kind, item), item)
+                    saved = await self.client.post(prefix + "stitch", headers=headers,
+                                                   json={"id": key, "keep": True})
+                    self.assertEqual(saved.status, 200)
+                    self.assertIn(key, (await saved.json())["patches"])
+                for key in ("paper-20270107", "talk-73-2", "night-18", "talk-74"):
+                    self.assertEqual((await self.get("velada?id=" + key, headers, prefix)).status, 404)
+                    result = await self.client.post(prefix + "stitch", headers=headers,
+                                                    json={"id": key, "keep": True})
+                    self.assertEqual(result.status, 404)
+                for query in ("?now=2099", "?id=night&id=talk", "?id=paper&day=2099"):
+                    self.assertEqual((await self.get("velada" + query, headers, prefix)).status, 400)
+            clock.now.return_value = datetime(2027, 1, 7, 19, 0, tzinfo=timezone.utc)
+            for kind, key in keys.items():
+                current = await (await self.get("velada?id=" + kind)).json()
+                self.assertNotEqual(current["index"], 73)
+                replay = await (await self.get("velada?id=" + key)).json()
+                self.assertEqual(replay.get("book") or replay["item"], items[kind].get("book") or items[kind]["item"])
+                if kind == "talk":
+                    self.assertEqual(replay["answer"], items[kind]["answer"])
+                    self.assertEqual(replay["choice"], 1)
+            titles = (await (await self.get("quilt")).json())["titles"]
+            self.assertEqual(titles["paper-20270106"], items["paper"]["item"]["headline"])
+            self.assertEqual(titles["night-73"], items["night"]["book"]["title"])
+            self.assertEqual(titles["talk-73-1"], items["talk"]["item"]["title"])
+        self.assertFalse(self.bridge.tasks)
+        self.assertTrue(all(not app.updates for app in self.apps.values()))
 
     async def test_cinema_uses_both_desk_locks_and_hides_every_future_scene(self):
         scene = {"action": "schedule", "id": "secret-clock-1234", "kind": "visita",

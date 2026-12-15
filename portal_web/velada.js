@@ -10,6 +10,7 @@
     d: ['Dulcimiel', 'dulcimiel.png'],
     p: ['Patita']
   };
+  // Original sample set for the separate demo. Live reading always uses the server clock.
   const issues = [
     {
       section: 'Investigación', headline: 'Catorce metros de papel y ni un solo recorte',
@@ -213,7 +214,7 @@
   // Keep the same bedtime story across midnight, including the two clock changes.
   const bookIndex = () => (todayMs() / dayMs - (Number(nightClock.format(ctx.date())) < 20 ? 1 : 0)) % books.length;
   const replyFor = date => 1 + Math.abs(Math.floor((date - Date.UTC(2026, 11, 15)) / (7 * dayMs))) % 2;
-  let ctx, current;
+  let ctx, current, pending;
 
   function parse(id) {
     if (typeof id !== 'string') return;
@@ -240,6 +241,8 @@
   }
 
   function stop() {
+    pending?.abort();
+    pending = null;
     if (!current) return;
     const before = current;
     current = null;
@@ -305,9 +308,7 @@
   const heading = label => `<h2 id="modal-title" tabindex="-1">${label}</h2>`;
   const portrait = (who, alt = '') => `<img src="assets/${cast[who][1]}" alt="${alt}" width="88" height="88">`;
 
-  function newspaper({ date, index }) {
-    const item = issues[index];
-    const daily = date === todayMs();
+  function newspaper({ date, index, item = issues[index] }, daily = date === todayMs()) {
     const page = show('paper', `
       <header class="vl-print-head">
         <span class="vl-kicker">La Castora Celestial</span>
@@ -315,15 +316,15 @@
         <time datetime="${new Date(date).toISOString().slice(0, 10)}">${dateline.format(date)}</time>
       </header>
       <section class="vl-front">
-        <div><small class="vl-kicker">${item.section}</small>
-          <h3>${item.headline}</h3>
-          <p>${item.lead}</p>
+        <div><small class="vl-kicker">${ctx.esc(item.section)}</small>
+          <h3>${ctx.esc(item.headline)}</h3>
+          <p>${ctx.esc(item.lead)}</p>
         </div>
-        <figure>${portrait(item.portrait, cast[item.portrait][0])}<figcaption>${item.caption}</figcaption></figure>
+        <figure>${portrait(item.portrait, cast[item.portrait][0])}<figcaption>${ctx.esc(item.caption)}</figcaption></figure>
       </section>
       <div class="vl-columns">
-        <section><small class="vl-kicker">${item.brief[0]}</small><h4>${item.brief[1]}</h4><p>${item.brief[2]}</p></section>
-        <aside><small class="vl-kicker">${item.column[0]}</small><p>${item.column[1]}</p></aside>
+        <section><small class="vl-kicker">${ctx.esc(item.brief[0])}</small><h4>${ctx.esc(item.brief[1])}</h4><p>${ctx.esc(item.brief[2])}</p></section>
+        <aside><small class="vl-kicker">${ctx.esc(item.column[0])}</small><p>${ctx.esc(item.column[1])}</p></aside>
       </div>
       <div class="vl-actions">
         ${daily ? button('talk', ctx.icon('chat') + 'Ir a la tertulia', 'data-solid') : ''}
@@ -331,16 +332,15 @@
       </div>
       <p class="vl-tomorrow">${daily ? 'A medianoche, Castori vuelve a poner en marcha la imprenta.' : 'Un recorte que Brumilda guardó para ti.'}</p>`);
     page.stitch = 'paper-' + dayKey(date);
-    if (daily) page.actions.talk = () => conversation(parse('talk'));
+    if (daily) page.actions.talk = () => root.CastoriVelada.open('talk');
   }
 
-  function conversation({ index, choice = 0 }, replay = false) {
-    const item = issues[index];
-    const reply = replyFor(todayMs());
+  function conversation({ index, choice = 0, item = issues[index], reply = replyFor(todayMs()), answer: lineChoice }, replay = false) {
+    const chosen = lineChoice || item.choices?.[(choice || reply) - 1];
     const page = show('talk', `
       <header class="vl-talk-head">
-        <span class="vl-kicker">${item.place}</span>
-        ${heading(item.title)}
+        <span class="vl-kicker">${ctx.esc(item.place)}</span>
+        ${heading(ctx.esc(item.title))}
         <span class="vl-flourish" aria-hidden="true">✦</span>
       </header>
       <div class="vl-voices" role="log" aria-label="La tertulia" aria-live="polite"></div>
@@ -352,19 +352,19 @@
     let shown = 0;
 
     function line(who, text) {
-      stage.insertAdjacentHTML('beforeend', `<div class="vl-voice vl-voice-${who}">
+      stage.insertAdjacentHTML('beforeend', `<div class="vl-voice vl-voice-${ctx.esc(who)}">
         ${who === 'p' ? '<span aria-hidden="true">P</span>' : portrait(who)}
-        <p><b>${cast[who][0]}</b>${text}</p>
+        <p><b>${cast[who][0]}</b>${ctx.esc(text)}</p>
       </div>`);
     }
     function finish(answer, focus = false) {
       if (answer) {
-        const [text, speaker, reply] = item.choices[answer - 1];
+        const [text, speaker, reply] = chosen;
         line('p', text);
         line(speaker, reply);
       }
       page.stitch = key + (answer ? '-' + answer : '');
-      footer.innerHTML = `${answer || replay ? '' : `<fieldset><legend>¿Te apuntas, Patita?</legend><div class="vl-actions">${button('join', item.choices[reply - 1][0])}</div></fieldset>`}
+      footer.innerHTML = `${answer || replay ? '' : `<fieldset><legend>¿Te apuntas, Patita?</legend><div class="vl-actions">${button('join', ctx.esc(chosen[0]))}</div></fieldset>`}
         <div class="vl-actions">${save(page.stitch)}</div>
         <p class="vl-tomorrow">${replay ? 'Una charla que se quedó cosida a tu manta.' : 'Mañana nos volvemos a sentar juntos. Te guardamos la silla.'}</p>`;
       if (focus) footer.querySelector('button:not(:disabled)')?.focus();
@@ -501,8 +501,7 @@
     return stopReading;
   }
 
-  function bedtime({ index }) {
-    const book = books[index];
+  function bedtime({ index, book = books[index] }) {
     const page = show('night', `
       <div class="vl-sky">
         <div class="vl-glows" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -513,7 +512,7 @@
       </div>
       <div class="vl-awake">
         <div class="vl-night-panel">
-          <div class="vl-note">${portrait('m', 'Mimosuga')}<p>${book.letter}<em>Tu abuela Mimosuga</em></p></div>
+          <div class="vl-note">${portrait('m', 'Mimosuga')}<p>${ctx.esc(book.letter)}<em>Tu abuela Mimosuga</em></p></div>
           <div class="vl-actions vl-sound">
             ${button('rain', 'Lluvia', 'aria-pressed="false"')}
             ${button('fire', 'Chimenea', 'aria-pressed="false"')}
@@ -523,7 +522,7 @@
         </div>
         <section class="vl-reader" aria-labelledby="vl-story-title">
           <span class="vl-kicker">Un cuento de Mimosuga</span>
-          <h3 id="vl-story-title">${book.title}</h3>
+          <h3 id="vl-story-title">${ctx.esc(book.title)}</h3>
           <div class="vl-actions">
             ${button('speak', 'Escuchar el cuento', 'data-solid aria-pressed="false"')}
           </div>
@@ -560,7 +559,7 @@
       if (target !== at) {
         at = target;
         const text = book.paragraphs.slice(at * perPage, (at + 1) * perPage);
-        words.innerHTML = text.map(p => `<p>${p}</p>`).join('');
+        words.innerHTML = text.map(p => `<p>${ctx.esc(p)}</p>`).join('');
         find('.vl-number').textContent = (at + 1) + ' de ' + pages;
         find('[data-vl="prev"]').disabled = at === 0;
         find('[data-vl="more"]').disabled = at === pages - 1;
@@ -599,9 +598,39 @@
     render(0);
   }
 
+  // Fetch only the requested item. Replays use permanent keys from Brumilda's quilt.
+  // Cancel a pending read when the modal is replaced, closed or the account changes.
+  async function live(id) {
+    const saved = id.includes('-');
+    const kind = id.split('-')[0];
+    const title = {paper: 'El Castori Ilustrado', talk: 'La tertulia', night: 'Buenas noches, Patita'}[kind];
+    const intro = {paper: 'Castori está doblando el periódico…', talk: 'Te están guardando una silla…', night: 'Mimosuga busca el marcapáginas…'}[kind];
+    ctx.showModal(`<div class="eyebrow">CASA TOSICO</div>${heading(title)}<p role="status">${intro}</p>`);
+    const controller = pending = new AbortController();
+    try {
+      const delivery = await ctx.bridge.velada(id, controller.signal);
+      if (pending !== controller || ctx.mode() !== 'live' || !document.getElementById('modal').open) return;
+      if (delivery?.kind !== kind || !Number.isInteger(delivery.index)) throw Error('missing edition');
+      pending = null;
+      if (kind === 'paper') newspaper({ ...delivery, date: Date.parse(delivery.day + 'T00:00:00Z') }, !saved);
+      if (kind === 'talk') conversation(delivery, saved);
+      if (kind === 'night') bedtime(delivery);
+    } catch (error) {
+      if (controller.signal.aborted || ctx.mode() !== 'live' || !document.getElementById('modal').open) return;
+      pending = null;
+      ctx.showModal(`${heading(title)}<p role="status">${error.status === 404 ? 'Esta entrega ya no está en la manta.' : 'No hemos podido abrirlo. Vuelve a intentarlo en un ratito.'}</p>`);
+    }
+  }
+
   root.CastoriVelada = {
     init(context) { ctx = context; },
     open(id) {
+      if (ctx.mode?.() === 'live') {
+        if (typeof id !== 'string' || !/^(?:paper(?:-[0-9]{8})?|talk(?:-[0-9]{1,2}(?:-[12])?)?|night(?:-[0-9]{1,2})?)$/.test(id)) return false;
+        if (id.includes('-') && !root.CastoriQuilt?.has?.(id)) return false;
+        live(id);
+        return true;
+      }
       const selected = parse(id);
       if (!selected) return false;
       const replay = id !== selected.kind;
@@ -612,6 +641,7 @@
       return true;
     },
     today() {
+      if (ctx.mode?.() === 'live') return null;
       const issue = issues[issueIndex(todayMs())];
       return { paper: issue.headline, talk: issue.title, night: books[bookIndex()].title };
     },

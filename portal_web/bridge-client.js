@@ -36,6 +36,7 @@
     } finally { clearTimeout(timer); if (options.signal) options.signal.removeEventListener('abort', abort); }
   }
   window.CastoriBridge = Object.freeze({
+    velada: (id, signal) => request('/velada?id=' + encodeURIComponent(id), { signal }),
     quilt: signal => request('/quilt', { signal }),
     stitch: (id, keep) => request('/stitch', { body: { id, keep } }),
     seasonalMystery: signal => request('/seasonal-mystery', { signal }),

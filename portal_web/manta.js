@@ -9,7 +9,7 @@
   const key='castori.quilt.demo.1';
   const stamp=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Madrid'});
   const visit='visit-20261113';
-  let ctx, patches={},epoch=0,sequence=Promise.resolve(),letterController,loaded=false;
+  let ctx, patches={},titles={},epoch=0,sequence=Promise.resolve(),letterController,loaded=false;
   const canWrite=()=>ctx.mode()==='demo'||(ctx.mode()==='live'&&ctx.role()==='sandra');
   function label(id) {
     if(Object.hasOwn(labels,id))return labels[id];
@@ -17,7 +17,7 @@
     if(id.startsWith('letter-'))return 'Una carta de la Vaca';
     if(id.startsWith('story-'))return 'Un cuento de Mimosuga';
     if(id.startsWith('cinema-'))return 'Una celebración en casa';
-    return root.CastoriVelada?.title(id);
+    return titles[id] || root.CastoriVelada?.title(id);
   }
   function button(id) {
     if (!canWrite()) return '';
@@ -51,18 +51,18 @@
     sequence=sequence.then(async()=>{
       if(at!==epoch||ctx.mode()!==mode)return;
       try {
-        let next;
+        let next,names={};
         if(mode==='demo') {
           next=JSON.parse(root.localStorage.getItem(key)||'{}');
           if(id){if(keep)next[id] ||= ctx.date().toISOString();else delete next[id];root.localStorage.setItem(key,JSON.stringify(next));}
         }else{
           const data=await (id?ctx.bridge.stitch(id,keep):ctx.bridge.quilt());
-          next=data.patches;
+          next=data.patches;names=data.titles||{};
         }
         if(at!==epoch||ctx.mode()!==mode)return;
         if(!next||typeof next!=='object'||Array.isArray(next))throw Error();
         const isNew=id&&keep&&!patches[id];
-        patches=next;loaded=true;redraw();
+        patches=next;titles=names;loaded=true;redraw();
         if(id)for(const b of doc.querySelectorAll('[data-stitch]'))if(b.dataset.stitch===id){b.innerHTML=ctx.icon('check')+'En la manta';b.disabled=true;}
         if(isNew)announce('Brumilda ha cosido un retal nuevo.');
         if(id&&!keep)announce('Retal descosido. El original sigue en su sitio.');
@@ -79,8 +79,10 @@
     });
   }
   function remember(id) {
-    if(!canWrite()||!label(id))return false;
-    if(/^(paper|talk|night)(-|$)/.test(id)&&!root.CastoriVelada?.canStitch(id))return false;
+    if(!canWrite())return false;
+    if(/^(paper|talk|night)(-|$)/.test(id)){
+      if(!root.CastoriVelada?.canStitch(id))return false;
+    }else if(!label(id))return false;
     if(!patches[id])queue(id);
     return true;
   }
@@ -112,7 +114,7 @@
     else if(id.startsWith('story-'))ctx.openLiveStory(id.slice(6));
     else if(id.startsWith('letter-'))letter(id.slice(7));
     else if(id.startsWith('cinema-'))root.CastoriCinema.replay(id.slice(7));
-    else if(root.CastoriVelada.title(id))root.CastoriVelada.open(id);
+    else if(/^(paper|talk|night)-/.test(id))root.CastoriVelada.open(id);
     else ctx.open(id);
   }
   function click(e) {
@@ -132,7 +134,7 @@
     if(ctx.view()==='memories'&&loaded)redraw();
     if(ctx.view()==='memories'||!loaded)queue();
   }
-  function clear(){epoch++;patches={};loaded=false;sequence=Promise.resolve();stopLetter();}
+  function clear(){epoch++;patches={};titles={};loaded=false;sequence=Promise.resolve();stopLetter();}
   function init(context){ctx=context;doc.addEventListener('click',click);doc.getElementById('modal').addEventListener('close',()=>{if(!doc.getElementById('modal').open)stopLetter();});}
   root.CastoriQuilt={init,mount,remember,button,clear,shell,has:id=>Object.hasOwn(patches,id)};
 })(typeof window === 'undefined' ? globalThis : window);
