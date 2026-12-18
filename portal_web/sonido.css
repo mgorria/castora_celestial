@@ -1,0 +1,65 @@
+/* Keep the headphone check easy to find, including at the smallest phone width. */
+.cs-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  padding: .44rem .75rem;
+  min-height: 2.55rem;
+  border-radius: 2rem;
+  border: 1px solid var(--line);
+  background: var(--pale);
+  color: var(--ink);
+  font: 600 .875rem/1.3 var(--sans);
+  white-space: nowrap;
+}
+.cs-trigger[data-muted="true"] { background: transparent; color: var(--text); }
+.cs-trigger:hover, .cs-trigger:focus-visible { border-color: var(--green); }
+.cs-trigger svg, .cs-actions svg { width: 1.15rem; height: 1.15rem; }
+#modal:has(.cs-settings) { max-width: 33rem; }
+#modal .cs-settings h2 { margin: .55rem 0 .76rem; font-size: clamp(1.7rem, 5vw, 2.1rem); }
+#modal .cs-settings p { margin: 0; font: 1rem/1.54 var(--sans); }
+#modal .cs-sample {
+  display: grid;
+  gap: .86rem;
+  padding: 1.12rem;
+  margin: 1.12rem 0 .65rem;
+  background: var(--pale);
+  color: var(--ink);
+  border-radius: .92rem;
+}
+#modal .cs-sample p { font: 500 1.15rem/1.45 var(--serif); }
+.cs-actions { display: flex; flex-wrap: wrap; gap: .62rem; }
+#modal .cs-actions .button {
+  justify-content: center;
+  flex: 1 1 9rem;
+  padding: .72rem;
+  font-size: .9rem;
+  margin: 0;
+  min-height: 44px;
+}
+#modal .cs-actions .button.secondary { background: var(--panel); color: var(--ink); }
+#modal .cs-settings [hidden] { display: none; }
+#modal .cs-settings summary { font-size: .96rem; font-weight: 600; cursor: pointer; color: var(--ink); padding: .75rem 0; }
+#modal .cs-settings details p, #modal .cs-settings .cs-help { font-size: .93rem; }
+@media (max-width: 1150px) {
+  body .breadcrumb { min-width: 0; }
+  body #breadcrumb-current { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+@media (min-width: 701px) and (max-width: 960px) {
+  body .top-actions { gap: .38rem; }
+  body .top-actions .palette-toggle { width: 40px; padding: 6px; }
+  body .top-actions .palette-toggle-label, body .top-actions .top-avatar { display: none; }
+}
+@media (max-width: 900px) {
+  body .topbar .breadcrumb>span:nth-child(3) { display: none; }
+  body .topbar .breadcrumb .breadcrumb-slash { display: none; }
+}
+@media (max-width: 700px) {
+  body .topbar .breadcrumb>span:nth-child(3) { display: inline; }
+  body .cs-trigger { padding: .48rem .6rem; min-height: 44px; }
+}
+@media (max-width: 380px) {
+  body .topbar .breadcrumb>span:nth-child(3) { font-size: .79rem; line-height: 1.1; max-width: 5.2rem; }
+  body .topbar .cs-trigger { gap: .24rem; padding-inline: .5rem; }
+}

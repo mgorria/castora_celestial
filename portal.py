@@ -11,7 +11,7 @@ from account_service import AccountError
 
 COOKIE = "__Host-castori_session"
 PUBLIC_GET = ("state", "events", "request", "history", "stories", "story", "consultations", "consultation", "push-status", "seasonal-mystery", "cinema", "quilt", "velada")
-PUBLIC_POST = ("message", "callback", "consultation-action", "consultation-message", "read", "push-subscribe", "push-unsubscribe", "stitch")
+PUBLIC_POST = ("message", "callback", "consultation-action", "consultation-message", "read", "push-subscribe", "push-unsubscribe", "stitch", "anunciadores")
 ADMIN_GET = ("admin-state", "admin-events", "admin-invitation", "admin-owner-invitation", "admin-auth", "admin-cinema")
 ADMIN_POST = ("admin-action", "admin-callback", "admin-invitation", "admin-owner-invitation", "admin-auth", "admin-cinema")
 ASSET_EXTENSIONS = {".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ico", ".webmanifest"}

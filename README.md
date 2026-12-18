@@ -1,5 +1,13 @@
 # Control Castora
 
+## Los Patitos Anunciadores y el sonido de la casa
+
+Del 18 al 20 de diciembre de 2026 hay una aparición distinta cada día de Madrid. El 21 termina la campaña. Las pistas de esas fechas solo reaparecen al releer los retales correspondientes. La casa espera entre 8 y 20 segundos de actividad visible antes de preparar la escena. Se puede cerrar con un toque o una tecla. Las consultas, los chats, los formularios, el despacho, las películas y el cuento nocturno quedan fuera. Con movimiento reducido aparece una sola imagen fija.
+
+El servidor ofrece en `state` el día y la escena vigentes. Después de cargar las ilustraciones, la web de Sandra solicita la aparición a `POST /anunciadores`. Los dos accesos comparten la misma marca diaria en `web_anunciadores`. La reserva se guarda antes de responder, por lo que un corte justo después de guardarla puede consumir el turno. La vista del propietario registra su propia visualización en el navegador y no gasta la de Sandra.
+
+«Sonido» abre la prueba de tres notas. Los efectos de la casa, los cascabeles y los patitos comparten el ajuste de silencio. El audio se prepara al tocar la página y respeta el silencio elegido antes de esta actualización. La narración y las películas conservan sus propios controles.
+
 ## El radar de a bordo
 
 El barrido da una vuelta en 5,6 segundos y el eco de la Vaca dura 2,1 segundos. El rumbo de la última detección sigue visible entre barridos. Las cinco paradas aparecen siempre, con su nombre e ilustración. La Vaca decide su próxima posición después de desvanecerse, y puede volver a aparecer en el mismo sitio. La pausa congela la imagen exacta, incluido un eco oculto. Con movimiento reducido se muestra una detección fija.

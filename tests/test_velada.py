@@ -85,6 +85,61 @@ class VeladaTests(unittest.TestCase):
             self.assertGreaterEqual(len(book['paragraphs']), 9)
             self.assertGreaterEqual(len(' '.join(book['paragraphs']).split()), 200, book['title'])
 
+    def test_anunciadores_are_dated_edits_not_new_slots_or_repeating_content(self):
+        data = v.catalogue()
+        days = [date(2026, 12, n) for n in (18, 19, 20)]
+        self.assertEqual(set(data['anunciadores']), {d.isoformat() for d in days})
+        for index, day in enumerate(days, 9):
+            with self.subTest(day=day):
+                self.assertEqual(v.slot(day), index)
+                base = data['issues'][index]
+                edited = data['anunciadores'][day.isoformat()]
+                self.assertEqual(set(edited), {'column', 'lines', 'choices'})
+                self.assertEqual(len(edited['choices']), 2)
+                self.assertNotEqual(base['lines'], edited['lines'])
+                self.assertNotEqual(base['column'], edited['column'])
+                for offset, issue, reply in ((0, base | edited, 1), (74, base, 2), (144, base, 1)):
+                    when = datetime(2026, 12, day.day, tzinfo=v.MADRID) + timedelta(days=offset)
+                    paper = v.delivery('paper', {}, when)
+                    talk = v.delivery('talk', {}, when)
+                    self.assertEqual((paper['index'], talk['index']), (index, index))
+                    self.assertEqual(paper['item']['column'], issue['column'])
+                    self.assertEqual(paper['item']['headline'], base['headline'])
+                    self.assertNotIn('lines', paper['item'])
+                    self.assertNotIn('choices', paper['item'])
+                    self.assertEqual(talk['item'], {'title': base['title'], 'place': base['place'],
+                                                    'lines': issue['lines']})
+                    self.assertEqual(talk['reply'], reply)
+                    self.assertEqual(talk['answer'], issue['choices'][reply - 1])
+                    self.assertTrue(v.can_save(f'talk-{index}-{reply}', when))
+                    self.assertFalse(v.can_save(f'talk-{index}-{3 - reply}', when))
+                    self.assertEqual(v.delivery('talk', {}, when + timedelta(hours=23, minutes=59)), talk)
+                self.assertNotEqual(base['lines'], edited['lines'])
+
+    def test_anunciadores_replay_uses_the_madrid_date_of_each_bookmark(self):
+        for index, n in enumerate((18, 19, 20), 9):
+            with self.subTest(index=index):
+                # This stitch is dated the previous day in UTC.
+                original = datetime(2026, 12, n, 0, 5, tzinfo=v.MADRID).astimezone(timezone.utc)
+                later = original + timedelta(days=74)
+                paper_key = f'paper-202612{n}'
+                talk_key = f'talk-{index}'
+                saved = {k: original.isoformat() for k in (paper_key, talk_key, talk_key + '-1')}
+                saved[talk_key + '-2'] = later.isoformat()
+                old_talk = v.delivery('talk', {}, original)
+                new_talk = v.delivery('talk', {}, later)
+                self.assertEqual(v.delivery(paper_key, saved, later), v.delivery('paper', {}, original))
+                self.assertEqual(v.delivery(talk_key, saved, later)['item'], old_talk['item'])
+                self.assertIsNone(v.delivery(talk_key, saved, later)['answer'])
+                for ending, expected in ((1, old_talk), (2, new_talk)):
+                    replay = v.delivery(f'{talk_key}-{ending}', saved, later)
+                    self.assertEqual(replay, dict(expected, choice=ending))
+                self.assertNotEqual(old_talk['item'], new_talk['item'])
+                other_day = '2026-12-19' if n != 19 else '2026-12-20'
+                for stamp in (None, True, 'invalid', other_day + 'T12:00:00+01:00'):
+                    replay = v.delivery(talk_key, {talk_key: stamp}, later)
+                    self.assertEqual(replay['item'], new_talk['item'])
+
     def test_existing_bookmarks_keep_original_text_and_selected_ending(self):
         now = datetime(2027, 1, 15, 21, tzinfo=v.MADRID)
         stored = dict.fromkeys(['paper-20261215', 'night-0', 'talk-0-2', 'talk-0', 'clock'])

@@ -26,35 +26,17 @@
     ['kitchen','La cocina','Cocina de Dulcimiel',17,87,'Hay una receta doblada bajo el tarro de la miel. Alguien ha dejado una cuchara para ti.','Ver el recetario'],
     ['cafe','El café','Café de las Miguitas',84,86,'La Señora Migaja te guarda la mesa del río. En la de al lado ya hay tertulia.','Pedir la merienda']
   ];
-  let ctx, timer, observer, sound, choice, enlarged = false;
+  let ctx, timer, observer, choice, enlarged = false;
   const date = () => new Date(root.CastoriChristmas?.now?.() ?? Date.now());
   const pref = () => root.CastoriChristmas?.preferences?.() || {};
   function motion() {
     return !doc.hidden && !pref().motionPaused && !pref().reducedMotion && !root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   }
-  function chime(id) {
-    if (doc.hidden || !soundOn || !root.AudioContext) return;
-    try {
-      sound ||= new root.AudioContext();
-      if (sound.state==='suspended') sound.resume().catch(()=>{});
-      const notes = { castori:[330,494],mimosuga:[392,523,659],vaca:[659,988,659],corte:[294,370,440],dulcimiel:[523,784],map:[440,659],paper:[392,494],talk:[349,523],night:[392,330,262] };
-      (notes[id]||[523,659]).forEach((freq,i) => {
-        const osc=sound.createOscillator(), gain=sound.createGain(), start=sound.currentTime+i*.1;
-        osc.frequency.value=freq;
-        gain.gain.setValueAtTime(.0001,start);
-        gain.gain.exponentialRampToValueAtTime(.037,start+.014);
-        gain.gain.exponentialRampToValueAtTime(.0001,start+.42);
-        osc.connect(gain); gain.connect(sound.destination); osc.start(start); osc.stop(start+.44);
-      });
-    } catch { /* The same actions work in silence. */ }
-  }
-  let soundOn = false;
   const glyph = {
     map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17',
     paper:'M5 6H2v13a2 2 0 0 0 4 0V3h16v16a2 2 0 0 1-2 2H4 M10 7h8 M10 11h3v5h-3z M16 11h2 M16 16h2',
     talk:'M3 4h14v11H9l-5 4v-4H2V4z M17 8h5v11h-2v3l-5-3h-4 M6 9h.4 M9.5 9h.4 M13 9h.4',
     night:'M18 15a9 9 0 0 1-10-12 9.5 9.5 0 1 0 12 12z M17 2v8 M13 6h8 M11 10v3 M9.5 11.5h3',
-    sound:'M3 9v6h4l5 4V5L7 9z M16 8q5 4 0 8 M19 5q7 7 0 14',
     pause:'M8 5v14 M16 5v14',
     play:'M6 4l13 8-13 8z'
   };
@@ -155,12 +137,7 @@
     const b=event.target.closest('button');
     if(!b || b.disabled || doc.body.dataset.access!=='open')return;
     if (b.hasAttribute('data-christmas-motion')) setTimeout(syncMotion);
-    if (b.hasAttribute('data-cc-sound')) {
-      soundOn=!soundOn; try {root.localStorage.setItem('castori.sounds',soundOn?'yes':'no');} catch{}
-      syncSound(); if(soundOn)chime('map');return;
-    }
-    const {casa,chat,place,hour,recipe,order}=b.dataset;
-    if ((casa || chat) && chat!=='salchicher') chime(casa||chat);
+    const {casa,place,hour,recipe,order}=b.dataset;
     if(casa)open(casa);
     else if(hour&&Object.hasOwn(periods,hour)){choice=hour;paint();ctx.close();}
     else if(place)visit(place);
@@ -176,27 +153,19 @@
       area.scrollTop=(area.scrollHeight-area.clientHeight)/2;
     }
   }
-  function syncSound() {
-    const b=doc.querySelector('[data-cc-sound]');
-    b.setAttribute('aria-pressed',String(soundOn));
-    b.title = soundOn?'Silenciar las notas de la casa':'Activar las notas de la casa';
-    b.setAttribute('aria-label',b.title);
-  }
   function init(context) {
     ctx={...context,date,open,motion};
-    try {soundOn=root.localStorage.getItem('castori.sounds')==='yes';} catch{}
+    root.CastoriSound?.init(ctx);
     root.CastoriQuilt.init(ctx);
     root.CastoriVelada?.init(ctx);root.CastoriTricks?.init(ctx);
     root.CastoriRadarChaos?.init(ctx);
     root.CastoriCinema?.init({...ctx,remember:id=>ctx.remember('cinema-'+id)});
-    doc.querySelector('#theme-toggle').insertAdjacentHTML('beforebegin',`<button type="button" class="icon-button" data-cc-sound>${art('sound')}</button>`);
-    syncSound();
     doc.addEventListener('click',click);
     root.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',syncMotion);
-    doc.addEventListener('visibilitychange',()=>{syncMotion();paint();if(doc.hidden) sound?.suspend().catch(()=>{});});
+    doc.addEventListener('visibilitychange',()=>{syncMotion();paint();});
     doc.addEventListener('castori:seasonchange',paint);
     root.addEventListener('pageshow',paint);
-    root.addEventListener('pagehide',()=>{clearTimeout(timer);sound?.suspend().catch(()=>{});});
+    root.addEventListener('pagehide',()=>clearTimeout(timer));
   }
   function mount() {
     observer?.disconnect(); choice=null;enlarged=false;
@@ -215,7 +184,7 @@
     observer?.disconnect(); clearTimeout(timer);
     root.CastoriRadarChaos?.clear();
     root.CastoriQuilt.clear();root.CastoriTricks?.stop?.();root.CastoriVelada?.stop();root.CastoriCinema?.destroy();
-    sound?.suspend().catch(()=>{});
+    root.CastoriSound?.stop();
   }
-  root.CastoriCasa={init,hero,map,mount,clear,timeFor,places,open,notes:()=>soundOn};
+  root.CastoriCasa={init,hero,map,mount,clear,timeFor,places,open,notes:()=>root.CastoriSound?.enabled() ?? false};
 })(typeof window === 'undefined' ? globalThis : window);

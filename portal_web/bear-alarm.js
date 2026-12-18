@@ -7,6 +7,7 @@
   let active = null;
 
   function startSound() {
+    if (window.CastoriSound?.enabled() === false) return null;
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return null;
     let context;

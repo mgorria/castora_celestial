@@ -25,10 +25,11 @@ import os
 import re
 import time
 from contextvars import ContextVar
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Callable
 from urllib.parse import quote
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from aiohttp import web
 from telegram import Message, Update
@@ -42,6 +43,8 @@ from salchicher_copy import retired_automatic_message
 
 logger = logging.getLogger("control-castora.web")
 STORE_KEY = "web_bridge"
+MADRID = ZoneInfo("Europe/Madrid")
+ANUNCIADORES_START = date(2026, 12, 18)
 MAX_EVENTS = 200
 MAX_REQUESTS = 1000
 RETENTION_SECONDS = 48 * 60 * 60
@@ -93,6 +96,17 @@ def _markup(buttons: list) -> dict:
 
 def _failure(code: str, status: int = 400) -> web.Response:
     return web.json_response({"error": code}, status=status, headers={"Cache-Control": "no-store"})
+
+
+def _anunciadores_snapshot(data: dict, chat_id: int, now: datetime, *, read_only=False) -> dict | None:
+    """Public scene for this Madrid day, independent of private visit plans."""
+    today = now.astimezone(MADRID).date()
+    scene = (today - ANUNCIADORES_START).days + 1
+    if not 1 <= scene <= 3:
+        return None
+    day = today.isoformat()
+    available = read_only or day not in data.get("web_anunciadores", {}).get(str(chat_id), ())
+    return {"day": day, "scene": scene, "available": available}
 
 
 class WebBridge:
@@ -798,6 +812,7 @@ class WebBridge:
         app = web.Application(middlewares=[authentication], client_max_size=24000)
         app.router.add_get("/castori-web/health", self._health)
         app.router.add_get("/castori-web/state", self._state)
+        app.router.add_post("/castori-web/anunciadores", self._anunciadores)
         app.router.add_get("/castori-web/seasonal-mystery", self._seasonal_mystery)
         app.router.add_get("/castori-web/cinema", self._cinema)
         app.router.add_get("/castori-web/admin-cinema", self._admin_cinema)
@@ -942,6 +957,35 @@ class WebBridge:
             return _failure("invalid_query")
         return web.json_response(seasonal_mystery.public_snapshot(), headers={"Cache-Control": "no-store"})
 
+    async def _anunciadores(self, request):
+        if request["actor"] != "sandra":
+            return _failure("read_only", 403)
+        if request.query or request.content_type != "application/json":
+            return _failure("invalid_body")
+        try:
+            # Keep JSON object pairs so duplicate day fields can't silently override one another.
+            pairs = json.loads(await request.text(), object_pairs_hook=tuple)
+            if not isinstance(pairs, tuple) or len(pairs) != 1 or pairs[0][0] != "day":
+                return _failure("invalid_body")
+            day = pairs[0][1]
+            if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+                return _failure("invalid_body")
+        except (ValueError, LookupError, RecursionError):
+            return _failure("invalid_body")
+
+        chat_id = request["chat_id"]
+        if chat_id != self.resolve_actor("sandra") or chat_id == self.resolve_actor("owner"):
+            return _failure("actor_unavailable", 403)
+        # Both routes share main's single event loop. Never await between reading
+        # the latest snapshot and atomically replacing the file via save_data.
+        data = copy.deepcopy(self.load())
+        current = _anunciadores_snapshot(data, chat_id, datetime.now(timezone.utc))
+        if not current or day != current["day"] or not current["available"]:
+            return web.json_response({"show": False})
+        data.setdefault("web_anunciadores", {}).setdefault(str(chat_id), []).append(day)
+        self.save(data)
+        return web.json_response({"show": True})
+
     async def _state(self, request):
         self.maintenance()
         data = self.load()
@@ -966,6 +1010,7 @@ class WebBridge:
         consultation = data.get("salchicher", {}).get("sessions", {}).get(str(chat_id), {})
         active = self._active_consultation(data, chat_id)
         result = {"actor": request["actor"], "read_only": read_only, "characters": characters, "wishes": public_wishes,
+                  "anunciadores": _anunciadores_snapshot(data, chat_id, datetime.now(timezone.utc), read_only=read_only),
                   "unread": unread.summary(data, chat_id),
                   "private_consultation": {"active": active, "sharing": active},
                   "shared_between_users": True,

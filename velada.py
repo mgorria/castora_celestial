@@ -78,6 +78,18 @@ def saved_titles(patches):
     return titles
 
 
+def _saved_talk_day(stamp, edition, today):
+    """Talk keys repeat. Only a matching stitch date identifies a dated version."""
+    if not isinstance(stamp, str):
+        return None
+    try:
+        saved = datetime.fromisoformat(stamp)
+        day = saved.astimezone(MADRID).date() if saved.tzinfo else saved.date()
+    except (ValueError, OverflowError):
+        return None
+    return day if day <= today and slot(day) == edition else None
+
+
 def delivery(key, patches, now):
     day, edition, book, reply = schedule(now)
     replay = key not in {"paper", "talk", "night"}
@@ -98,6 +110,7 @@ def delivery(key, patches, now):
         elif kind == "talk":
             edition = int(number)
             choice = int(ending[0]) if ending else 0
+            day = _saved_talk_day(patches[key], edition, day)
         else:
             book = int(number)
     else:
@@ -108,6 +121,9 @@ def delivery(key, patches, now):
     if kind == "night":
         return {"kind": kind, "index": book, "book": data["books"][book]}
     issue = data["issues"][edition]
+    if day is not None:
+        # Never change the cached issue shared with later rotations.
+        issue = issue | data.get("anunciadores", {}).get(day.isoformat(), {})
     if kind == "paper":
         return {"kind": kind, "index": edition, "day": day.isoformat(),
                 "item": {field: issue[field] for field in

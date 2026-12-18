@@ -316,6 +316,7 @@
     window.CastoriMystery?.mount(main.querySelector('[data-seasonal-mystery]'));
     window.CastoriChristmas?.refresh();
     window.CastoriCasa?.mount();
+    window.CastoriAnunciadores?.sync();
   }
   function home() {
     const review = window.CastoriDecorationReview?.render();
@@ -979,6 +980,7 @@
     if (actorChanged) clearLiveState();
     const unread = normalizeUnread(data.unread), unreadChanged = JSON.stringify(serverState.unread) !== JSON.stringify(unread);
     actorKey = nextActor; serverState = { ...data, unread };
+    if (mode === 'live') window.CastoriAnunciadores?.sync();
     if (actorChanged && mode === 'live') { navigate(view, activeId, false); return data; }
     if (mode === 'live') {
       renderFriends(); syncNotifications();
@@ -993,6 +995,7 @@
     return data;
   }
   function clearLiveState(keepNotifications = false) {
+    window.CastoriAnunciadores?.clear();
     window.CastoriCasa?.clear();
     stopUnreadPolling(); if (!keepNotifications) notifications?.reset?.();
     readReceipts.clear(); readRequests.clear(); unreadBoundaries.clear(); initialChatScroll = null;
@@ -1227,6 +1230,10 @@
   document.getElementById('mobile-shade').addEventListener('click', closeMenu);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
   function fromHash() { if (accountLocked()) return; const path = location.hash.slice(1).split('/'); if (path[0] === 'consultation' && path[1]) { let id; try { id = decodeURIComponent(path[1]); } catch (_) { navigate('clinic', null, false); return; } navigate('consultation', id, false); } else if (path[0] === 'carta' && path[1] === 'vaca') navigate('chat', 'vaca', false, true); else if (path[0] === 'chat' && ids.includes(path[1])) navigate('chat', path[1], false); else navigate(['map', 'conversations', 'library', 'memories', 'wishes', 'control', 'clinic', 'vaca'].includes(path[0]) ? path[0] : 'home', null, false); }
+  window.CastoriAnunciadores?.init({
+    mode: () => mode, role: () => isSandra() ? 'sandra' : isOwner() ? 'owner' : '', view: () => view,
+    current: () => serverState.anunciadores, claim: (day, signal) => bridge.anunciadores(day, signal)
+  });
   window.CastoriCasa?.init({
     mode: () => mode, role: () => isOwner() ? 'owner' : 'sandra', view: () => view,
     esc, icon, navigate, bridge, canUseControl, adminAccessError, showModal, toast, stories, openStory, openLiveStory,

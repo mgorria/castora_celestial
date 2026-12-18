@@ -31,6 +31,7 @@
       soundMuted = value?.soundMuted === true;
       motionPaused = value?.motionPaused === true;
     } catch (_) { /* Preferences are optional; no account data is involved. */ }
+    if (root.CastoriSound) soundMuted = !root.CastoriSound.enabled();
   }
   function savePreferences() {
     try { root.localStorage.setItem(STORAGE_KEY, JSON.stringify({ soundMuted, motionPaused })); } catch (_) { /* Still works for this visit. */ }
@@ -65,10 +66,10 @@
     if (!controls) return;
     controls.hidden = !active || doc.body.dataset.access !== 'open';
     const soundButton = controls.querySelector('[data-christmas-sound]');
-    soundButton.textContent = soundMuted ? 'Cascabeles: no' : 'Cascabeles: sí';
-    soundButton.setAttribute('aria-label', soundMuted ? 'Activar cascabeles' : 'Silenciar cascabeles');
+    soundButton.textContent = soundMuted ? 'Activar sonido' : 'Silenciar efectos';
+    soundButton.setAttribute('aria-label', soundMuted ? 'Activar sonido de la casa y cascabeles' : 'Silenciar efectos de la casa y cascabeles');
     soundButton.setAttribute('aria-pressed', String(!soundMuted));
-    soundButton.title = 'Suenan al visitar a un amigo, abrir un cuento o volver a Mi rincón.';
+    soundButton.title = 'Las notas de la casa, las travesuras y los cascabeles comparten este ajuste.';
     const motionButton = controls.querySelector('[data-christmas-motion]');
     motionButton.textContent = media?.matches ? 'Movimiento reducido' : motionPaused ? 'Reanudar luces y nieve' : 'Pausar luces y nieve';
     motionButton.setAttribute('aria-pressed', String(motionPaused || !!media?.matches));
@@ -182,6 +183,7 @@
   function handleClick(event) {
     const button = event.target.closest?.('button, a');
     if (!button || button.disabled || !event.isTrusted || !effectsAllowed()) return;
+    if (root.CastoriSound && !button.hasAttribute('data-christmas-motion')) return;
     if (button.hasAttribute('data-christmas-sound')) {
       soundMuted = !soundMuted; savePreferences(); updateControls();
       if (soundMuted) stopAudio(); else jingle();
@@ -223,6 +225,11 @@
     root.addEventListener('pagehide', suspend);
     refresh();
   }
-  root.CastoriChristmas = { START, END, VISIT_START, VISIT_END, visitPeriod, period, now, init, refresh, isActive: () => active,
+  function syncSound(enabled, persist) {
+    soundMuted = !enabled;
+    if (persist) savePreferences();
+    updateControls();
+  }
+  root.CastoriChristmas = { START, END, VISIT_START, VISIT_END, visitPeriod, period, now, init, refresh, syncSound, isActive: () => active,
     preferences: () => ({ soundMuted, motionPaused, reducedMotion: !!media?.matches }) };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -4,8 +4,6 @@ body.christmas-season #christmas-controls{margin-block:12px 0;padding:9px 16px}
 body.christmas-season #christmas-controls .christmas-controls-title small{display:none}
 body.christmas-season #christmas-controls .christmas-controls-title strong{font-size:1.04rem}
 body.christmas-season #christmas-controls button{min-height:36px;font-size:.875rem}
-[data-cc-sound][aria-pressed=false]{position:relative}
-[data-cc-sound][aria-pressed=false]::after{content:'';position:absolute;width:20px;height:2px;border-top:solid 2px var(--panel);background:currentColor;transform:rotate(-48deg)}
 main:has(.cc-home){padding-top:20px}
 .cc-home{--veil:var(--palette-hero,250,242,224);display:flex;align-items:center;min-height:clamp(390px,34vw,540px)}
 .cc-view{position:absolute;inset:0;container-type:size;z-index:0;overflow:hidden}

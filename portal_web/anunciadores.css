@@ -1,0 +1,120 @@
+/* A short interference in the house. The scene never becomes a click target. */
+.pa-layer, .pa-layer[popover] {
+  position:fixed; inset:0; z-index:2147483645; width:100%; height:100%; max-height:none; max-width:none;
+  margin:0; padding:0; border:0; color:#fff5da; pointer-events:none; background:none;
+  overflow:hidden; isolation:isolate; color-scheme:dark;
+}
+.pa-layer::backdrop {background:transparent; pointer-events:none}
+.pa-layer * {pointer-events:none; user-select:none}
+.pa-a11y {position:absolute; width:1px;height:1px;overflow:hidden; clip-path:inset(50%)}
+.pa-mask,.pa-grain,.pa-splice,.pa-frame,.pa-blur,.pa-focus,.pa-mask:after {position:absolute;inset:0}
+.pa-mask {background:radial-gradient(ellipse at 48% 41%,transparent 23%,#020b1069 95%);transition:opacity .53s,background-color .42s}
+.pa-mask:after {content:"";z-index:3;box-shadow:inset 0 0 13vmin #040a1185}
+.pa-layer:is([data-stage=peek],[data-stage=above],[data-stage=cast]) .pa-mask {animation:pa-in .7s ease-out both}
+.pa-toy {position:absolute;display:block;max-width:none;object-fit:contain;filter:drop-shadow(0 10px 20px #0009)}
+.pa-grain {
+  z-index:6; mix-blend-mode:overlay; opacity:.42;
+  background:repeating-linear-gradient(0deg,#03081688 0 1px,#fff1ce2b 1px 2px,transparent 2px 4px);
+}
+.pa-splice {opacity:0;z-index:5;overflow:hidden}
+.pa-layer:is([data-stage=cut],[data-stage=echo]) .pa-splice {
+  opacity:.73;background:linear-gradient(to bottom,transparent 17%,#0d6b7880 17.1% 20%,#ffc5545e 20% 20.25%,transparent 20.3% 55%,#09071699 55.1% 57%,transparent 57% 73%,#d9535c42 73.1% 82%,transparent 82.3%);
+  animation:pa-interference .43s steps(4) both;
+}
+.pa-splice:before {content:"";position:absolute;inset:0;backdrop-filter:hue-rotate(80deg) saturate(.7);clip-path:polygon(0 16%,100% 16%,100% 24%,0 24%,0 61%,100% 61%,100% 67%,0 67%)}
+body[data-cuac-ruido] :is(#main, .sidebar, .velada) {animation:pa-tracking .43s steps(5) both}
+body[data-cuac] .vaca-radar-cow-portrait img {content:url("assets/anunciador-gorro.webp");object-fit:contain}
+.pa-frame {overflow:hidden;opacity:0;transition:opacity .4s}
+.pa-blur {background:#08191e var(--pa-photo) center/cover no-repeat;inset:-13%;filter:blur(19px) brightness(.46)}
+.pa-focus {
+  background:var(--pa-photo) center/contain no-repeat;
+  margin:auto; width:min(113vw,116vh);height:min(113vw,116vh);
+  mask-image:radial-gradient(ellipse closest-side,#000 58%,#000e 78%,transparent 100%);
+}
+.pa-layer[data-scene="2"] .pa-focus {
+  width:min(117vw,110vh);height:min(117vw,110vh);transform:translateX(-8%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 15% 96%,transparent),linear-gradient(0deg,transparent 0,#000 14% 86%,transparent);
+  mask-composite:intersect;
+}
+.pa-layer[data-scene="3"] .pa-focus {width:min(117vw,106vh);height:min(117vw,106vh);mask-image:radial-gradient(ellipse closest-side,#000 69%,#000c 88%,transparent)}
+.pa-layer[data-stage=room] .pa-frame {opacity:.98}
+.pa-layer[data-stage=room] .pa-frame:after {content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,#050e1744 72%,#02060cb3)}
+.pa-layer[data-stage=room] .pa-blur {animation:pa-in .4s both}
+.pa-ink {
+  position:absolute;z-index:7;bottom:max(9%,calc(25vh - 27vw));inset-inline:6%;
+  text-align:center;text-wrap:balance;font:italic 500 clamp(1.55rem,4.1vmin,3rem)/1.15 var(--serif,Georgia,serif);
+  color:#fff6dd;text-shadow:0 2px 7px #040304,0 0 18px #090a0d,0 0 8px #000;
+}
+.pa-ink span:not(:empty) {display:inline-block;animation:pa-in .38s both}
+.pa-layer[data-stage=fade] .pa-mask {opacity:0}
+.pa-layer[data-stage=peek] .pa-peek, .pa-layer[data-stage=near] .pa-peek {display:block}
+.pa-peek {display:none;right:0;bottom:5vh;width:clamp(170px,31vmin,370px);transform:translateX(42%) rotate(-24deg);animation:pa-peek 1.15s ease-out both}
+.pa-layer[data-stage=near] .pa-peek {bottom:-20%;right:-6%;width:clamp(296px,76vmin,700px);transform:rotate(-18deg);animation:pa-in .18s both}
+.pa-layer[data-stage=near] .pa-ink {inset-inline:8% 50%;bottom:18%;font-size:clamp(2rem,7vmin,4rem)}
+.pa-layer[data-stage=near] .pa-mask {background-color:#0719238a}
+.pa-layer[data-stage=near] .pa-ink span {background:radial-gradient(closest-side,#0b161bca 20%,transparent 100%);padding:.7em 1.15em;margin:-.7em -1.15em;text-shadow:0 2px 6px #050713}
+.pa-above {display:none;top:-3%;width:clamp(105px,23vmin,270px);transform:rotate(180deg);animation:pa-above .52s ease-out both}
+.pa-layer[data-stage=above] .pa-above {display:block}
+.pa-above-0 {left:4%;--tilt:13deg}
+.pa-above-1 {left:50%;margin-left:clamp(-135px,-11.5vmin,-52.5px);animation-delay:.21s;--tilt:-6deg}
+.pa-above-2 {right:4%;animation-delay:.4s;--tilt:-16deg}
+/* Looking up from the landing. The duck is fixed to a blade as the rotor turns. */
+.pa-layer[data-stage=fan] .pa-mask {background-color:#05151ed9}
+.pa-layer[data-stage=fan] .pa-fan {display:block}
+.pa-fan {
+  display:none;position:absolute;left:50%;top:43%;width:min(92vw,77vh);aspect-ratio:1;
+  perspective:100vmax;transform:translate(-50%,-50%);animation:pa-in .28s both;
+  background:radial-gradient(closest-side,#ffc07440,transparent);
+}
+.pa-rotor {position:absolute;inset:0;transform-style:preserve-3d;animation:pa-fan 5.2s linear infinite}
+.pa-blade {
+  position:absolute;left:50%;width:48%;top:43%;height:14%;transform-origin:0 50%;
+  border-radius:15% 14% 14% 15% / 50% 50% 50% 50%;border:1px solid #bc9069;
+  box-shadow:inset 0 2px 0 #f4cd8e99,inset 0 -4px 3px #381807,0 5px 0 #1b1010,0 1.5vmin 2vmin #0006;
+  background:linear-gradient(10deg,#401f1099,#f2954026 72%,#fff5b34d),repeating-linear-gradient(-2deg,#6a361f,#80472b 6%,#6a361e 7%,#925332 11%);
+}
+.pa-blade i {position:absolute;width:37%;height:49%;left:0;top:24%;background:radial-gradient(circle at 84% 50%,#3f2a0c 5%,#f0c380 6% 9%,transparent 10%),linear-gradient(#693807,#f2c487,#70400b);border-radius:1% 80% 80% 1%}
+.pa-b1 {transform:rotateZ(90deg)}.pa-b2 {transform:rotateZ(180deg)}.pa-b3 {transform:rotateZ(270deg)}
+.pa-blade .pa-toy {width:57%;right:3%;bottom:-10%;transform:translateZ(1px) rotateZ(9deg)}
+.pa-hub {position:absolute;inset:38%;border-radius:50%;background:radial-gradient(circle at 50% 48%,#fffbe6 21%,#ffe4a3 42%,#9e6124 44%,#633a17 46%,#d6a86a 53%,#503015 55%,#a86d3e 60%,#472515 64%,#180f0c);box-shadow:0 0 8vmin #ffbc5766}
+.pa-company {display:none;position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(96vw,160vh);justify-content:center;align-items:end;filter:drop-shadow(0 0 7vmin #06080bda)}
+.pa-layer[data-stage=cast] .pa-company {display:flex}
+.pa-company .pa-toy {position:relative;width:18%;margin:0 -1% -1%;animation:pa-cast .44s ease-out both}
+.pa-company .pa-toy:nth-child(2) {animation-delay:.12s}
+.pa-company .pa-toy:nth-child(3) {animation-delay:.25s}
+.pa-company .pa-toy:nth-child(4) {animation-delay:.37s}
+.pa-company .pa-toy:nth-child(5) {animation-delay:.5s}
+.pa-company .pa-toy:nth-child(6) {animation-delay:.62s}
+body[data-cuac-amigos] [data-chat=castori] {--double:url("assets/anunciador-castori.webp")}
+body[data-cuac-amigos] [data-chat=mimosuga] {--double:url("assets/anunciador-mimosuga.webp")}
+body[data-cuac-amigos] [data-chat=salchicher] {--double:url("assets/anunciador-salchicher.webp")}
+body[data-cuac-amigos] [data-chat=vaca] {--double:url("assets/anunciador-vaca.webp")}
+body[data-cuac-amigos] [data-chat=dulcimiel] {--double:url("assets/anunciador-dulcimiel.webp")}
+body[data-cuac-amigos] [data-chat=corte] {--double:url("assets/anunciador-corte.webp")}
+body[data-cuac-amigos] [data-chat] :is(.avatar, .portrait-wrap img,.court-portrait) {content:var(--double);object-position:center;object-fit:contain;background:#18242a}
+body[data-cuac-amigos] [data-chat=corte] :is(.avatar-symbol,.court-portrait) {color:transparent;background:#18242a var(--double) center / contain no-repeat}
+body[data-cuac-amigos] [data-chat=corte] :is(.avatar-symbol,.court-portrait) * {visibility:hidden}
+.pa-layer:is([data-stage=dark],[data-stage=moo]) .pa-mask {background-color:#030509}
+.pa-layer:is([data-stage=dark],[data-stage=moo]) .pa-grain {opacity:.14}
+.pa-layer[data-stage=moo] .pa-ink {bottom:46%;font:400 clamp(1.3rem,5vmin,3rem)/1.2 var(--serif,Georgia,serif);text-transform:uppercase;letter-spacing:.16em}
+.pa-layer[data-stage=moo] .pa-ink span {animation:pa-in .9s both}
+.pa-layer[data-still=true] .pa-mask * {animation:none!important;transition:none!important}
+.pa-layer[data-still=true] .pa-grain {display:none}
+@keyframes pa-in {from {opacity:0}to{opacity:1}}
+@keyframes pa-tracking {0%,100%{translate:none;filter:none}26%{translate:-4px 0;filter:saturate(.6) drop-shadow(4px 0 #44cbbc)}48%{translate:3px 1px;filter:contrast(.87) drop-shadow(-5px 0 #b84d60)}77%{translate:-1px 0;filter:saturate(.55)}}
+@keyframes pa-interference {from{transform:translateY(-21%)}to{transform:translateY(17%)}}
+@keyframes pa-peek {from{transform:translateX(110%) rotate(5deg)}65%{transform:translateX(34%) rotate(-23deg)}100%{transform:translateX(36%) rotate(-23deg)}}
+@keyframes pa-above {from{transform:translateY(-110%) rotate(180deg)}to{transform:rotate(calc(180deg + var(--tilt)))}}
+@keyframes pa-fan {from{transform:rotateX(-24deg) rotateZ(-43deg)}to{transform:rotateX(-24deg) rotateZ(317deg)}}
+@keyframes pa-cast {from{transform:translateY(120%)}to{transform:translateY(0)}}
+@media (max-aspect-ratio:4/5) {
+  .pa-ink {bottom:13%}
+  .pa-company {display:none;flex-wrap:wrap;width:94vw;bottom:2%}
+  .pa-company .pa-toy {width:34%;margin:-5% -1%}
+  .pa-layer[data-scene="2"] .pa-focus {width:133vw;height:133vw;transform:translateX(-15%)}
+  .pa-layer[data-stage=near] .pa-peek {bottom:-6%;right:-12%}
+  .pa-layer[data-stage=near] .pa-ink {bottom:29%;inset-inline:2% 60%}
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-layer *, body[data-cuac-ruido] :is(#main,.sidebar,.velada) {animation:none!important;transition:none!important}
+}

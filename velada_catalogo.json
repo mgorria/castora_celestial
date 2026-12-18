@@ -5724,5 +5724,175 @@
         "Y si alguien vino a llamarnos, mi niña, debió de irse de puntillas."
       ]
     }
-  ]
+  ],
+  "anunciadores": {
+    "2026-12-18": {
+      "column": [
+        "Rectificación",
+        "La tercera señal del radar no corresponde a otro barco. Procede del cuarto de la colada de Casa Tosico."
+      ],
+      "lines": [
+        [
+          "c",
+          "¿Dónde tienes el equipaje?"
+        ],
+        [
+          "v",
+          "En el de las ocho."
+        ],
+        [
+          "c",
+          "¿Y el pasaporte?"
+        ],
+        [
+          "v",
+          "En el de las ocho y cinco."
+        ],
+        [
+          "d",
+          "¿En cuál viajas tú?"
+        ],
+        [
+          "v",
+          "Eso iba a preguntarte. ¿En cuál vas tú con esa bandeja?"
+        ],
+        [
+          "m",
+          "¿Y el patito de goma que asoma por el ojo de buey?"
+        ],
+        [
+          "v",
+          "¿Uno de los Patitos Anunciadores del calendario de Adviento? Pero si esos están en casa."
+        ],
+        [
+          "m",
+          "Ya, hija. Te hablo de la lavadora."
+        ]
+      ],
+      "choices": [
+        [
+          "Voy a por los churros.",
+          "v",
+          "Coge uno de los largos, que llegue hasta aquí para mojar."
+        ],
+        [
+          "¡Están soltando amarras!",
+          "c",
+          "Falsa alarma, Patita. El de la lavadora acaba de soltar un calcetín."
+        ]
+      ]
+    },
+    "2026-12-19": {
+      "column": [
+        "Anuncio",
+        "Se ruega a quien haya enseñado a los patitos de goma a trepar por los azulejos que les enseñe también a bajar."
+      ],
+      "lines": [
+        [
+          "d",
+          "Necesito que alguien sujete el plato."
+        ],
+        [
+          "s",
+          "¿Con qué inclinación?"
+        ],
+        [
+          "d",
+          "Con cariño y las dos manos."
+        ],
+        [
+          "v",
+          "Tengo cuatro pezuñas disponibles."
+        ],
+        [
+          "m",
+          "Esas dos de atrás déjalas donde están, hija."
+        ],
+        [
+          "v",
+          "¡Hala, qué vuelta! Igualita que la que da el patito de Casa Tosico."
+        ],
+        [
+          "d",
+          "¿El que está pegado a la pared del baño?"
+        ],
+        [
+          "v",
+          "El del ventilador de techo. Mira en el radar qué vueltas da."
+        ],
+        [
+          "m",
+          "Pero si el ventilador está apagado."
+        ]
+      ],
+      "choices": [
+        [
+          "A mí ponme un pincho con pan.",
+          "d",
+          "Toma el cuscurro, Patita. Y hazme un favor. Mira tú al techo, que a mí me da cosa."
+        ],
+        [
+          "¡Que salude la cocinera!",
+          "v",
+          "Patita, mira la pantallita. Ha saludado Dulcimiel y el del baño le ha levantado el ala."
+        ]
+      ]
+    },
+    "2026-12-20": {
+      "column": [
+        "Consultorio del huerto",
+        "«¿Cómo evito que los patitos de goma me sigan al huerto?». De momento, pruebe a salir de Casa Tosico de espaldas. Así, al menos, los verá venir."
+      ],
+      "lines": [
+        [
+          "c",
+          "¿Tú dirías que ha crecido mucho desde ayer?"
+        ],
+        [
+          "m",
+          "Le ha saltado la cinta."
+        ],
+        [
+          "c",
+          "¿La de medir?"
+        ],
+        [
+          "m",
+          "La del sombrero. Anda, levántalo un poquito."
+        ],
+        [
+          "c",
+          "¡Otro Patito Anunciador! ¿Pero cuántos han salido del calendario?"
+        ],
+        [
+          "v",
+          "¡Esto es una invasión! He llamado a Casa Tosico y me han puesto al habla con el de la lavadora."
+        ],
+        [
+          "s",
+          "Yo tengo uno en la consulta. Sentado en mi sillón."
+        ],
+        [
+          "m",
+          "¿Y qué hace?"
+        ],
+        [
+          "s",
+          "Nada. Ese es el problema."
+        ]
+      ],
+      "choices": [
+        [
+          "Abuela, ¿me dejas sitio a tu lado?",
+          "m",
+          "Claro, mi vida. Espera, que voy a sacudir el cojín. Anda. Dos más."
+        ],
+        [
+          "¿Y si los contamos?",
+          "c",
+          "Lo he intentado, Patita. Al llegar a doce, uno ha levantado el ala y ha dicho «trece»."
+        ]
+      ]
+    }
+  }
 }
