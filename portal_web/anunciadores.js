@@ -1,4 +1,4 @@
-/* One short, unannounced interruption. No dates, clues or private visit data in the client. */
+/* One daily scene and occasional glimpses. Only the server knows the campaign dates. */
 (function (root) {
   'use strict';
   const doc = root.document;
@@ -99,6 +99,8 @@
     ]
   };
   function show(run) {
+    stopGlimpse();
+    quietUntil = Date.now() + 60000;
     run.still = !!reduced();
     makeLayer(run);
     const layer = run.layer;
@@ -126,6 +128,108 @@
   function mark(key) {
     seen.add(key);
     try { root.localStorage.setItem(key, '1'); } catch { /* The server also remembers Sandra's claim. */ }
+  }
+  // A glimpse may turn up even if today's film has already played. Local rolls
+  // keep repeated clicks quiet. The server enforces Sandra's shared allowance.
+  const gap = 90 * 60 * 1000;
+  const history = new Map();
+  let glimpse, quietUntil = 0;
+  function readHistory(key) {
+    try { return JSON.parse(root.localStorage.getItem(key)) || history.get(key) || {}; }
+    catch { return history.get(key) || {}; }
+  }
+  function remember(key, value) {
+    history.set(key, value);
+    try { root.localStorage.setItem(key, JSON.stringify(value)); } catch { /* Tab-only fallback. */ }
+  }
+  function stopGlimpse() {
+    if (!glimpse) return;
+    clearTimeout(glimpse.timer);
+    clearTimeout(glimpse.expire);
+    glimpse.controller?.abort();
+    glimpse.layer?.remove();
+    doc.body.removeAttribute('data-cuac-breve');
+    glimpse = null;
+  }
+  function matches(run) {
+    if (!eligible() || reduced() || ctx.current()?.day !== run.day || ctx.role() !== run.actor
+        || Date.now() < quietUntil || (job && job.wait < 5500)) return false;
+    if (run.reading) return !!run.reading.isConnected && !!run.reading.closest('#modal[open]');
+    return ctx.view() === run.view && !doc.querySelector('#modal[open]');
+  }
+  function present(run) {
+    const layer = run.layer = doc.createElement('div');
+    layer.className = 'pa-layer pa-glimpse';
+    layer.dataset.stage = 'cut';
+    layer.dataset.edge = run.edge;
+    layer.setAttribute('aria-hidden','true');
+    layer.innerHTML = '<div class="pa-grain"></div><div class="pa-splice"></div>' + toy(run.duck);
+    doc.body.append(layer);
+    if (layer.showPopover) {
+      layer.setAttribute('popover','manual');
+      layer.showPopover();
+    }
+    doc.body.setAttribute('data-cuac-breve','');
+    run.timer = setTimeout(stopGlimpse, 650);
+    root.CastoriSound?.cue('quack');
+  }
+  async function attempt(run) {
+    if (run !== glimpse) return;
+    try {
+      run.image = await readyImage(run.duck);
+      if (run !== glimpse) return;
+      if (!matches(run)) return stopGlimpse();
+      const last = readHistory(run.key);
+      if (Date.now() - last.shown < gap) return stopGlimpse();
+      if (run.actor === 'sandra') {
+        run.controller = new AbortController();
+        const result = await ctx.glimpse(run.day, run.controller.signal);
+        if (run !== glimpse) return;
+        if (result?.show !== true) return stopGlimpse();
+      }
+      if (!matches(run)) return stopGlimpse();
+      clearTimeout(run.expire);
+      remember(run.key, {...last, shown:Date.now(), count:run.count+1, day:run.day, edge:run.edge});
+      present(run);
+    } catch { if (run === glimpse) stopGlimpse(); }
+  }
+  function roll(reading, view) {
+    const actor = ctx.role(), day = ctx.current()?.day;
+    if (glimpse || !day || !['sandra','owner'].includes(actor)) return;
+    const key = 'castori.interferencia.' + actor;
+    const run = {actor, key, day, reading, view};
+    if (!matches(run)) return;
+    const last = readHistory(key), now = Date.now();
+    run.count = last.day === day ? last.count || 0 : 0;
+    const channel = reading ? 'reading' : 'navigation';
+    if (run.count >= 3 || now - last.shown < gap || now - last[channel] < 45000) return;
+    remember(key, {...last, [channel]:now});
+    if (Math.random() >= (reading ? .38 : .14)) return;
+    const edges = ['left','right','top'].filter(edge => edge !== last.edge);
+    run.edge = edges[Math.floor(Math.random()*edges.length)];
+    run.duck = Math.random() < .5 ? 'duende' : 'gorro';
+    glimpse = run;
+    // Let the pressed control finish its normal action and sound first.
+    run.timer = setTimeout(() => attempt(run), 280 + Math.floor(Math.random()*220));
+    run.expire = setTimeout(stopGlimpse, 2400);
+  }
+  function opened(kind) {
+    if (kind !== 'paper' && kind !== 'talk') return;
+    const reading = doc.querySelector('#modal[open] .vl-' + kind);
+    if (reading) roll(reading);
+  }
+  function navigation(event) {
+    if (!event.isTrusted || !ctx.current() || ctx.mode() !== 'live') return;
+    const button = event.target.closest?.('button');
+    if (!button || button.disabled) return;
+    const view = button.dataset.view || button.dataset.casa;
+    if (!['home','map','conversations','library','memories'].includes(view)) return;
+    // Navigation runs in the app's delegated click listeners.
+    setTimeout(() => roll(null, view), 0);
+  }
+  function teardown() {
+    stopGlimpse();
+    clear();
   }
   function later(run, delay) {
     if (run === job) run.timer = setTimeout(() => tick(run), delay);
@@ -166,7 +270,8 @@
     const current = ctx.current(), actor = ctx.role();
     if (ctx.mode() !== 'live' || !['sandra','owner'].includes(actor)
         || !current || !Number.isInteger(current.scene) || !files[current.scene]
-        || !/^\d{4}-\d{2}-\d{2}$/.test(current.day)) return clear();
+        || !/^\d{4}-\d{2}-\d{2}$/.test(current.day)) return teardown();
+    if (glimpse && !matches(glimpse)) stopGlimpse();
     const key = 'castori.anunciadores.' + actor + '.' + current.day;
     if (job?.key === key) {
       if (job.layer && !eligible()) clear();
@@ -180,15 +285,17 @@
   }
   function init(context) {
     ctx = context;
-    doc.addEventListener('visibilitychange', () => { if (doc.hidden) clear(); });
-    root.addEventListener('pagehide', clear);
+    doc.addEventListener('visibilitychange', () => { if (doc.hidden) teardown(); });
+    root.addEventListener('pagehide', teardown);
+    doc.addEventListener('click', navigation, true);
     // Any deliberate interaction dismisses the apparition. Never intercept the user's next click.
-    doc.addEventListener('pointerdown', () => { if (job?.layer) clear(); }, true);
+    doc.addEventListener('pointerdown', () => { stopGlimpse(); if (job?.layer) clear(); }, true);
     doc.addEventListener('keydown', event => {
+      stopGlimpse();
       if (!job?.layer) return;
       if (event.key === 'Escape') event.preventDefault();
       clear();
     }, true);
   }
-  root.CastoriAnunciadores = {init, sync, clear};
+  root.CastoriAnunciadores = {init, sync, opened, clear:teardown};
 })(typeof window === 'undefined' ? globalThis : window);

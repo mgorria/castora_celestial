@@ -6,6 +6,10 @@ Del 18 al 20 de diciembre de 2026 hay una aparición distinta cada día de Madri
 
 El servidor ofrece en `state` el día y la escena vigentes. Después de cargar las ilustraciones, la web de Sandra solicita la aparición a `POST /anunciadores`. Los dos accesos comparten la misma marca diaria en `web_anunciadores`. La reserva se guarda antes de responder, por lo que un corte justo después de guardarla puede consumir el turno. La vista del propietario registra su propia visualización en el navegador y no gasta la de Sandra.
 
+Los días de la campaña, al abrir el periódico o la tertulia del día hay un 38 % de probabilidad de que asome un patito durante 650 milisegundos. En los botones de navegación del rincón, el mapa, las conversaciones, la biblioteca y los recuerdos, la probabilidad es del 14 %. Solo se prueba una vez cada 45 segundos por grupo. Con movimiento reducido o en las relecturas de la manta se omite el efecto.
+
+El servidor registra por separado estas interferencias en `web_interferencias` al recibir `POST /interferencia`. Sandra puede ver hasta tres al día con al menos 90 minutos de separación, incluso al pasar la medianoche o cambiar de dispositivo. El propietario tiene su propio contador local.
+
 «Sonido» abre la prueba de tres notas. Los efectos de la casa, los cascabeles y los patitos comparten el ajuste de silencio. El audio se prepara al tocar la página y respeta el silencio elegido antes de esta actualización. La narración y las películas conservan sus propios controles.
 
 ## El radar de a bordo

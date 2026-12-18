@@ -23,6 +23,21 @@
 }
 .pa-splice:before {content:"";position:absolute;inset:0;backdrop-filter:hue-rotate(80deg) saturate(.7);clip-path:polygon(0 16%,100% 16%,100% 24%,0 24%,0 61%,100% 61%,100% 67%,0 67%)}
 body[data-cuac-ruido] :is(#main, .sidebar, .velada) {animation:pa-tracking .43s steps(5) both}
+/* A duck enters only from the edge. All controls remain live underneath it. */
+body[data-cuac-breve] :is(#main,.velada) {animation:pa-tracking .32s steps(5) both}
+.pa-layer.pa-glimpse {animation:pa-brief .65s linear both}
+.pa-glimpse .pa-grain {opacity:.28}
+.pa-layer.pa-glimpse[data-stage=cut] .pa-splice {opacity:.46;animation-duration:.33s}
+.pa-glimpse .pa-toy {
+  z-index:4;width:clamp(128px,35vmin,282px);height:auto;bottom:10%;
+  filter:drop-shadow(3px 1px 0 #53eff5a6) drop-shadow(-4px 1px 0 #a93959ad) drop-shadow(0 6px 12px #080f2780);
+  animation:pa-pip .65s steps(6) both;
+}
+.pa-glimpse[data-edge=right] .pa-toy {right:0;--hidden:105% 0;--peek:31% 0;rotate:-27deg}
+.pa-glimpse[data-edge=left] .pa-toy {left:0;--hidden:-105% 0;--peek:-31% 0;rotate:26deg}
+.pa-glimpse[data-edge=top] .pa-toy {right:13%;top:0;bottom:auto;--hidden:0 -105%;--peek:0 -32%;rotate:174deg}
+@keyframes pa-pip {0%,100% {translate:var(--hidden)} 20%,81% {translate:var(--peek)}}
+@keyframes pa-brief {0%,100% {opacity:0} 13%,82% {opacity:1}}
 body[data-cuac] .vaca-radar-cow-portrait img {content:url("assets/anunciador-gorro.webp");object-fit:contain}
 .pa-frame {overflow:hidden;opacity:0;transition:opacity .4s}
 .pa-blur {background:#08191e var(--pa-photo) center/cover no-repeat;inset:-13%;filter:blur(19px) brightness(.46)}
@@ -117,4 +132,6 @@ body[data-cuac-amigos] [data-chat=corte] :is(.avatar-symbol,.court-portrait) * {
 }
 @media (prefers-reduced-motion: reduce) {
   .pa-layer *, body[data-cuac-ruido] :is(#main,.sidebar,.velada) {animation:none!important;transition:none!important}
+  .pa-glimpse {display:none!important}
+  body[data-cuac-breve] :is(#main,.velada) {animation:none!important}
 }

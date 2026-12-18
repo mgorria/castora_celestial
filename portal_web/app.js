@@ -1232,7 +1232,8 @@
   function fromHash() { if (accountLocked()) return; const path = location.hash.slice(1).split('/'); if (path[0] === 'consultation' && path[1]) { let id; try { id = decodeURIComponent(path[1]); } catch (_) { navigate('clinic', null, false); return; } navigate('consultation', id, false); } else if (path[0] === 'carta' && path[1] === 'vaca') navigate('chat', 'vaca', false, true); else if (path[0] === 'chat' && ids.includes(path[1])) navigate('chat', path[1], false); else navigate(['map', 'conversations', 'library', 'memories', 'wishes', 'control', 'clinic', 'vaca'].includes(path[0]) ? path[0] : 'home', null, false); }
   window.CastoriAnunciadores?.init({
     mode: () => mode, role: () => isSandra() ? 'sandra' : isOwner() ? 'owner' : '', view: () => view,
-    current: () => serverState.anunciadores, claim: (day, signal) => bridge.anunciadores(day, signal)
+    current: () => serverState.anunciadores, claim: (day, signal) => bridge.anunciadores(day, signal),
+    glimpse: (day, signal) => bridge.interferencia(day, signal)
   });
   window.CastoriCasa?.init({
     mode: () => mode, role: () => isOwner() ? 'owner' : 'sandra', view: () => view,

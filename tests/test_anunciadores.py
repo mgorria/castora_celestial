@@ -1,4 +1,4 @@
-"""The two authenticated transports share one daily claim on the server."""
+"""The two authenticated transports share independent scene and interference limits."""
 
 import asyncio
 import tempfile
@@ -11,7 +11,7 @@ from aiohttp.test_utils import TestClient, TestServer
 
 import main
 from portal import COOKIE
-from web_bridge import WebBridge, _anunciadores_snapshot
+from web_bridge import WebBridge, _anunciadores_snapshot, _reserve_interference
 
 
 START = datetime(2026, 12, 17, 23, tzinfo=timezone.utc)
@@ -39,6 +39,12 @@ class CalendarTests(unittest.TestCase):
         self.assertTrue(_anunciadores_snapshot(data, 11, START, read_only=True)["available"])
         self.assertTrue(_anunciadores_snapshot(data, 33, START)["available"])
         self.assertTrue(_anunciadores_snapshot(data, 11, START + timedelta(days=1))["available"])
+
+    def test_interference_limits_are_per_user(self):
+        data = {}
+        self.assertTrue(_reserve_interference(data, 11, "2026-12-18", START))
+        self.assertFalse(_reserve_interference(data, 11, "2026-12-18", START))
+        self.assertTrue(_reserve_interference(data, 33, "2026-12-18", START))
 
 
 class AnunciadoresTests(unittest.IsolatedAsyncioTestCase):
@@ -77,14 +83,17 @@ class AnunciadoresTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("do-not-share", str(payload))
         return payload["anunciadores"]
 
-    async def claim(self, route, headers, day="2026-12-18"):
-        response = await self.client.post(route + "anunciadores", headers=headers, json={"day": day})
+    async def claim(self, route, headers, day="2026-12-18", *, name="anunciadores"):
+        response = await self.client.post(route + name, headers=headers, json={"day": day})
         self.assertEqual(response.status, 200)
         self.assertEqual(response.headers["Cache-Control"], "no-store")
         body = await response.json()
         self.assertEqual(set(body), {"show"})
         self.assertIs(type(body["show"]), bool)
         return body["show"]
+
+    async def interference(self, route, headers, day="2026-12-18"):
+        return await self.claim(route, headers, day, name="interferencia")
 
     async def test_simultaneous_sessions_and_proxy_then_restart(self):
         expected = {"day": "2026-12-18", "scene": 1, "available": True}
@@ -121,16 +130,70 @@ class AnunciadoresTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(await self.state(PROXY, AUTH))
         self.assertFalse(await self.claim(PORTAL, SESSION, "2026-12-21"))
 
+    async def test_interference_interval_quota_and_independent_scene(self):
+        epsilon = timedelta(microseconds=1)
+        self.assertTrue(await self.interference(PORTAL, SESSION))
+        self.assertTrue((await self.state(PROXY, AUTH))["available"])
+        self.assertTrue(await self.claim(PROXY, AUTH))
+        self.clock.now.return_value = START + timedelta(minutes=90) - epsilon
+        self.assertFalse(await self.interference(PROXY, AUTH))
+        self.clock.now.return_value += epsilon
+        self.assertTrue(await self.interference(PROXY, AUTH))
+        self.clock.now.return_value = START + timedelta(hours=3)
+        self.assertTrue(await self.interference(PORTAL, SESSION))
+        self.assertFalse((await self.state(PORTAL, SESSION))["available"])
+        self.assertFalse(await self.claim(PROXY, AUTH))
+        self.clock.now.return_value = START + timedelta(days=1) - epsilon
+        self.assertFalse(await self.interference(PROXY, AUTH))
+        self.clock.now.return_value += epsilon
+        self.assertTrue(await self.interference(PORTAL, SESSION, "2026-12-19"))
+        self.assertTrue(await self.claim(PROXY, AUTH, "2026-12-19"))
+
+    async def test_interference_race_and_cooldown_survive_restart_and_midnight(self):
+        self.clock.now.return_value = START + timedelta(hours=23, minutes=30)
+        other = {**SESSION, "Cookie": f"{COOKIE}=session-b"}
+        results = await asyncio.gather(self.interference(PORTAL, SESSION), self.interference(PORTAL, other),
+                                       self.interference(PROXY, AUTH), self.interference(PROXY, AUTH))
+        self.assertEqual(sum(results), 1)
+        saved = main.load_data()
+        self.assertEqual(saved["web_interferencias"]["11"]["count"], 1)
+        self.assertNotIn("web_anunciadores", saved)
+        await self.client.close()
+        await self.bridge.close()
+        await self.open_bridge()
+        self.clock.now.return_value = START + timedelta(days=1)
+        self.assertFalse(await self.interference(PROXY, AUTH, "2026-12-19"))
+        self.assertTrue(await self.claim(PORTAL, SESSION, "2026-12-19"))
+        self.clock.now.return_value += timedelta(hours=1)
+        self.assertTrue(await self.interference(PORTAL, other, "2026-12-19"))
+        self.assertEqual(main.load_data()["web_interferencias"]["11"]["count"], 1)
+
+    async def test_interference_rejects_outside_campaign_and_stale_dates(self):
+        self.clock.now.return_value = START - timedelta(seconds=1)
+        self.assertFalse(await self.interference(PORTAL, SESSION, "2026-12-17"))
+        self.clock.now.return_value = START + timedelta(days=2)
+        self.assertFalse(await self.interference(PROXY, AUTH, "2026-12-19"))
+        self.assertFalse(await self.interference(PORTAL, SESSION, "2026-12-21"))
+        self.assertEqual(main.load_data(), self.before)
+        self.assertTrue(await self.interference(PROXY, AUTH, "2026-12-20"))
+        self.clock.now.return_value += timedelta(days=1)
+        self.assertFalse(await self.interference(PORTAL, SESSION, "2026-12-21"))
+
     async def test_authentication_write_permissions_origin_and_exact_body(self):
+        for name in ("anunciadores", "interferencia"):
+            with self.subTest(name=name):
+                await self.check_rejections(name)
+
+    async def check_rejections(self, name):
         for route, headers, code in (
                 (PROXY, {}, 401), (PORTAL, {"Origin": ORIGIN}, 401),
                 (PROXY, {**AUTH, "X-Castori-Actor": "owner"}, 403),
                 (PORTAL, {**SESSION, "Cookie": f"{COOKIE}=owner", **AUTH}, 403),
                 (PORTAL, {**SESSION, "Origin": "https://other.example"}, 403)):
-            r = await self.client.post(route + "anunciadores", json={"day": "2026-12-18"}, headers=headers)
+            r = await self.client.post(route + name, json={"day": "2026-12-18"}, headers=headers)
             self.assertEqual(r.status, code)
         for route, headers in ((PROXY, AUTH), (PORTAL, SESSION)):
-            endpoint = route + "anunciadores"
+            endpoint = route + name
             for payload in ({}, [], {"day": True}, {"day": "20261218"}, {"day": "2026-12-32"},
                             {"day": "2026-12-18", "chat_id": 11}, {"day": "2026-12-18", "scene": 1}):
                 self.assertEqual((await self.client.post(endpoint, json=payload, headers=headers)).status, 400)
@@ -142,8 +205,10 @@ class AnunciadoresTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(main.load_data(), self.before)
 
     async def test_failed_write_never_acknowledges_or_consumes_the_claim(self):
-        with patch.object(self.bridge, "save", side_effect=OSError("offline")):
-            response = await self.client.post(PROXY + "anunciadores", json={"day": "2026-12-18"}, headers=AUTH)
-        self.assertEqual(response.status, 503)
+        for name in ("anunciadores", "interferencia"):
+            with patch.object(self.bridge, "save", side_effect=OSError("offline")):
+                response = await self.client.post(PROXY + name, json={"day": "2026-12-18"}, headers=AUTH)
+            self.assertEqual(response.status, 503)
         self.assertEqual(main.load_data(), self.before)
         self.assertTrue(await self.claim(PROXY, AUTH))
+        self.assertTrue(await self.interference(PORTAL, SESSION))

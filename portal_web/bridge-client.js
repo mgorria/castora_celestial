@@ -39,6 +39,7 @@
     velada: (id, signal) => request('/velada?id=' + encodeURIComponent(id), { signal }),
     quilt: signal => request('/quilt', { signal }),
     anunciadores: (day, signal) => request('/anunciadores', { body: { day }, signal }),
+    interferencia: (day, signal) => request('/interferencia', { body: { day }, signal }),
     stitch: (id, keep) => request('/stitch', { body: { id, keep } }),
     seasonalMystery: signal => request('/seasonal-mystery', { signal }),
     cinema: (id, signal) => request('/cinema' + (id == null ? '' : '?id=' + encodeURIComponent(id)), { signal }),

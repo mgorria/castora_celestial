@@ -25,7 +25,7 @@ import os
 import re
 import time
 from contextvars import ContextVar
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Callable
 from urllib.parse import quote
 from uuid import uuid4
@@ -45,6 +45,8 @@ logger = logging.getLogger("control-castora.web")
 STORE_KEY = "web_bridge"
 MADRID = ZoneInfo("Europe/Madrid")
 ANUNCIADORES_START = date(2026, 12, 18)
+INTERFERENCE_INTERVAL = timedelta(minutes=90)
+INTERFERENCE_DAILY_LIMIT = 3
 MAX_EVENTS = 200
 MAX_REQUESTS = 1000
 RETENTION_SECONDS = 48 * 60 * 60
@@ -107,6 +109,20 @@ def _anunciadores_snapshot(data: dict, chat_id: int, now: datetime, *, read_only
     day = today.isoformat()
     available = read_only or day not in data.get("web_anunciadores", {}).get(str(chat_id), ())
     return {"day": day, "scene": scene, "available": available}
+
+
+def _reserve_interference(data: dict, chat_id: int, day: str, now: datetime) -> bool:
+    # Only the daily count resets at Madrid midnight. Keep the UTC instant
+    # of the last successful claim across days, browser sessions and restarts.
+    records = data.setdefault("web_interferencias", {})
+    previous = records.get(str(chat_id))
+    if previous and now - datetime.fromisoformat(previous["at"]) < INTERFERENCE_INTERVAL:
+        return False
+    count = previous["count"] if previous and previous["day"] == day else 0
+    if count >= INTERFERENCE_DAILY_LIMIT:
+        return False
+    records[str(chat_id)] = {"day": day, "count": count + 1, "at": now.isoformat()}
+    return True
 
 
 class WebBridge:
@@ -813,6 +829,7 @@ class WebBridge:
         app.router.add_get("/castori-web/health", self._health)
         app.router.add_get("/castori-web/state", self._state)
         app.router.add_post("/castori-web/anunciadores", self._anunciadores)
+        app.router.add_post("/castori-web/interferencia", self._interferencia)
         app.router.add_get("/castori-web/seasonal-mystery", self._seasonal_mystery)
         app.router.add_get("/castori-web/cinema", self._cinema)
         app.router.add_get("/castori-web/admin-cinema", self._admin_cinema)
@@ -958,6 +975,12 @@ class WebBridge:
         return web.json_response(seasonal_mystery.public_snapshot(), headers={"Cache-Control": "no-store"})
 
     async def _anunciadores(self, request):
+        return await self._claim_anunciadores(request, interference=False)
+
+    async def _interferencia(self, request):
+        return await self._claim_anunciadores(request, interference=True)
+
+    async def _claim_anunciadores(self, request, *, interference: bool):
         if request["actor"] != "sandra":
             return _failure("read_only", 403)
         if request.query or request.content_type != "application/json":
@@ -979,10 +1002,17 @@ class WebBridge:
         # Both routes share main's single event loop. Never await between reading
         # the latest snapshot and atomically replacing the file via save_data.
         data = copy.deepcopy(self.load())
-        current = _anunciadores_snapshot(data, chat_id, datetime.now(timezone.utc))
-        if not current or day != current["day"] or not current["available"]:
+        now = datetime.now(timezone.utc)
+        current = _anunciadores_snapshot(data, chat_id, now)
+        if not current or day != current["day"]:
             return web.json_response({"show": False})
-        data.setdefault("web_anunciadores", {}).setdefault(str(chat_id), []).append(day)
+        if interference:
+            if not _reserve_interference(data, chat_id, day, now):
+                return web.json_response({"show": False})
+        elif current["available"]:
+            data.setdefault("web_anunciadores", {}).setdefault(str(chat_id), []).append(day)
+        else:
+            return web.json_response({"show": False})
         self.save(data)
         return web.json_response({"show": True})
 
