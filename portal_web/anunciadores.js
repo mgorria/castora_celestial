@@ -32,6 +32,7 @@
     if (!job) return;
     const old = job;
     job = null;
+    if (old.layer) quietUntil = Date.now() + 3500;
     clearTimeout(old.timer);
     old.controller?.abort();
     old.layer?.remove();
@@ -100,7 +101,6 @@
   };
   function show(run) {
     stopGlimpse();
-    quietUntil = Date.now() + 60000;
     run.still = !!reduced();
     makeLayer(run);
     const layer = run.layer;
@@ -129,8 +129,8 @@
     seen.add(key);
     try { root.localStorage.setItem(key, '1'); } catch { /* The server also remembers Sandra's claim. */ }
   }
-  // A glimpse may turn up even if today's film has already played. Local rolls
-  // keep repeated clicks quiet. The server enforces Sandra's shared allowance.
+  // Each destination has its own retry interval. Only actual sightings start
+  // the long cooldown. Sandra's allowance is also enforced across devices.
   const gap = 90 * 60 * 1000;
   const history = new Map();
   let glimpse, quietUntil = 0;
@@ -153,11 +153,12 @@
   }
   function matches(run) {
     if (!eligible() || reduced() || ctx.current()?.day !== run.day || ctx.role() !== run.actor
-        || Date.now() < quietUntil || (job && job.wait < 5500)) return false;
+        || job?.layer || (job && job.wait <= 0)) return false;
     if (run.reading) return !!run.reading.isConnected && !!run.reading.closest('#modal[open]');
     return ctx.view() === run.view && !doc.querySelector('#modal[open]');
   }
   function present(run) {
+    if (job) job.wait = Math.max(job.wait, 4500);
     const layer = run.layer = doc.createElement('div');
     layer.className = 'pa-layer pa-glimpse';
     layer.dataset.stage = 'cut';
@@ -176,11 +177,14 @@
   async function attempt(run) {
     if (run !== glimpse) return;
     try {
+      const state = readHistory(run.key);
+      if (Date.now() - state.shown < gap || (state.day === run.day && state.count >= 3)) return stopGlimpse();
+      remember(run.key, {...state, tried:Date.now()});
       run.image = await readyImage(run.duck);
       if (run !== glimpse) return;
       if (!matches(run)) return stopGlimpse();
       const last = readHistory(run.key);
-      if (Date.now() - last.shown < gap) return stopGlimpse();
+      if (Date.now() - last.shown < gap || (last.day === run.day && last.count >= 3)) return stopGlimpse();
       if (run.actor === 'sandra') {
         run.controller = new AbortController();
         const result = await ctx.glimpse(run.day, run.controller.signal);
@@ -189,34 +193,42 @@
       }
       if (!matches(run)) return stopGlimpse();
       clearTimeout(run.expire);
-      remember(run.key, {...last, shown:Date.now(), count:run.count+1, day:run.day, edge:run.edge});
       present(run);
+      remember(run.key, {shown:Date.now(), count:run.count+1, day:run.day, edge:run.edge});
     } catch { if (run === glimpse) stopGlimpse(); }
   }
-  function roll(reading, view) {
+  function roll(reading, target) {
     const actor = ctx.role(), day = ctx.current()?.day;
     if (glimpse || !day || !['sandra','owner'].includes(actor)) return;
     const key = 'castori.interferencia.' + actor;
-    const run = {actor, key, day, reading, view};
+    const run = {actor, key, day, reading, view:target};
     if (!matches(run)) return;
     const last = readHistory(key), now = Date.now();
     run.count = last.day === day ? last.count || 0 : 0;
-    const channel = reading ? 'reading' : 'navigation';
-    if (run.count >= 3 || now - last.shown < gap || now - last[channel] < 45000) return;
-    remember(key, {...last, [channel]:now});
-    if (Math.random() >= (reading ? .38 : .14)) return;
+    if (run.count >= 3 || now - last.shown < gap) return;
+    const visits = last.day === day ? {...last.visits} : {};
+    const repeated = now - visits[target] < 45000;
+    visits[target] = now;
+    // A streak of bad luck cannot hide the first duck behind the entire menu.
+    const due = !run.count && (Object.keys(visits).length >= 3 || ('paper' in visits && 'talk' in visits));
+    // If a quick tap cancelled the scheduled duck before it even started
+    // loading, let it follow the visitor to the next eligible page.
+    if (repeated && (!due || now - last.tried < 45000)) return;
+    remember(key, {...last, day, count:run.count, visits});
+    if (!due && Math.random() >= (reading ? .38 : .14)) return;
     const edges = ['left','right','top'].filter(edge => edge !== last.edge);
     run.edge = edges[Math.floor(Math.random()*edges.length)];
     run.duck = Math.random() < .5 ? 'duende' : 'gorro';
     glimpse = run;
     // Let the pressed control finish its normal action and sound first.
-    run.timer = setTimeout(() => attempt(run), 280 + Math.floor(Math.random()*220));
-    run.expire = setTimeout(stopGlimpse, 2400);
+    const delay = Math.max(quietUntil - now, 280 + Math.floor(Math.random()*220));
+    run.timer = setTimeout(() => attempt(run), delay);
+    run.expire = setTimeout(stopGlimpse, delay + 4000);
   }
   function opened(kind) {
     if (kind !== 'paper' && kind !== 'talk') return;
     const reading = doc.querySelector('#modal[open] .vl-' + kind);
-    if (reading) roll(reading);
+    if (reading) roll(reading, kind);
   }
   function navigation(event) {
     if (!event.isTrusted || !ctx.current() || ctx.mode() !== 'live') return;
@@ -240,6 +252,7 @@
       if (doc.hidden) return;
       return later(run, 900);
     }
+    if (glimpse) return later(run, 500);
     if (run.wait > 0) {
       run.wait -= 500;
       return later(run, 500);
