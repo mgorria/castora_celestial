@@ -62,7 +62,7 @@
       </div></div>
       <div class="hero-content"><div class="eyebrow"></div>
         <h1 id="welcome-title"></h1><p></p>
-        <div class="hero-buttons"><button class="button" data-chat="mimosuga">¿Charlamos un ratito?</button><button class="text-button" id="discover-friends">Ver a mis amigos</button></div>
+        <div class="hero-buttons">${root.CastoriVisitaHoy ? '<button class="button" data-vaca-chat>Leer su carta</button>' : '<button class="button" data-chat="mimosuga">¿Charlamos un ratito?</button>'}<button class="text-button" id="discover-friends">Ver a mis amigos</button></div>
       </div>
       <button class="hero-caption" data-casa="window" aria-label="Ver la casa a otras horas"></button>
     </section>${entrance()}`;
@@ -71,7 +71,7 @@
     clearTimeout(timer);
     const el = doc.querySelector('.cc-home');
     if (!el || doc.hidden) return;
-    const time = timeFor(date()), season = root.CastoriChristmas?.isActive(), arrived = doc.body.classList.contains('vaca-visit-day');
+    const time = timeFor(date()), season = root.CastoriChristmas?.isActive(), arrived = !choice && (root.CastoriVisitaHoy || doc.body.classList.contains('vaca-visit-day'));
     const key = choice || time.key;
     const [hello,copy,alt,source,x,y]=periods[key];
     const christmas = key==='noche' && season, img=el.querySelector('img');
@@ -83,7 +83,9 @@
     el.style.setProperty('--clock-y', (christmas?27:y)+'%');
     el.querySelector('.eyebrow').textContent=`✧  CASA TOSICO  ·  ${choice ? alt.toUpperCase() : time.hm}${season?'  ·  NAVIDAD':''}`;
     el.querySelector('h1').innerHTML=arrived?'¡La Vaca ha venido,<br><em>Patita!</em>':`${hello}<br><em>Patita${key==='madrugada'?'?':'.'}</em>`;
-    el.querySelector('p').textContent=arrived?'Hay purpurina hasta en el tejado. «¿Sigilo? Muuu… ese no era mi departamento.»':copy;
+    el.querySelector('p').textContent=arrived ? (root.CastoriVisitaHoy
+      ? 'Mientras paseabas al perro, cuatro pezuñas entraron de puntillas. Los patitos ya descansan.'
+      : 'Hay purpurina hasta en el tejado. «¿Sigilo? Muuu… ese no era mi departamento.»') : copy;
     el.querySelector('.hero-caption').textContent=choice?'✧ Volver a la hora real':'✧ Ver otras horas';
     if (!choice) timer=setTimeout(paint,61000-date().getSeconds()*1000);
   }

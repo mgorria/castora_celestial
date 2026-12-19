@@ -8,6 +8,10 @@
 .rmc-live{margin-bottom:20px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.52fr) 108px;align-items:center;gap:22px;border-radius:14px;border:1px solid #eabb78a6;background:radial-gradient(ellipse at 2% 74%,#af675154,transparent 58%),linear-gradient(112deg,#472539,#231930 77%);padding:20px clamp(16px,2.3vw,34px);box-shadow:inset 0 0 0 5px #1a112b70,inset 0 0 0 6px #f6d39527;color:#fff4e0}
 .rmc-live[data-infinite=true]{background:radial-gradient(ellipse at 10% 70%,#86337a99,transparent 65%),#2b1f40}
 .rmc-live[data-zero=true]{background:radial-gradient(ellipse at 10% 70%,#2d595caa,transparent 65%),#1d2131}
+[data-radar-calm=true] .rmc-live{background:radial-gradient(ellipse at 10% 70%,#28716e80,transparent 65%),linear-gradient(115deg,#113338,#182b36)}
+[data-radar-calm=true] .rmc-live [data-live-kind]{color:#abe5d4}
+[data-radar-calm=true] .rmc-digits strong{color:#ffebbe;text-shadow:none}
+[data-radar-calm=true] .rmc-button{background:radial-gradient(ellipse at 35% 20%,#b4e8d2,#3b9384 28%,#166864 70%,#0d474c);border-color:#e2c48e;box-shadow:0 4px 0 #796044,0 6px 12px #10031280,inset 0 -7px 5px #0f494d70}
 .rmc-digits{container-type:inline-size;text-align:center;display:grid;align-content:center;min-height:110px}
 .rmc-live .rmc-digits>span,.rmc-live [data-live-kind]{font:700 .8rem/1.45 var(--sans);letter-spacing:.13em;color:#eac593}
 .rmc-live .rmc-digits strong{display:block;color:#ffdd9c;font:500 clamp(43px,33cqw,82px)/1.13 var(--serif);letter-spacing:-.04em;white-space:nowrap;text-shadow:0 0 24px #f3865140}
@@ -56,6 +60,7 @@ dialog.rmc-film{position:fixed;inset:0;margin:auto;padding:0;width:min(95vw,1040
 .rmc-still[data-art="0"]{object-position:55% 40%}
 .rmc-still[data-art="1"]{object-position:48% 54%}
 .rmc-still[data-art="3"]{object-position:49% 45%}
+.rmc-memory[data-shot="2"] .rmc-still[data-art="2"]{opacity:1;animation:rmc-shot 6s ease-out both}
 .rmc-progress{position:absolute;bottom:14px;left:8%;width:84%;display:flex;gap:7px;z-index:3}
 .rmc-progress i{height:3px;flex:1;background:#ffe4ae;transform-origin:left;box-shadow:0 0 4px #351225;border-radius:2px}
 .rmc-progress:before{content:'';position:absolute;inset:0;background:#fbe2c245}

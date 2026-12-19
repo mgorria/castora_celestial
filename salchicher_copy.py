@@ -11,6 +11,11 @@ from itertools import permutations
 # Only these authored sentences can be selected for brief conversational turns.
 # Their IDs may be remembered between visits without retaining patient details.
 REPLIES = {
+    "cow_visit": {
+        "paws": "¡Sí, Patita! La Vaca Mágica ya pasó por Casa Tosico mientras sacabas al perro. ¿Cómo hará para andar de puntillas con esas pezuñas?",
+        "ears": "¡La Mugidora ya vino, solete! Y yo con estas dos orejotas de guardia. Ni un mu.",
+        "ducks": "Ya pasó la Vaca por casa. Los Patitos Anunciadores pueden echarse una siesta con el pico bajo el ala.",
+    },
     "greeting": {
         "hello": "Hola, Patita. Te escucho.",
         "welcome": "Qué gusto verte por aquí, solete. Pasa cuando quieras.",

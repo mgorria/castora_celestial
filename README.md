@@ -2,7 +2,13 @@
 
 ## Los Patitos Anunciadores y el sonido de la casa
 
-Del 18 al 20 de diciembre de 2026 hay una aparición distinta cada día de Madrid. El 21 termina la campaña. Las pistas de esas fechas solo reaparecen al releer los retales correspondientes. La casa espera entre 8 y 20 segundos de actividad visible antes de preparar la escena. Se puede cerrar con un toque o una tecla. Las consultas, los chats, los formularios, el despacho, las películas y el cuento nocturno quedan fuera. Con movimiento reducido aparece una sola imagen fija.
+La Vaca Mágica vino a Casa Tosico el 19 de diciembre de 2026. A las 08:21 de Madrid terminaron las escenas de los Patitos Anunciadores y las interferencias breves, incluidas las solicitudes de pestañas antiguas. El servidor comunica la visita en `state.vaca_visit`. La portada, el periódico y la tertulia del día celebran la noticia. Hasta el 10 de enero incluido, los personajes pueden recordarla en la conversación. La carta que ya se envió por Telegram se archiva una sola vez en el buzón de la Vaca, sin otro aviso inmediato.
+
+El radar marca la probabilidad de otra visita. El día 19 muestra un 1 % y los días siguientes oscila entre el 1 % y el 4 %. El barrido y las historias continúan, sin alterar la cifra del día. La película del viaje queda como recuerdo de reproducción manual.
+
+### Antes de la visita
+
+Las apariciones comenzaron el 18 de diciembre. La casa esperaba entre 8 y 20 segundos de actividad visible antes de preparar la escena. Con movimiento reducido aparecía una sola imagen fija.
 
 El servidor ofrece en `state` el día y la escena vigentes. Después de cargar las ilustraciones, la web de Sandra solicita la aparición a `POST /anunciadores`. Los dos accesos comparten la misma marca diaria en `web_anunciadores`. La reserva se guarda antes de responder, por lo que un corte justo después de guardarla puede consumir el turno. La vista del propietario registra su propia visualización en el navegador y no gasta la de Sandra.
 
@@ -24,7 +30,7 @@ El porcentaje y el relato cambian juntos a los 44 segundos de actividad y luego 
 
 En Mi rincón, la primera apertura del radar estrena «El botón rojo» una vez por navegador, perfil y modo. Puede saltarse o repetirse con «Ver la película». El sonido es opcional. Con movimiento reducido, las escenas avanzan al pulsar «Siguiente» y la cifra cambia solo al tocar el botón o cambiar de día.
 
-Del 15 de diciembre de 2026 al 10 de enero de 2027, las cifras de la Vaca siguen el calendario de Madrid y cambian si el radar queda abierto y a la vista. «Pausar radar» detiene también el porcentaje. El botón rojo solo reproduce la película. Los porcentajes son de cuento y no modifican las visitas ni los avisos.
+Del 15 al 18 de diciembre de 2026, las cifras de la Vaca cambiaban si el radar quedaba abierto y a la vista. Desde el 19 se mantiene el porcentaje bajo del día. Los porcentajes son de cuento y no modifican las visitas ni los avisos.
 
 ## La casa viva y el cine
 

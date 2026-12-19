@@ -24,6 +24,20 @@
   let mounted = null;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const safeChance = value => Math.max(0, Math.min(100, Number(value) || 0));
+  // The trip is over. Keep the same reading for each Madrid date across
+  // reloads, the seven-day outlook and the live panel, even during startup.
+  const visitDay = '2026-12-19';
+  const quietWeek = [1, 2, 1, 3, 2, 4, 2];
+  function quietChance(day) {
+    if (!day || (day < visitDay && root.CastoriVisitaReal !== true)) return null;
+    const offset = (Date.parse(day + 'T00:00:00Z') - Date.parse(visitDay + 'T00:00:00Z')) / 86400000;
+    return quietWeek[Math.max(0, offset) % quietWeek.length] ?? null;
+  }
+  const homeward = {
+    orbit: { title: 'De vuelta en cubierta', activity: 'Los cascabeles duermen en un bolsillo.', heading: 'A descansar bajo las estrellas.', quote: '«Patita, me he traído una luz de tu casa en los ojos.»', log: 'Casa Tosico confirma la visita de la Vaca.' },
+    post: { title: 'Una postal de recuerdo', activity: 'Dibuja un tejado y una estela de estrellas.', heading: 'Al álbum de la Castora Celestial.', quote: '«Aquí va una pezuña. Es mi firma.»', log: 'Una postal de Casa Tosico sale del puerto.' },
+    lookout: { title: 'Una ventana conocida', activity: 'Guarda los prismáticos en su funda.', heading: 'Al banco del mirador.', quote: '«Esa lucecita me la sé de memoria, Patita.»', log: 'La Vaca manda un beso desde el mirador.' }
+  };
   const orbitName = chance => chance < 30 ? 'Órbita exterior' : chance < 50 ? 'Desvío astral' : chance < 70 ? 'Rumbo a Tosico' : 'Órbita de aproximación';
   const routeIcon = chance => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><ellipse cx="20" cy="21" rx="16" ry="10" stroke="currentColor" opacity=".35"/><ellipse cx="20" cy="21" rx="10" ry="6" stroke="currentColor" stroke-dasharray="2 3"/><path d="m16 21 4-4 4 4v6h-8Z" stroke="currentColor" stroke-linejoin="round"/><circle cx="${chance < 50 ? '5' : '29'}" cy="${chance < 50 ? '17' : '18'}" r="3" fill="currentColor"/></svg>`;
 
@@ -113,15 +127,18 @@
   function render(days) {
     if (!Array.isArray(days) || !days.length) return '';
     const today = days[0], chance = safeChance(today.chance);
+    const quiet = quietChance(today.iso) !== null;
+    const opening = quiet ? homeward.orbit : phases[0];
+    const intro = quiet ? 'La Vaca Mágica ya ha pasado por Casa Tosico. Todo en calma a bordo.' : 'Cinco paradas. Una vaca fugada. Muuu pocas explicaciones.';
     const props = stations.map(station => `<span class="vaca-radar-cow-prop" data-prop="${station.action}">${sprite(station.prop)}</span>`).join('');
-    return `<div class="vaca-forecast-heading"><div><p class="vaca-forecast-kicker">AUTOPISTA ASTRAL · CASA TOSICO</p><h3 id="vaca-forecast-title">Radar de pezuñas</h3><p class="vaca-forecast-intro">Cinco paradas. Una vaca fugada. Muuu pocas explicaciones.</p></div><span class="vaca-radar-seal" aria-hidden="true">PATRULLA<br><b>MUUU</b><span>DE ALTA MAR</span></span></div>
+    return `<div class="vaca-forecast-heading"><div><p class="vaca-forecast-kicker">AUTOPISTA ASTRAL · CASA TOSICO</p><h3 id="vaca-forecast-title">Radar de pezuñas</h3><p class="vaca-forecast-intro">${intro}</p></div><span class="vaca-radar-seal" aria-hidden="true">PATRULLA<br><b>MUUU</b><span>DE ALTA MAR</span></span></div>
       <div class="vaca-radar-console">
         <div class="vaca-radar-map-panel">${scope(chance,props)}<div class="vaca-radar-map-caption"><span data-radar-running>La Vaca va a su aire. El haz la descubre al pasar.</span><button type="button" data-radar-pause aria-pressed="false">Pausar radar</button></div><div class="vaca-radar-route-progress" data-radar-progress-track role="progressbar" aria-label="Recorrido de las travesuras" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-radar-progress></span></div></div>
-        <div class="vaca-radar-report"><div class="vaca-radar-today"><div><span>POSIBLE VISITA HOY</span><strong>${escape(today.chance)}<small>%</small></strong></div><p>La probabilidad de visita.<br>El lío está garantizado.</p></div><div class="vaca-radar-phase"><span class="vaca-radar-report-kicker">ÚLTIMA TRAVESURA DETECTADA</span><h4 data-radar-phase>${phases[0].title}</h4><p class="vaca-radar-quote" data-radar-quote>${phases[0].quote}</p></div><dl class="vaca-radar-telemetry"><div><dt>Posición</dt><dd data-radar-distance>${escape(orbitName(chance))}</dd></div><div><dt>Sospechas</dt><dd data-radar-activity>${phases[0].activity}</dd></div><div><dt>Rumbo declarado</dt><dd data-radar-heading>${phases[0].heading}</dd></div></dl><div class="vaca-radar-logbook"><span class="vaca-radar-report-kicker">RASTRO DE TRAVESURAS</span><ol class="vaca-radar-log" data-radar-log aria-live="off"><li><i aria-hidden="true">✦</i><span>${phases[0].log}</span></li></ol></div></div>
+        <div class="vaca-radar-report"><div class="vaca-radar-today"><div><span>${quiet ? 'OTRA VISITA HOY' : 'POSIBLE VISITA HOY'}</span><strong>${escape(today.chance)}<small>%</small></strong></div><p>${quiet ? 'La Vaca ya ha venido.' : 'La probabilidad de visita.<br>El lío está garantizado.'}</p></div><div class="vaca-radar-phase"><span class="vaca-radar-report-kicker">ÚLTIMA TRAVESURA DETECTADA</span><h4 data-radar-phase>${opening.title}</h4><p class="vaca-radar-quote" data-radar-quote>${opening.quote}</p></div><dl class="vaca-radar-telemetry"><div><dt>Posición</dt><dd data-radar-distance>${escape(orbitName(chance))}</dd></div><div><dt>Sospechas</dt><dd data-radar-activity>${opening.activity}</dd></div><div><dt>Rumbo declarado</dt><dd data-radar-heading>${opening.heading}</dd></div></dl><div class="vaca-radar-logbook"><span class="vaca-radar-report-kicker">RASTRO DE TRAVESURAS</span><ol class="vaca-radar-log" data-radar-log aria-live="off"><li><i aria-hidden="true">✦</i><span>${opening.log}</span></li></ol></div></div>
       </div>
       <div class="vaca-radar-week-heading"><h4>Las próximas órbitas</h4><p class="vaca-forecast-range">${escape(today.dateLabel)} — ${escape(days[days.length - 1].dateLabel)}</p></div>
       <ol class="vaca-forecast-days">${days.map((day, index) => `<li class="vaca-forecast-day" data-outlook="${escape(day.outlook)}"${index === 0 ? ' aria-current="date"' : ''}><p class="vaca-forecast-weekday">${escape(day.weekday)}</p><time class="vaca-forecast-date" datetime="${escape(day.iso)}">${escape(day.dateLabel)}</time><span class="vaca-forecast-icon">${routeIcon(safeChance(day.chance))}</span><strong class="vaca-forecast-chance" aria-label="${escape(day.chance)}% de probabilidad de visita">${escape(day.chance)}<small>%</small></strong><span class="vaca-forecast-signal">${escape(day.signal)}</span></li>`).join('')}</ol>
-      <p class="vaca-forecast-note">Seguimiento mágico orientativo. La Vaca se reserva el derecho a aparecer por sorpresa.</p>`;
+      <p class="vaca-forecast-note">${quiet ? 'El radar estima la posibilidad de otra visita. Los cascabeles descansan.' : 'Seguimiento mágico orientativo. La Vaca se reserva el derecho a aparecer por sorpresa.'}</p>`;
   }
 
   function polar(degrees,radius){
@@ -188,8 +205,8 @@
     if(stop!==run.storyKey) {
       const variants=root.CastoriRadarStops?.[stop] || [];
       const index=(run.day+stations.findIndex(s=>s.id===stop)+1)%(variants.length+1);
-      const base=stations.find(s=>s.id===stop)||phases[0];
-      run.story=index===0?base:variants[index-1];
+      const base=(run.quiet && homeward[stop]) || stations.find(s=>s.id===stop)||phases[0];
+      run.story=index===0 || (stop==='orbit' && run.justVisited) ? base : variants[index-1];
       run.storyKey=stop;
     }
     return run.story;
@@ -309,6 +326,7 @@
     if (!stage) return;
     const run = {
       node, stage, sweep: 247, ahead: null, detected: -Infinity,
+      quiet: quietChance(node.dataset.forecastDay) !== null, justVisited: node.dataset.forecastDay === visitDay,
       day: Math.floor(Date.parse((node.dataset.forecastDay || '2026-12-15')+'T00:00:00Z')/86400000),
       step:0, point:null,
       beam: stage.querySelector('[data-radar-beam]'), trail: stage.querySelector('.vr-afterglow'),
@@ -351,5 +369,5 @@
     refresh(); paint(run, true);
   }
 
-  root.CastoriVacaRadar = { render, mount, refresh, unmount };
+  root.CastoriVacaRadar = { render, mount, refresh, unmount, quietChance };
 })(typeof window === 'undefined' ? globalThis : window);

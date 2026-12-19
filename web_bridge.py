@@ -38,6 +38,7 @@ import unread_notifications as unread
 import seasonal_mystery
 import cinema
 import velada
+import vaca_visit
 from salchicher_copy import retired_automatic_message
 
 
@@ -102,6 +103,8 @@ def _failure(code: str, status: int = 400) -> web.Response:
 
 def _anunciadores_snapshot(data: dict, chat_id: int, now: datetime, *, read_only=False) -> dict | None:
     """Public scene for this Madrid day, independent of private visit plans."""
+    if now >= vaca_visit.ARRIVAL:
+        return None
     today = now.astimezone(MADRID).date()
     scene = (today - ANUNCIADORES_START).days + 1
     if not 1 <= scene <= 3:
@@ -328,13 +331,28 @@ class WebBridge:
         self.save(data)
         await self.flush_history()
 
+    def mirror_visit_letter(self, now):
+        """File the confirmed Telegram letter once, without sending a second notification."""
+        if (not self.portal or self.portal.origin != "https://oficinacastori.es"
+                or now < vaca_visit.LETTER_SENT or not (vaca_visit.public_visit(now) or {}).get("today")):
+            return None
+        partner = self.resolve_actor("sandra")
+        if type(partner) is not int or partner <= 0 or partner == self.resolve_actor("owner"):
+            return None
+        return self.record("vaca", partner, vaca_visit.LETTER, _visit_copy=True)
+
     def record(self, animal: str, chat_id: int, text: str, *, role="assistant",
                source="telegram", message_id=None, reply_markup=None,
+               _visit_copy=False,
                expected_consultation_id=_UNSPECIFIED_CONSULTATION,
                expected_session_id=_UNSPECIFIED_CONSULTATION) -> dict | None:
         if animal not in ANIMALS or not self.eligible(chat_id):
             return None
         data, state = self._read()
+        if _visit_copy:
+            if data.get("visit_letter_20261219"):
+                return None
+            data["visit_letter_20261219"] = True
         if animal == "salchicher":
             current_session = data.get("salchicher", {}).get("sessions", {}).get(str(chat_id), {})
             if (expected_consultation_id is not _UNSPECIFIED_CONSULTATION
@@ -357,7 +375,7 @@ class WebBridge:
             if any(e.get("message_id") == message_id and e["role"] == role for e in events):
                 return None
         state["sequence"] += 1
-        now = time.time()
+        now = vaca_visit.LETTER_SENT.timestamp() if _visit_copy else time.time()
         event = {"id": state["sequence"], "revision": state["sequence"], "animal": animal,
                  "role": role, "source": source, "text": str(text)[:16000],
                  "timestamp": now, "time": datetime.fromtimestamp(now, timezone.utc).isoformat(),
@@ -371,7 +389,7 @@ class WebBridge:
             event["message_id"] = int(message_id)
         events.append(event)
         unread.record(data, chat_id, animal, event)
-        if self.push_service is not None:
+        if self.push_service is not None and not _visit_copy:
             try:
                 self.push_service.enqueue(data, animal, chat_id, event)
             except Exception as exc:
@@ -1039,8 +1057,10 @@ class WebBridge:
                          for item in wishes[:60] if isinstance(item, dict)]
         consultation = data.get("salchicher", {}).get("sessions", {}).get(str(chat_id), {})
         active = self._active_consultation(data, chat_id)
+        now = datetime.now(timezone.utc)
         result = {"actor": request["actor"], "read_only": read_only, "characters": characters, "wishes": public_wishes,
-                  "anunciadores": _anunciadores_snapshot(data, chat_id, datetime.now(timezone.utc), read_only=read_only),
+                  "vaca_visit": vaca_visit.public_visit(now),
+                  "anunciadores": _anunciadores_snapshot(data, chat_id, now, read_only=read_only),
                   "unread": unread.summary(data, chat_id),
                   "private_consultation": {"active": active, "sharing": active},
                   "shared_between_users": True,

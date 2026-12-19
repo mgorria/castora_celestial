@@ -108,12 +108,12 @@
     return originals.get(node);
   }
   function dressHouse() {
-    const arrived = active && visitPeriod(now()) === 'arrival';
+    const arrived = root.CastoriVisitaHoy || (active && visitPeriod(now()) === 'arrival');
     doc.body.classList.toggle('vaca-visit-day', arrived);
     if (doc.querySelector('.cc-home')) return;
     const changes = arrived ? [
       ['#welcome-title', '¡La Vaca ha venido,<br><em>Patita!</em>'],
-      ['.hero-content .eyebrow', '✦ 13 DE NOVIEMBRE · VISITA CONFIRMADA'],
+      ['.hero-content .eyebrow', root.CastoriVisitaHoy ? '✦ 19 DE DICIEMBRE · VISITA CONFIRMADA' : '✦ 13 DE NOVIEMBRE · VISITA CONFIRMADA'],
       ['.hero-content > p', 'Esta noche ha habido movimiento en Casa Tosico.<br>«¿Sigilo? Muuu… ese no era mi departamento.»'],
       ['.hero-caption', '✦ Hoy no hacen falta predicciones. La magia ya ha pasado por aquí.']
     ] : [

@@ -3105,6 +3105,14 @@ async def main() -> None:
             await web_bridge.start(host=os.getenv("CASTORI_WEB_HOST", "127.0.0.1"),
                                    port=int(os.getenv("PORT", "8080")))
             logger.info("Puente web autenticado en marcha")
+            if vaca and portal_delivery_enabled() and SANDRA_TELEGRAM_ID:
+                try:
+                    letter = web_bridge.mirror_visit_letter(datetime.now(timezone.utc))
+                    if letter:
+                        vaca.remember_outgoing(vaca_partner_id(), letter["text"])
+                        logger.info("Carta de la visita del 19 guardada sin repetir el aviso")
+                except Exception as exc:
+                    logger.warning("No se pudo archivar la carta de la visita: %s", type(exc).__name__)
         await stop_event.wait()
     finally:
         if web_bridge:

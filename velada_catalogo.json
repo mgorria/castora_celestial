@@ -5783,114 +5783,70 @@
       ]
     },
     "2026-12-19": {
-      "column": [
-        "Anuncio",
-        "Se ruega a quien haya enseñado a los patitos de goma a trepar por los azulejos que les enseñe también a bajar."
+      "section": "Última hora",
+      "headline": "¡La Vaca Mágica ya ha venido a Casa Tosico!",
+      "lead": "Patita había salido a pasear al perro cuando llegó la Vaca. «¿Podéis ponerlo un poquito más grande?», nos ha pedido. A la tercera prueba de imprenta, el titular ya se leía desde la otra orilla del río.",
+      "portrait": "v",
+      "caption": "La Vaca pide un poquito más.",
+      "brief": [
+        "El tiempo",
+        "Vuelve la calma al radar",
+        "El ocho, que llevaba días tumbado haciéndose pasar por el infinito, ha vuelto a su sitio entre el siete y el nueve."
       ],
+      "column": [
+        "Fin de turno",
+        "Los Patitos Anunciadores dan por cumplida su misión. Para celebrarlo han pedido un baño de espuma."
+      ],
+      "title": "¿Se lo has dicho a Patita?",
+      "place": "En la redacción del Ilustrado",
       "lines": [
         [
-          "d",
-          "Necesito que alguien sujete el plato."
+          "v",
+          "¡He venido a Casa Tosico!"
+        ],
+        [
+          "c",
+          "¿Y se lo has dicho a Patita?"
+        ],
+        [
+          "v",
+          "Estaba sacando al perro. Pero ya se lo he contado a la abuela, a Dulcimiel, al doctor…"
         ],
         [
           "s",
-          "¿Con qué inclinación?"
+          "A mí tres veces."
+        ],
+        [
+          "v",
+          "Ay, ¿cómo hago para que se entere ella?"
         ],
         [
           "d",
-          "Con cariño y las dos manos."
+          "Prima, ¿tú sabes quién está leyendo esta tertulia?"
         ],
         [
           "v",
-          "Tengo cuatro pezuñas disponibles."
+          "¿AHORA MISMO?"
         ],
         [
           "m",
-          "Esas dos de atrás déjalas donde están, hija."
+          "Sí, hija. Acércate un poquito, que te vea."
         ],
         [
           "v",
-          "¡Hala, qué vuelta! Igualita que la que da el patito de Casa Tosico."
-        ],
-        [
-          "d",
-          "¿El que está pegado a la pared del baño?"
-        ],
-        [
-          "v",
-          "El del ventilador de techo. Mira en el radar qué vueltas da."
-        ],
-        [
-          "m",
-          "Pero si el ventilador está apagado."
+          "¡PATITA, QUE YA HE VENIDO! ¿Le haces una caricia al perro detrás de una oreja de mi parte?"
         ]
       ],
       "choices": [
         [
-          "A mí ponme un pincho con pan.",
-          "d",
-          "Toma el cuscurro, Patita. Y hazme un favor. Mira tú al techo, que a mí me da cosa."
-        ],
-        [
-          "¡Que salude la cocinera!",
+          "¿Y la otra oreja?",
           "v",
-          "Patita, mira la pantallita. Ha saludado Dulcimiel y el del baño le ha levantado el ala."
-        ]
-      ]
-    },
-    "2026-12-20": {
-      "column": [
-        "Consultorio del huerto",
-        "«¿Cómo evito que los patitos de goma me sigan al huerto?». De momento, pruebe a salir de Casa Tosico de espaldas. Así, al menos, los verá venir."
-      ],
-      "lines": [
-        [
-          "c",
-          "¿Tú dirías que ha crecido mucho desde ayer?"
+          "¡La otra también! Espera, que me he dejado lo más importante. ¿Quién te da el achuchón a ti? ¡Ven aquí, que te lo doy yo!"
         ],
         [
+          "¡Te oigo desde la calle!",
           "m",
-          "Le ha saltado la cinta."
-        ],
-        [
-          "c",
-          "¿La de medir?"
-        ],
-        [
-          "m",
-          "La del sombrero. Anda, levántalo un poquito."
-        ],
-        [
-          "c",
-          "¡Otro Patito Anunciador! ¿Pero cuántos han salido del calendario?"
-        ],
-        [
-          "v",
-          "¡Esto es una invasión! He llamado a Casa Tosico y me han puesto al habla con el de la lavadora."
-        ],
-        [
-          "s",
-          "Yo tengo uno en la consulta. Sentado en mi sillón."
-        ],
-        [
-          "m",
-          "¿Y qué hace?"
-        ],
-        [
-          "s",
-          "Nada. Ese es el problema."
-        ]
-      ],
-      "choices": [
-        [
-          "Abuela, ¿me dejas sitio a tu lado?",
-          "m",
-          "Claro, mi vida. Espera, que voy a sacudir el cojín. Anda. Dos más."
-        ],
-        [
-          "¿Y si los contamos?",
-          "c",
-          "Lo he intentado, Patita. Al llegar a doce, uno ha levantado el ala y ha dicho «trece»."
+          "Y yo desde la cocina, cielo. Se me han puesto a bailar las dos cucharillas dentro del cajón."
         ]
       ]
     }

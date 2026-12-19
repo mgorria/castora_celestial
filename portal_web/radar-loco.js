@@ -70,9 +70,21 @@
     ['¾','Merienda de guardia','«Era una galleta entera cuando salimos del puerto. No tengo más datos».']
   ];
   const start = Date.UTC(2026,11,15);
+  const memories = [
+    '«Patita, aún llevo en la capa un poquito de la luz de tu casa.»',
+    '«He guardado el mapa. Me sé tu tejado de memoria.»',
+    '«Hay un cascabel que todavía suena bajito cuando me acuerdo de ti.»',
+    '«Le he contado a Mimosuga lo bonita que estaba la casa. Dos veces.»',
+    '«¿Ves, Patita? Los patitos tenían razón. ¡He estado en Casa Tosico!»',
+    '«He apuntado el viaje en la bitácora. La manchita de al lado es un beso.»',
+    '«Ya puedo quitarme los calcetines de andar de puntillas. ¡Qué alivio!»'
+  ];
+  const quietChance = day => root.CastoriVacaRadar?.quietChance?.(day);
   function reading(day) {
     if (!day || day<'2026-12-15' || day>'2027-01-10') return null;
     const n=(Date.parse(day+'T00:00:00Z')-start)/86400000;
+    const chance=quietChance(day);
+    if(chance!=null)return [String(chance),'Visita del 19 de diciembre',memories[n%memories.length]];
     return signals[n] || null;
   }
   // A day's six automatic readings repeat on the next circuit.
@@ -101,7 +113,7 @@
     if(!node)return;
     node.textContent=value;
     const pct=doc.createElement('small');pct.textContent='%';node.append(pct);
-    node.setAttribute('aria-label',`${spoken(value)} por ciento de probabilidad de visita`);
+    node.setAttribute('aria-label',`${spoken(value)} por ciento de probabilidad de ${board.dataset.radarCalm==='true'?'otra visita':'visita'}`);
     node.dataset.digits=String(value.length);
   }
   function dayCell(cell,signal) {
@@ -121,7 +133,7 @@
     panel.dataset.zero=String(current==='0');
     setNumber(board.querySelector('.vaca-radar-today strong'),current);
     setNumber(details.querySelector('[data-radar-summary]'),current);
-    dayCell(board.querySelector('.vaca-forecast-day'),signal);
+    if(board.dataset.radarCalm!=='true')dayCell(board.querySelector('.vaca-forecast-day'),signal);
     if (action==='initial')return;
     if (ctx.motion() && board.dataset.radarPaused!=='true') {
       panel.querySelector('strong').animate?.([
@@ -134,7 +146,7 @@
   // One new number on the same beat as a new story. A daily offset keeps
   // the first surprise fresh even on short visits.
   function onTurn() {
-    if(!eligible() || film || !board.querySelector('[data-radar-live]') ||
+    if(!eligible() || film || board.dataset.radarCalm==='true' || !board.querySelector('[data-radar-live]') ||
        !ctx.motion() || board.dataset.radarPaused==='true' || doc.querySelector('dialog[open]'))return;
     display(next(current,auto++,dayOffset),'watch');
   }
@@ -142,22 +154,33 @@
     if(film && (!board?.isConnected||!details?.open||doc.body.dataset.access!=='open'||doc.hidden))film.finish(false);
     if(!board?.isConnected||board.hidden||board.closest('[hidden]'))return;
     const summary=details.querySelector('summary');
-    if(!reading(board.dataset.forecastDay))return;
+    const day=board.dataset.forecastDay, signal=reading(day);
+    if(!signal)return;
+    const calm=quietChance(day)!=null;
+    if(board.dataset.radarCalm!==String(calm)){
+      board.dataset.radarCalm=String(calm);
+      board.querySelector('[data-radar-live]')?.remove();
+      film?.finish(false);
+    }
     if(!summary.querySelector('[data-radar-summary]')){
       summary.insertAdjacentHTML('beforeend','<b data-radar-summary></b>');
-      summary.querySelector('small').textContent='La Mugidora ha tocado un botón';
     }
     if(!board.querySelector('[data-radar-live]')) {
+      summary.querySelector('small').textContent=calm?'La Vaca ya ha venido · Otra visita hoy':'La Mugidora ha tocado un botón';
       dayOffset=(Date.parse(board.dataset.forecastDay+'T00:00:00Z')-start)/86400000;
       auto=0;
       board.classList.add('rmc-active');
-      board.querySelector('.vaca-forecast-heading').insertAdjacentHTML('afterend',`<section class="rmc-live" data-radar-live aria-label="Probabilidad de visita de hoy">
-        <div class="rmc-digits"><span>VISITA HOY</span><strong></strong></div>
+      board.querySelector('.vaca-forecast-heading').insertAdjacentHTML('afterend',`<section class="rmc-live" data-radar-live aria-label="Probabilidad de ${calm?'otra ':''}visita hoy">
+        <div class="rmc-digits"><span>${calm?'OTRA VISITA HOY':'VISITA HOY'}</span><strong></strong></div>
         <div class="rmc-message"><span data-live-kind></span><blockquote></blockquote></div>
-        <button type="button" class="rmc-replay" data-radar-replay><i class="rmc-button" aria-hidden="true"></i>Ver película</button>
+        <button type="button" class="rmc-replay" data-radar-replay><i class="rmc-button" aria-hidden="true"></i>${calm?'Recordar viaje':'Ver película'}</button>
       </section>`);
-      board.querySelectorAll('.vaca-forecast-day').forEach(cell=>dayCell(cell,reading(cell.querySelector('time')?.dateTime)));
-      display(reading(board.dataset.forecastDay));
+      display(signal);
+      if(calm)return;
+      board.querySelectorAll('.vaca-forecast-day').forEach(cell=>{
+        const date=cell.querySelector('time')?.dateTime;
+        if(quietChance(date)==null)dayCell(cell,reading(date));
+      });
       board.querySelector('.vaca-forecast-note').textContent='La Vaca ha hecho las cuentas con las pezuñas. Ni el infinito confirma una visita ni el cero la descarta.';
       board.querySelector('.vaca-forecast-intro').textContent='«Patita, mira el número. Pero no mucho rato, que se pone nervioso».';
     }
@@ -172,7 +195,7 @@
     root.CastoriVacaRadar.refresh();
     if(!eligible() || !board.querySelector('[data-radar-live]')){film?.finish(false);return;}
     const key=storageKey(ctx.mode(),ctx.role());
-    if(!watched(key) && !doc.querySelector('dialog[open]')){
+    if(board.dataset.radarCalm!=='true' && !watched(key) && !doc.querySelector('dialog[open]')){
       if(play())mark(key);
     }else if(!film)reveal();
   }
@@ -213,7 +236,7 @@
   function play() {
     if(film||!eligible())return false;
     const reduced=!ctx.motion()||board.dataset.userPaused==='true';
-    film=root.CastoriRadarMovie.show({reduced,done:(toRadar)=>{
+    film=root.CastoriRadarMovie.show({reduced,arrived:board.dataset.radarCalm==='true',done:(toRadar)=>{
       film=null;doc.body.classList.remove('rmc-showing');
       root.CastoriVacaRadar.refresh();
       if(toRadar)reveal();

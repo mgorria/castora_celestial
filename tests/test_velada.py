@@ -87,14 +87,14 @@ class VeladaTests(unittest.TestCase):
 
     def test_anunciadores_are_dated_edits_not_new_slots_or_repeating_content(self):
         data = v.catalogue()
-        days = [date(2026, 12, n) for n in (18, 19, 20)]
+        days = [date(2026, 12, n) for n in (18, 19)]
         self.assertEqual(set(data['anunciadores']), {d.isoformat() for d in days})
         for index, day in enumerate(days, 9):
             with self.subTest(day=day):
                 self.assertEqual(v.slot(day), index)
                 base = data['issues'][index]
                 edited = data['anunciadores'][day.isoformat()]
-                self.assertEqual(set(edited), {'column', 'lines', 'choices'})
+                self.assertEqual(set(edited), set(base) if day.day == 19 else {'column', 'lines', 'choices'})
                 self.assertEqual(len(edited['choices']), 2)
                 self.assertNotEqual(base['lines'], edited['lines'])
                 self.assertNotEqual(base['column'], edited['column'])
@@ -104,10 +104,10 @@ class VeladaTests(unittest.TestCase):
                     talk = v.delivery('talk', {}, when)
                     self.assertEqual((paper['index'], talk['index']), (index, index))
                     self.assertEqual(paper['item']['column'], issue['column'])
-                    self.assertEqual(paper['item']['headline'], base['headline'])
+                    self.assertEqual(paper['item']['headline'], issue['headline'])
                     self.assertNotIn('lines', paper['item'])
                     self.assertNotIn('choices', paper['item'])
-                    self.assertEqual(talk['item'], {'title': base['title'], 'place': base['place'],
+                    self.assertEqual(talk['item'], {'title': issue['title'], 'place': issue['place'],
                                                     'lines': issue['lines']})
                     self.assertEqual(talk['reply'], reply)
                     self.assertEqual(talk['answer'], issue['choices'][reply - 1])
@@ -116,8 +116,25 @@ class VeladaTests(unittest.TestCase):
                     self.assertEqual(v.delivery('talk', {}, when + timedelta(hours=23, minutes=59)), talk)
                 self.assertNotEqual(base['lines'], edited['lines'])
 
+    def test_visit_is_the_daily_headline_and_conversation_then_regular_issues_resume(self):
+        now = datetime(2026, 12, 19, 8, 21, tzinfo=v.MADRID)
+        paper = v.delivery('paper', {}, now)['item']
+        talk = v.delivery('talk', {}, now)['item']
+        self.assertIn('La Vaca Mágica ya ha venido a Casa Tosico', paper['headline'])
+        self.assertIn('pasear al perro', paper['lead'])
+        self.assertIn('Vuelve la calma', paper['brief'][1])
+        self.assertIn('cumplida su misión', paper['column'][1])
+        self.assertIn(['v', '¡He venido a Casa Tosico!'], talk['lines'])
+        self.assertTrue(any('sacando al perro' in text for _, text in talk['lines']))
+        self.assertEqual(v.delivery('night', {}, now)['book'], v.catalogue()['books'][6])
+        self.assertEqual(v.delivery('night', {}, now.replace(hour=21))['book'], v.catalogue()['books'][7])
+        tomorrow = now + timedelta(days=1)
+        regular = v.catalogue()['issues'][11]
+        self.assertEqual(v.delivery('paper', {}, tomorrow)['item']['column'], regular['column'])
+        self.assertEqual(v.delivery('talk', {}, tomorrow)['item']['lines'], regular['lines'])
+
     def test_anunciadores_replay_uses_the_madrid_date_of_each_bookmark(self):
-        for index, n in enumerate((18, 19, 20), 9):
+        for index, n in enumerate((18, 19), 9):
             with self.subTest(index=index):
                 # This stitch is dated the previous day in UTC.
                 original = datetime(2026, 12, n, 0, 5, tzinfo=v.MADRID).astimezone(timezone.utc)
@@ -128,6 +145,11 @@ class VeladaTests(unittest.TestCase):
                 saved[talk_key + '-2'] = later.isoformat()
                 old_talk = v.delivery('talk', {}, original)
                 new_talk = v.delivery('talk', {}, later)
+                titles = v.saved_titles(saved)
+                self.assertEqual(titles[paper_key], v.delivery('paper', {}, original)['item']['headline'])
+                self.assertEqual(titles[talk_key], old_talk['item']['title'])
+                self.assertEqual(titles[talk_key + '-1'], old_talk['item']['title'])
+                self.assertEqual(titles[talk_key + '-2'], new_talk['item']['title'])
                 self.assertEqual(v.delivery(paper_key, saved, later), v.delivery('paper', {}, original))
                 self.assertEqual(v.delivery(talk_key, saved, later)['item'], old_talk['item'])
                 self.assertIsNone(v.delivery(talk_key, saved, later)['answer'])

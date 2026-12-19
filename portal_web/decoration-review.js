@@ -44,7 +44,7 @@
       const dayNumber = Math.floor(date.getTime() / 86400000);
       const weekend = [0, 6].includes(date.getUTCDay());
       // Planned windows take priority; other post-visit dates keep a quiet signal.
-      const chance = visitSignals[iso] ?? (iso >= '2026-11-14'
+      const chance = root.CastoriVacaRadar?.quietChance?.(iso) ?? visitSignals[iso] ?? (iso >= '2026-11-14'
         ? (dayNumber * 17 % 21 + 21) % 21
         : (22 + (dayNumber * 17 % 33 + 33) % 33 + (weekend ? 10 : 0)));
       const orbit = orbits.find(item => chance < item.limit);
@@ -66,7 +66,7 @@
   const pad = value => String(value).padStart(2, '0');
   const heading = closed => closed ? '¡Primer aprobado navideño!' : 'La Vaca está puntuando la decoración navideña';
   const copy = closed => closed
-    ? '5,1 sobre 10. La Vaca está MUUUUUUUUY contenta: ¡es el primer año que Casa Tosico aprueba la decoración navideña! Tiene las pezuñas a punto de salir disparadas.'
+    ? '5,1 sobre 10. ¡Es el primer año que Casa Tosico aprueba la decoración navideña! La Vaca está MUUUUUUUUY contenta.'
     : 'La casa ya está decorada y cada detalle cuenta. Aún tienes tiempo para hacer modificaciones.';
   const thought = closed => (closed ? ['✦', '♥', '✦'] : ['?', '?', '?']).map(symbol => `<span>${symbol}</span>`).join('');
   const kicker = closed => closed ? 'EL VEREDICTO DE LA VACA' : 'EL JURADO DE CASA TOSICO';

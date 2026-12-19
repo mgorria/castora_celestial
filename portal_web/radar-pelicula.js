@@ -1,14 +1,20 @@
 (function(root) {
   'use strict';
-  const shots=[
+  const outbound=[
     ['Una señal en el cielo','La Centralita dejó a la Vaca al mando del radar. Durante doce segundos.','vaca-arrival-highway.webp',3700],
     ['Una sola instrucción','«Patita, aquí pone NO TOCAR. ¿Tú crees que con la pezuña cuenta?»','radar-boton.webp',4400],
     ['Probabilidad de visita','«¡MUUU! ¡Que alguien sujete el porcentaje!»','',3500],
     ['Parte oficial de la Mugidora','«Ha sido la galleta. Yo estaba aquí, tranquilísima, vigilándola».','radar-infinito.webp',4900]
   ];
+  const souvenir=[
+    ['Las cuatro pezuñas de puntillas','«Patita, me puse un calcetín en cada pezuña. Hasta mi sombra iba de puntillas.»','vaca-arrival-departure.webp',4800],
+    ['Una luz conocida','«Desde la autopista astral vi tantas estrellas que casi me paso de largo. Y entonces reconocí tu ventana.»','vaca-arrival-highway.webp',5600],
+    ['La Vaca ya ha venido','«Los patitos tenían razón. El 19 de diciembre estuve en Casa Tosico. Y todavía me dura la sonrisa. Muuu.»','vaca-arrival-arrival.webp',6200]
+  ];
   const meter=['25','26','43','66','99','100','101','250','888','9999','0','−7','MUUU','∞'];
   const doc=root.document;
-  function show({reduced,done}) {
+  function show({reduced,arrived=false,done}) {
+    const shots=arrived?souvenir:outbound;
     const dialog=doc.createElement('dialog');
     if(!dialog.showModal)return null;
     const motion=root.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -16,19 +22,19 @@
     let audio=null, enabled=false;
     const stars=Array.from({length:42},(_,i)=>`<i style="--a:${i*137.5}deg;--r:${18+(i*13)%45}vmin;--d:${i%12*.08}s;--h:${i%3}"></i>`).join('');
     const picture=(src,i)=>src?`<img alt="" decoding="async" src="assets/${src}" class="rmc-still" data-art="${i}">`:'';
-    dialog.className='rmc-film';
+    dialog.className=arrived?'rmc-film rmc-memory':'rmc-film';
     dialog.setAttribute('aria-labelledby','rmc-title');
     dialog.setAttribute('aria-describedby','rmc-line');
     dialog.innerHTML=`<div class="rmc-cinema">
-      <header><span>✦ &nbsp; El botón rojo</span><button type="button" data-rmc-skip autofocus>Saltar</button></header>
+      <header><span>✦ &nbsp; ${arrived?'El viaje del 19 de diciembre':'El botón rojo'}</span><button type="button" data-rmc-skip autofocus>Saltar</button></header>
       <div class="rmc-screen" aria-hidden="true">
         ${shots.map((s,i)=>picture(s[2],i)).join('')}
-        <div class="rmc-reticle"><i></i><b></b></div>
+        ${arrived?'':`<div class="rmc-reticle"><i></i><b></b></div>
         <div class="rmc-red"></div>
         <div class="rmc-gauge"><div class="rmc-wheel"></div><div class="rmc-needle"></div>
           <div class="rmc-counter"><span>PROBABILIDAD DE VISITA</span><strong>25</strong><small>%</small></div>
         </div>
-        <div class="rmc-sparks">${stars}</div>
+        <div class="rmc-sparks">${stars}</div>`}
         <div class="rmc-progress">${shots.map(()=>'<i></i>').join('')}</div>
       </div>
       <section aria-live="polite" aria-atomic="true"><h2 id="rmc-title"></h2><p id="rmc-line"></p></section>
@@ -50,6 +56,11 @@
       note.connect(gain);gain.connect(audio.destination);note.start(at);note.stop(at+duration+.02);
     }
     function score(){
+      if(arrived){
+        const note=[330,392,440][index];
+        tone(note,note,1.3);tone(note*1.5,note*1.5,1.8,.65);
+        return;
+      }
       if(index===0){tone(196,293,.9);tone(880,870,.65,.3);tone(880,870,.7,1.5);}
       if(index===1){tone(392,392,.4);tone(494,494,.4,.32);tone(554,587,.9,.72);}
       if(index===2){tone(122,63,.33,0,'triangle');tone(160,1290,1.85,.16,'triangle');}
@@ -75,7 +86,7 @@
       if(ended)return;
       const [, , ,duration]=shots[index],t=Math.min(1,elapsed/duration);
       bars[index].style.transform=`scaleX(${reduced?1:t})`;
-      if(index===2){
+      if(!arrived && index===2){
         const n=reduced?meter.length-1:Math.min(meter.length-1,Math.floor(elapsed/169));
         if(digit!==n){
           digit=n;counter.textContent=meter[n];
@@ -105,9 +116,9 @@
       const [title,line]=shots[index];
       elapsed=0;digit=-1;dialog.dataset.shot=String(index);dialog.dataset.burst='false';
       $('#rmc-title').textContent=title;
-      $('#rmc-line').textContent=index===2&&reduced?'25 %, 9999 %, cero, infinito… '+line:line;
-      next.textContent=index===3?'Ir al radar':'Siguiente';
-      skip.textContent=index===3?'Cerrar':'Saltar';
+      $('#rmc-line').textContent=!arrived&&index===2&&reduced?'25 %, 9999 %, cero, infinito… '+line:line;
+      next.textContent=index===shots.length-1?'Ir al radar':'Siguiente';
+      skip.textContent=index===shots.length-1?'Cerrar':'Saltar';
       bars.forEach((bar,i)=>bar.style.transform=`scaleX(${i<index?1:0})`);
       draw();transport();
       if(enabled){silence();playSound();}

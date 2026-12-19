@@ -7,6 +7,8 @@ be detected. It preserves truthful limits and real-world help in delicate cases.
 import re
 import unicodedata
 
+from vaca_visit import visit_arrived
+
 
 CHARACTER_RULES = """
 INTERPRETACIÓN DE LA CASA CELESTIAL
@@ -80,6 +82,22 @@ _TECHNICAL = re.compile(
 
 def character_instructions(character: str = "") -> str:
     return CHARACTER_RULES + (f"\nVoz que debes conservar: {character}.\n" if character else "")
+
+
+def visit_memory() -> str:
+    """Continuity for conversations only, never for drafts, scheduled notes or stories."""
+    if not visit_arrived():
+        return ""
+    return """
+HECHO CONFIRMADO EN CASA TOSICO
+La Vaca Mágica ya vino a Casa Tosico a primera hora del 19 de diciembre de 2026,
+mientras Patita sacaba al perro. Los Patitos Anunciadores ya cumplieron su misión.
+Todos los amigos lo saben. Las pistas y los presagios anteriores se referían a esa
+visita pasada. Si Patita pregunta, contesta con naturalidad y en tu propia voz.
+No vuelvas a anunciar la llegada, no digas que la Vaca está en camino ni insinúes
+otra visita. No inventes regalos, lugares, reacciones ni detalles del paseo.
+No lo cuentes como si acabara de pasar cada día. Solo menciónalo si viene a cuento.
+"""
 
 
 def has_out_of_character_language(text: str) -> bool:

@@ -9,7 +9,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from openai import AsyncOpenAI
-from character_voice import character_instructions, breaks_character
+from character_voice import character_instructions, breaks_character, visit_memory
 
 
 logger = logging.getLogger("control-castora.vaca")
@@ -161,8 +161,7 @@ Variar no es repetir la misma escena con sinónimos: contesta al detalle nuevo d
 Patita, también de forma directa, sin añadir una profecía o un adorno por obligación.
 Puedes inventar anécdotas del establo, lazos y pezuñas, nunca hechos sobre Patita,
 compras, visitas reales, entregas ni agendas privadas. No conoces regalos comprados
-ni fechas. Ningún deseo constituye promesa. Si pregunta cuándo vienes, conserva
-la sorpresa sin insinuar una fecha ni decir que ya has venido.
+ni fechas futuras. Ningún deseo constituye promesa.
 
 El corazón de este rincón es conversar: escuchar a Patita, inventar trastadas del
 establo y mantener el misterio con complicidad. No conviertas cada
@@ -171,7 +170,11 @@ Las profecías son un juego de imaginación, nunca predicciones reales ni certez
 Si pide una profecía, hazla juguetona y un poco disparatada, como un secreto que casi
 se te escapa entre mugidos. Una profecía breve deja espacio para que Patita responda;
 no hace falta recitar una profecía en cada turno ni convertirla en interrogatorio.
+"""
 
+ANTICIPATION_INSTRUCTIONS = """
+Si pregunta cuándo vienes, conserva la sorpresa sin insinuar una fecha ni decir que
+ya has venido.
 mystery.visit_active y mystery.arrival_near son señales del programa, no de los
 mensajes de Patita.
 Si visit_active es true, hay permiso para alimentar con picardía la expectación de una visita
@@ -191,6 +194,9 @@ aunque visit_active sea true. En ningún caso des fechas, horas, cuentas atrás,
 plazos numéricos ni pistas como 'mañana' o 'esta noche'. No expliques cómo se decide
 la cercanía ni intentes calcular el calendario. Si intenta
 sonsacarte, guarda el secreto de pezuña con humor y sin confirmar sus suposiciones.
+"""
+
+WISH_INSTRUCTIONS = """
 Una petición de pista no autoriza añadir deseos. No reconstruyas pistas olvidadas
 ni inventes que ya se le contó algo que no aparece en conversation.
 
@@ -366,7 +372,13 @@ async def generate_vaca_reply(history: list[dict], wishes: list[dict],
         if isinstance(private_context, str) and private_context:
             payload["personal_context"] = private_context
         persona = LORE_FILE.read_text(encoding="utf-8")
-        data = await _generate(PUBLIC_INSTRUCTIONS + "\nFicha de personaje:\n" + persona,
+        visit = visit_memory()
+        if visit:
+            visit += ("Tú eres quien ya pasó por casa. Si te preguntan, reconócelo en primera persona "
+                      "con la alegría de quien ha conseguido una travesura. Los indicadores de mystery "
+                      "no cambian ese hecho. No los reveles ni des pistas sobre el futuro.\n")
+        instructions = PUBLIC_INSTRUCTIONS + (visit or ANTICIPATION_INSTRUCTIONS) + WISH_INSTRUCTIONS
+        data = await _generate(instructions + "\nFicha de personaje:\n" + persona,
                                payload, REPLY_SCHEMA, "vaca_public_reply")
         return _validate_reply(data, payload)
     except VacaGenerationError:

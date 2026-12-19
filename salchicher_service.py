@@ -9,10 +9,11 @@ from pathlib import Path
 from typing import Any
 
 from openai import AsyncOpenAI
-from character_voice import character_instructions
+from character_voice import character_instructions, visit_memory
 from salchicher_copy import REPLIES, assistant_texts, select_reply
 from salchicher_triage import urgent_signal
 from salchicher_vademecum import CARE, DIAGNOSES, catalog_for_prompt, render_storybook
+from vaca_visit import visit_arrived
 
 logger = logging.getLogger("control-castora.salchicher")
 LORE_FILE = Path(__file__).parent / "lore" / "personajes" / "doctor-salchicher.md"
@@ -86,6 +87,10 @@ def _current_turn(history):
     return "\n".join(reversed(texts))
 
 
+def _about_visit(text):
+    return bool(re.search(r"\b(?:vaca magica|mugidora|patitos anunciadores)\b", normalized(text)))
+
+
 def _social_intent(text):
     """Only complete social turns bypass selection; a new concern still gets read."""
     value = re.sub(r"[¡!¿?.,;:…]+", " ", normalized(text)).strip()
@@ -100,6 +105,12 @@ def _social_intent(text):
         return "thanks"
     if re.fullmatch(r"(?:hola|holi|buenas|buenos dias|buenas tardes)(?: como estas)?", value):
         return "greeting"
+    # Keep mixed turns on the usual care path, even if they mention the cow.
+    cow = r"la (?:vaca(?: magica)?|mugidora)"
+    arrival = r"(?:ya )?(?:ha (?:venido|llegado|pasado)|vino|llego|paso)"
+    if re.fullmatch(rf"(?:hola )?(?:sabes (?:si|que) )?(?:{cow} {arrival}|{arrival} {cow})"
+                    r"(?: ya| a casa| por casa| a casa tosico| por casa tosico)?", value) and visit_arrived():
+        return "cow_visit"
     return None
 
 
@@ -130,7 +141,11 @@ def render_decision(data: dict[str, Any], asked: list[str], *, history=None, sty
     if action == "identity":
         return select_reply("identity", style), []
     if action == "chat":
-        intent = _social_intent(_current_turn(history)) or ("acknowledgment" if history else "greeting")
+        current = _current_turn(history)
+        intent = _social_intent(current)
+        if not intent and _about_visit(current) and visit_arrived():
+            intent = "cow_visit"
+        intent = intent or ("acknowledgment" if history else "greeting")
         return select_reply(intent, style), []
     if action == "comfort":
         return comfort()
@@ -294,6 +309,9 @@ Ejemplo JSON de una receta, sin copiarlo en todas las consultas:
 "detail":"sleepy_bookmark"},"care":[{"id":"whisper_library","flourish":"paw_seal"},
 {"id":"bear_relay","flourish":"bear_envelope"}],"opening":"bookmark","closing":"glasses"}.
 """
+    if _about_visit(current) and (memory := visit_memory()):
+        instructions += memory + ("Elige chat si solo habla de la visita de la Mugidora. "
+                                  "Si pide cuidados, da prioridad a esa petición.")
     payload = {"persona": persona,
                "questions_already_asked": [q for q in QUESTIONS if q in blocked and q not in answered],
                "questions_already_answered": answered,

@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, patch
 from aiohttp.test_utils import TestClient, TestServer
 
 import main
+import vaca_visit
 from portal import COOKIE
 from web_bridge import WebBridge, _anunciadores_snapshot, _reserve_interference
 
@@ -26,11 +27,11 @@ SESSION = {"Origin": ORIGIN, "Cookie": f"{COOKIE}=session-a"}
 class CalendarTests(unittest.TestCase):
     def test_madrid_midnights_and_no_recurrence(self):
         epsilon = timedelta(microseconds=1)
-        for i in range(3):
+        for i in range(2):
             expected = {"day": f"2026-12-{18+i}", "scene": i+1, "available": True}
-            for now in (START + timedelta(days=i), START + timedelta(days=i+1) - epsilon):
+            for now in (START + timedelta(days=i), min(vaca_visit.ARRIVAL, START + timedelta(days=i+1)) - epsilon):
                 self.assertEqual(_anunciadores_snapshot({}, 11, now), expected)
-        for now in (START - epsilon, START + timedelta(days=3), START.replace(year=2027)):
+        for now in (START - epsilon, vaca_visit.ARRIVAL, START + timedelta(days=2), START + timedelta(days=3), START.replace(year=2027)):
             self.assertIsNone(_anunciadores_snapshot({}, 11, now))
 
     def test_receipts_are_scoped_to_user_and_day(self):
@@ -118,7 +119,7 @@ class AnunciadoresTests(unittest.IsolatedAsyncioTestCase):
         self.clock.now.return_value = START - timedelta(seconds=1)
         self.assertIsNone(await self.state(PORTAL, SESSION))
         self.assertFalse(await self.claim(PROXY, AUTH))
-        for i in range(3):
+        for i in range(2):
             self.clock.now.return_value = START + timedelta(days=i)
             day = f"2026-12-{18+i}"
             self.assertFalse(await self.claim(PORTAL, SESSION, f"2026-12-{17+i}"))
@@ -175,9 +176,41 @@ class AnunciadoresTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(await self.interference(PROXY, AUTH, "2026-12-19"))
         self.assertFalse(await self.interference(PORTAL, SESSION, "2026-12-21"))
         self.assertEqual(main.load_data(), self.before)
-        self.assertTrue(await self.interference(PROXY, AUTH, "2026-12-20"))
+        self.assertFalse(await self.interference(PROXY, AUTH, "2026-12-20"))
         self.clock.now.return_value += timedelta(days=1)
         self.assertFalse(await self.interference(PORTAL, SESSION, "2026-12-21"))
+
+    async def test_end_of_campaign_and_no_private_plans(self):
+        self.assertIsNone(vaca_visit.public_visit(vaca_visit.ARRIVAL - timedelta(seconds=1)))
+        self.assertIsNone(vaca_visit.public_visit(vaca_visit.SEASON_END))
+        for now, day in [(vaca_visit.ARRIVAL, "2026-12-19"), (START + timedelta(days=2), "2026-12-20")]:
+            self.clock.now.return_value = now
+            for route, headers in ((PROXY, AUTH), (PORTAL, SESSION)):
+                self.assertIsNone(await self.state(route, headers))
+                self.assertFalse(await self.claim(route, headers, day))
+                self.assertFalse(await self.interference(route, headers, day))
+                result = await (await self.client.get(route + "state", headers=headers)).json()
+                self.assertEqual(result["vaca_visit"], {"arrived": True, "today": day == "2026-12-19"})
+        self.assertEqual(main.load_data(), self.before)
+
+    async def test_telegram_letter_mirrored_once_for_sandra_without_push(self):
+        now = vaca_visit.LETTER_SENT
+        self.assertIsNone(self.bridge.mirror_visit_letter(now))
+        self.bridge.portal.origin = "https://oficinacastori.es"
+        self.bridge.push_service = AsyncMock()
+        self.assertIsNone(self.bridge.mirror_visit_letter(now - timedelta(seconds=1)))
+        event = self.bridge.mirror_visit_letter(now)
+        self.assertEqual(event["animal"], "vaca")
+        self.assertEqual(event["text"], vaca_visit.LETTER)
+        self.assertEqual(event["timestamp"], now.timestamp())
+        self.bridge.push_service.enqueue.assert_not_called()
+        data = main.load_data()
+        self.assertEqual(list(data["web_bridge"]["inboxes"]), ["11:vaca"])
+        self.assertIsNone(self.bridge.mirror_visit_letter(now))
+        self.assertEqual(main.load_data(), data)
+        data["web_bridge"]["inboxes"].clear()
+        main.save_data(data)
+        self.assertIsNone(self.bridge.mirror_visit_letter(now))
 
     async def test_authentication_write_permissions_origin_and_exact_body(self):
         for name in ("anunciadores", "interferencia"):

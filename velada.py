@@ -59,6 +59,13 @@ def can_save(key, now):
     return key in {f"paper-{day:%Y%m%d}", f"talk-{edition}", f"talk-{edition}-{reply}", f"night-{book}"}
 
 
+def _issue(edition, day):
+    """Apply this date's front page and conversation without changing future rotations."""
+    data = catalogue()
+    base = data["issues"][edition]
+    return base | data.get("anunciadores", {}).get(day.isoformat(), {}) if day else base
+
+
 def saved_titles(patches):
     titles = {}
     for key in patches:
@@ -70,15 +77,18 @@ def saved_titles(patches):
                 day = datetime.strptime(number, "%Y%m%d").date()
             except ValueError:
                 continue
-            titles[key] = catalogue()["issues"][slot(day)]["headline"]
+            titles[key] = _issue(slot(day), day)["headline"]
             continue
-        entries = catalogue()["issues" if kind == "talk" else "books"]
-        if int(number) < len(entries):
-            titles[key] = entries[int(number)]["title"]
+        index = int(number)
+        if kind == "talk" and index < len(catalogue()["issues"]):
+            day = _saved_talk_day(patches[key], index)
+            titles[key] = _issue(index, day)["title"]
+        elif kind == "night" and index < len(catalogue()["books"]):
+            titles[key] = catalogue()["books"][index]["title"]
     return titles
 
 
-def _saved_talk_day(stamp, edition, today):
+def _saved_talk_day(stamp, edition, today=date.max):
     """Talk keys repeat. Only a matching stitch date identifies a dated version."""
     if not isinstance(stamp, str):
         return None
@@ -120,10 +130,7 @@ def delivery(key, patches, now):
         return None
     if kind == "night":
         return {"kind": kind, "index": book, "book": data["books"][book]}
-    issue = data["issues"][edition]
-    if day is not None:
-        # Never change the cached issue shared with later rotations.
-        issue = issue | data.get("anunciadores", {}).get(day.isoformat(), {})
+    issue = _issue(edition, day)
     if kind == "paper":
         return {"kind": kind, "index": edition, "day": day.isoformat(),
                 "item": {field: issue[field] for field in

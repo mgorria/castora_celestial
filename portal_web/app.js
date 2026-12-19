@@ -4,6 +4,14 @@
   const characters = { ...window.CastoriDialogue.characters, corte: { name: 'La Corte Celestial', suggestions: [], greeting: '' } };
   const bridge = window.CastoriBridge;
   const ids = ['castori', 'mimosuga', 'salchicher', 'vaca', 'dulcimiel', 'corte'];
+  const visitNotes = {
+    castori: 'Visita de la Vaca registrada',
+    mimosuga: 'Os guardé un sitio a las dos',
+    salchicher: 'La Vaca ya puede descansar',
+    vaca: '¡He venido de puntillas!',
+    dulcimiel: '¡Mi prima ya ha pasado por casa!',
+    corte: 'Caso del cencerro resuelto'
+  };
   const details = {
     castori: { short: 'Asuntos de mucho cariño', quote: 'Todo lo bonito merece su propio expediente.', description: 'Sellos, cartas y pequeños asuntos importantes. Castori recibe tus cartas y las atiende con calma, entre sellos y tazas de té.' },
     mimosuga: { short: 'Cuentos y abrazos de abuela', quote: 'Ven, nietecita. Tenemos todo el tiempo del mundo.', description: 'Una abuela tortuga, un bolsillo lleno de historias y esa manera suya de hacerte sentir en casa.' },
@@ -310,7 +318,7 @@
     renderUnreadChrome();
   }
   function title(eyebrow, heading, text) { return `<div class="page-title"><div class="eyebrow">${icon('star')}${esc(eyebrow)}</div><h1>${esc(heading)}</h1><p>${esc(text)}</p></div>`; }
-  function card(id) { return `<button class="character-card ${unreadCount(id) ? 'has-unread' : ''}" data-chat="${id}"><div class="portrait-wrap">${portrait(id)}${unreadBadge(unreadCount(id), 'card-unread')}</div><h3>${esc(characters[id].name)}</h3><p>${esc(details[id].short)}</p><span class="card-bottom">${esc(ready(id) ? (id === 'salchicher' ? 'Visitar el consultorio' : id === 'vaca' ? 'Charlar con la Vaca' : 'Entrar a charlar') : status(id))} ${icon('arrow')}</span></button>`; }
+  function card(id) { return `<button class="character-card ${unreadCount(id) ? 'has-unread' : ''}" data-chat="${id}"><div class="portrait-wrap">${portrait(id)}${unreadBadge(unreadCount(id), 'card-unread')}</div><h3>${esc(characters[id].name)}</h3><p>${esc(window.CastoriVisitaHoy ? visitNotes[id] : details[id].short)}</p><span class="card-bottom">${esc(ready(id) ? (id === 'salchicher' ? 'Visitar el consultorio' : id === 'vaca' ? 'Charlar con la Vaca' : 'Entrar a charlar') : status(id))} ${icon('arrow')}</span></button>`; }
   function mountHomeDetails() {
     window.CastoriDecorationReview?.mount(main.querySelector('[data-decoration-review]'));
     window.CastoriMystery?.mount(main.querySelector('[data-seasonal-mystery]'));
@@ -382,15 +390,19 @@
   function chatActions(id) {
     if (readOnly()) return '';
     if (mode === 'demo') return characters[id].suggestions.map(s => `<button class="suggestion" data-suggestion="${esc(s)}">${esc(s)}</button>`).join('');
-    const whispers = id === 'vaca' ? ['¿Qué travesura estás tramando?', '¿Qué dice tu campanilla?'].map(s => `<button class="suggestion" data-suggestion="${esc(s)}" ${ready(id) ? '' : 'disabled'}>${esc(s)}</button>`).join('') : '';
+    const questions = window.CastoriVisitaReal ? ['¿Cómo has entrado sin que te oyéramos?', '¿Y los patitos?'] : ['¿Qué travesura estás tramando?', '¿Qué dice tu campanilla?'];
+    const whispers = id === 'vaca' ? questions.map(s => `<button class="suggestion" data-suggestion="${esc(s)}" ${ready(id) ? '' : 'disabled'}>${esc(s)}</button>`).join('') : '';
     return whispers + actions[id].map(a => `<button class="suggestion" data-command="${a.command}" ${a.compose ? 'data-compose="true"' : ''} ${canCommand(id, a.command) ? '' : 'disabled'}>${esc(a.label)}</button>`).join('');
   }
   function deliveryNote(id) { const note = deliveryNotes[id]; return note && mode === 'live' ? `<span>${esc(note.text)}</span>${note.requestId && note.check ? `<button class="text-button" data-check-request="${esc(note.requestId)}">Comprobar envío</button>` : ''}` : ''; }
   function chat(id) {
     const c = characters[id], disabled = !ready(id) || readOnly();
-    const intro = id === 'vaca' ? `<section class="vaca-chat-intro"><span class="vaca-chat-spark" aria-hidden="true">✧</span><div><div class="eyebrow">SE BUSCA VACA · SE SOSPECHA TRAVESURA</div><h2>Un plan secreto.<br><em>Y un MUUU que la delata.</em></h2><p>Se escapa, esconde pistas y culpa a la campanilla del ruido. Síguele el juego: esta vaca siempre está tramando alguna.</p></div><button class="button secondary" data-view="wishes">${icon('star')} Mi cuaderno de deseos</button></section>` : '';
-    const note = readOnly() ? 'Cuaderno de Patita · Solo lectura. Puedes escribir como un animal desde el Despacho del Castor.' : mode === 'demo' ? 'Respuestas de ejemplo · Esta conversación se guarda solo en este navegador.' : id === 'salchicher' ? 'El cuaderno de los patos está abierto. Vamos pasito a pasito.' : id === 'castori' ? 'Tu carta espera su turno en la mesa de Castori.' : id === 'vaca' ? 'Si oyes un MUUU, su plan secreto acaba de dejar de ser secreto.' : 'Un ratito para hablar, sin ninguna prisa.';
-    return intro + `<div class="chat-layout"><section class="chat-panel" aria-label="Conversación con ${esc(c.name)}"><header class="chat-header">${portrait(id, true)}<div><h1>${esc(c.name)}</h1><p>${esc(status(id))}</p></div><button class="icon-button" id="chat-info" aria-label="Acerca de esta conversación">${icon('star')}</button></header><div class="chat-messages" id="chat-messages" role="log" aria-label="Mensajes" aria-live="polite" aria-relevant="additions text">${renderMessages(id)}</div><div class="chat-suggestions">${chatActions(id)}</div><div class="delivery-status" id="delivery-status" role="status">${deliveryNote(id)}</div><div class="composer-wrap"><form class="composer" id="chat-form"><textarea id="chat-input" rows="1" maxlength="4000" aria-label="Escribe a ${esc(c.name)}" placeholder="${readOnly() ? 'Vista de Patita · solo lectura' : disabled ? esc(id === 'dulcimiel' ? 'Próximamente…' : 'Un momentito…') : id === 'vaca' ? '¿Qué tramas, Vaca?' : 'Cuéntame, Patita…'}" ${disabled ? 'disabled' : ''} required></textarea><button class="send-button" aria-label="Enviar mensaje" ${disabled || pending.has(id) || sending.has(id) ? 'disabled' : ''}>${icon('send')}</button></form><p class="composer-note">${esc(note)}</p>${readOnly() ? `<button class="text-button" data-desk-animal="${id}">Abrir en el Despacho del Castor →</button>` : ''}</div></section><aside class="companion-panel"><div class="companion-portrait">${portrait(id)}</div><div class="eyebrow" style="justify-content:center">TU COMPAÑÍA DE HOY</div><h2>${esc(c.name)}</h2><p>${esc(details[id].description)}</p><blockquote class="companion-quote">«${esc(details[id].quote)}»</blockquote><button class="button secondary" data-view="${id === 'vaca' ? 'wishes' : 'library'}">${icon(id === 'vaca' ? 'star' : 'book')}${id === 'vaca' ? 'Mi cuaderno de ilusiones' : 'Visitar la biblioteca'}</button><button class="text-button" data-view="conversations">Visitar a otro amigo</button></aside></div>`;
+    const introCopy = window.CastoriVisitaReal
+      ? '<div class="eyebrow">CASA TOSICO · 19 DE DICIEMBRE</div><h2>¡He venido,<br><em>Patita!</em></h2><p>«No se ha oído ni un mu. El cencerro y yo hemos llegado a un acuerdo.»</p>'
+      : '<div class="eyebrow">SE BUSCA VACA · SE SOSPECHA TRAVESURA</div><h2>Un plan secreto.<br><em>Y un MUUU que la delata.</em></h2><p>Se escapa, esconde pistas y culpa a la campanilla del ruido. Síguele el juego: esta vaca siempre está tramando alguna.</p>';
+    const intro = id === 'vaca' ? `<section class="vaca-chat-intro"><span class="vaca-chat-spark" aria-hidden="true">✧</span><div>${introCopy}</div><button class="button secondary" data-view="wishes">${icon('star')} Mi cuaderno de deseos</button></section>` : '';
+    const note = readOnly() ? 'Cuaderno de Patita · Solo lectura. Puedes escribir como un animal desde el Despacho del Castor.' : mode === 'demo' ? 'Respuestas de ejemplo · Esta conversación se guarda solo en este navegador.' : id === 'salchicher' ? 'El cuaderno de los patos está abierto. Vamos pasito a pasito.' : id === 'castori' ? 'Tu carta espera su turno en la mesa de Castori.' : id === 'vaca' ? (window.CastoriVisitaReal ? 'La Vaca ya ha pasado por Casa Tosico.' : 'Si oyes un MUUU, su plan secreto acaba de dejar de ser secreto.') : 'Un ratito para hablar, sin ninguna prisa.';
+    return intro + `<div class="chat-layout"><section class="chat-panel" aria-label="Conversación con ${esc(c.name)}"><header class="chat-header">${portrait(id, true)}<div><h1>${esc(c.name)}</h1><p>${esc(status(id))}</p></div><button class="icon-button" id="chat-info" aria-label="Acerca de esta conversación">${icon('star')}</button></header><div class="chat-messages" id="chat-messages" role="log" aria-label="Mensajes" aria-live="polite" aria-relevant="additions text">${renderMessages(id)}</div><div class="chat-suggestions">${chatActions(id)}</div><div class="delivery-status" id="delivery-status" role="status">${deliveryNote(id)}</div><div class="composer-wrap"><form class="composer" id="chat-form"><textarea id="chat-input" rows="1" maxlength="4000" aria-label="Escribe a ${esc(c.name)}" placeholder="${readOnly() ? 'Vista de Patita · solo lectura' : disabled ? esc(id === 'dulcimiel' ? 'Próximamente…' : 'Un momentito…') : id === 'vaca' ? (window.CastoriVisitaReal ? 'Escribe a la Vaca…' : '¿Qué tramas, Vaca?') : 'Cuéntame, Patita…'}" ${disabled ? 'disabled' : ''} required></textarea><button class="send-button" aria-label="Enviar mensaje" ${disabled || pending.has(id) || sending.has(id) ? 'disabled' : ''}>${icon('send')}</button></form><p class="composer-note">${esc(note)}</p>${readOnly() ? `<button class="text-button" data-desk-animal="${id}">Abrir en el Despacho del Castor →</button>` : ''}</div></section><aside class="companion-panel"><div class="companion-portrait">${portrait(id)}</div><div class="eyebrow" style="justify-content:center">TU COMPAÑÍA DE HOY</div><h2>${esc(c.name)}</h2><p>${esc(details[id].description)}</p><blockquote class="companion-quote">«${esc(details[id].quote)}»</blockquote><button class="button secondary" data-view="${id === 'vaca' ? 'wishes' : 'library'}">${icon(id === 'vaca' ? 'star' : 'book')}${id === 'vaca' ? 'Mi cuaderno de ilusiones' : 'Visitar la biblioteca'}</button><button class="text-button" data-view="conversations">Visitar a otro amigo</button></aside></div>`;
   }
   function library() {
     const samples = `<div class="library-grid">${stories.map((s, i) => `<button class="book-card" data-story="${s.id}"><div class="book-art"><span class="mini-book">${icon(i === 0 ? 'heart' : i === 1 ? 'star' : 'moon')}</span></div><div class="book-info"><span class="eyebrow">CUENTO DE BIENVENIDA</span><h2>${esc(s.title)}</h2><p>Un pequeño cuento · 2 minutos de calma</p><span class="text-button">Abrir el cuento →</span></div></button>`).join('')}</div>`;
@@ -979,12 +991,16 @@
     const actorChanged = actorKey !== undefined && actorKey !== nextActor;
     if (actorChanged) clearLiveState();
     const unread = normalizeUnread(data.unread), unreadChanged = JSON.stringify(serverState.unread) !== JSON.stringify(unread);
+    const arrived = data.vaca_visit?.arrived === true, today = arrived && data.vaca_visit.today === true;
+    const visitChanged = !!window.CastoriVisitaReal !== arrived || !!window.CastoriVisitaHoy !== today;
+    window.CastoriVisitaReal = arrived;
+    window.CastoriVisitaHoy = today;
     actorKey = nextActor; serverState = { ...data, unread };
     if (mode === 'live') window.CastoriAnunciadores?.sync();
     if (actorChanged && mode === 'live') { navigate(view, activeId, false); return data; }
     if (mode === 'live') {
       renderFriends(); syncNotifications();
-      if (unreadChanged) refreshUnreadViews();
+      if (unreadChanged || visitChanged) refreshUnreadViews();
       if (view === 'wishes') document.getElementById('wish-list').innerHTML = wishRows();
       if (view === 'vaca') experiences?.refreshWishes();
       if (view === 'chat') {
@@ -995,6 +1011,7 @@
     return data;
   }
   function clearLiveState(keepNotifications = false) {
+    window.CastoriVisitaReal = window.CastoriVisitaHoy = false;
     window.CastoriAnunciadores?.clear();
     window.CastoriCasa?.clear();
     stopUnreadPolling(); if (!keepNotifications) notifications?.reset?.();

@@ -4,7 +4,7 @@ import os
 from typing import Any
 
 from openai import AsyncOpenAI
-from character_voice import character_instructions, breaks_character
+from character_voice import character_instructions, breaks_character, visit_memory
 
 from lore_utils import (
     read_core_lore,
@@ -450,6 +450,7 @@ Contexto de lore:
 Historial reciente de la conversacion:
 {history_text}
 
+{visit_memory()}
 {private_context if isinstance(private_context, str) else ''}
 
 Es el primer bloque de mensajes de Patita de hoy: {first_text}
@@ -602,6 +603,7 @@ Caso abierto:
 {accusation}
 
 Contexto personal autorizado para esta conversación:
+{visit_memory()}
 {private_context or "Sin contexto personal adicional."}
 Estos datos no son acusaciones, pruebas, agravantes ni motivos para una pena.
 No los conviertas en bromas judiciales ni los menciones si no vienen al caso.
@@ -760,6 +762,7 @@ Parte acusada que va a declarar: {accused_text}
 Estrategia elegida con boton: {defense_style}
 
 Contexto personal autorizado de la compareciente:
+{visit_memory()}
 {private_context or "Sin contexto personal adicional."}
 No uses estos datos como acusación, prueba, motivo de pena ni pregunta personal.
 
