@@ -8,6 +8,7 @@
   const VISIT_START = calendar?.VISIT_START ?? Date.parse('2026-11-13T00:00:00+01:00');
   const VISIT_END = calendar?.VISIT_END ?? Date.parse('2026-11-14T00:00:00+01:00');
   const currentTime = () => calendar?.now() ?? Date.now();
+  const activeDay = now => root.CastoriVacaRadar?.anomalyDay?.() ?? dayKey(now);
   const visiting = now => now >= VISIT_START && now < VISIT_END;
   const units = [['days', 'días'], ['hours', 'horas'], ['minutes', 'minutos'], ['seconds', 'segundos']];
   const madridDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -38,13 +39,13 @@
   function forecast(now = currentTime()) {
     // UTC here represents a civil date, so moving one day also works across
     // month/year and daylight-saving boundaries without skipping a day.
-    const firstDay = Date.parse(dayKey(now) + 'T00:00:00Z');
+    const firstDay = Date.parse(activeDay(now) + 'T00:00:00Z');
     return Array.from({ length: 7 }, (_, index) => {
       const date = new Date(firstDay + index * 86400000), iso = date.toISOString().slice(0, 10);
       const dayNumber = Math.floor(date.getTime() / 86400000);
       const weekend = [0, 6].includes(date.getUTCDay());
       // Planned windows take priority; other post-visit dates keep a quiet signal.
-      const chance = root.CastoriVacaRadar?.quietChance?.(iso) ?? visitSignals[iso] ?? (iso >= '2026-11-14'
+      const chance = root.CastoriVacaRadar?.surge?.(iso) ? 100 : root.CastoriVacaRadar?.quietChance?.(iso) ?? visitSignals[iso] ?? (iso >= '2026-11-14'
         ? (dayNumber * 17 % 21 + 21) % 21
         : (22 + (dayNumber * 17 % 33 + 33) % 33 + (weekend ? 10 : 0)));
       const orbit = orbits.find(item => chance < item.limit);
@@ -121,7 +122,7 @@
     const now = currentTime();
     if (now >= END) { section.hidden = true; unmount(); return; }
     const weather = section.querySelector('[data-vaca-forecast]');
-    const today = dayKey(now);
+    const today = activeDay(now);
     if (visiting(now)) {
       if (!weather.hidden || weather.innerHTML) {
         root.CastoriVacaRadar?.unmount();
@@ -131,7 +132,8 @@
       weather.removeAttribute('aria-labelledby');
       weather.setAttribute('data-forecast-day', today);
     } else {
-      if (weather.hidden || weather.getAttribute('data-forecast-day') !== today) {
+      if (weather.hidden || weather.getAttribute('data-forecast-day') !== today ||
+          (weather.getAttribute('data-radar-anomaly')==='true') !== !!root.CastoriVacaRadar?.surge?.(today)) {
         root.CastoriVacaRadar?.unmount();
         weather.innerHTML = forecastBody(forecast(now));
         weather.setAttribute('data-forecast-day', today);

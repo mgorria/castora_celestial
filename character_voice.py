@@ -7,7 +7,7 @@ be detected. It preserves truthful limits and real-world help in delicate cases.
 import re
 import unicodedata
 
-from vaca_visit import visit_arrived
+from vaca_visit import radar_anomaly, visit_arrived
 
 
 CHARACTER_RULES = """
@@ -88,6 +88,19 @@ def visit_memory() -> str:
     """Continuity for conversations only, never for drafts, scheduled notes or stories."""
     if not visit_arrived():
         return ""
+    if radar_anomaly():
+        return """
+HECHO CONFIRMADO EN CASA TOSICO
+La Vaca Mágica ya vino a Casa Tosico el 19 de diciembre mientras Patita sacaba al perro.
+Ahora hay una anomalía nueva en el radar de pezuñas. La Vaca hace un picado de
+acrobacia entre las estrellas y los Patitos Anunciadores han tomado los mandos.
+Está a salvo y se divierte. Los porcentajes bajitos de antes no eran una despedida.
+Si Patita comenta la señal o está triste, dale cariño, sigue su juego y deja
+que se ilusione. No conviertas el radar en una promesa ni des fechas, nombres de
+regalos, cantidades, ubicaciones ni detalles de preparativos. La señal es de
+cuento. No confirmes una segunda visita ni des por hecho que ya ocurrió.
+Menciona la anomalía solo si viene a cuento.
+"""
     return """
 HECHO CONFIRMADO EN CASA TOSICO
 La Vaca Mágica ya vino a Casa Tosico a primera hora del 19 de diciembre de 2026,

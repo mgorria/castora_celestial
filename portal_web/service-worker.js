@@ -3,7 +3,12 @@
 // Push-only worker: it never intercepts fetch, caches a page or reads a conversation.
 const OFFICE_PATH = '/castori/';
 const DEFAULT_URL = OFFICE_PATH + '#conversations';
-const ROUTES = /^(?:#(?:inicio|conversations|library|memories|wishes|clinic|vaca)|#chat\/(?:castori|mimosuga|salchicher|vaca|dulcimiel|corte)|#carta\/vaca)$/;
+const RADAR = {
+  title: '🚨 Anomalía en el radar de pezuñas',
+  body: 'Patita, la Vaca cae en picado y los Patitos Anunciadores han tomado los mandos. ¡Abre el radar! 🐮',
+  tag: 'castori-radar-anomalia', url: OFFICE_PATH + '#radar'
+};
+const ROUTES = /^(?:#(?:inicio|radar|conversations|library|memories|wishes|clinic|vaca)|#chat\/(?:castori|mimosuga|salchicher|vaca|dulcimiel|corte)|#carta\/vaca)$/;
 function officeURL(value) {
   try {
     const url = new URL(typeof value === 'string' ? value : DEFAULT_URL, self.location.origin);
@@ -37,12 +42,12 @@ self.addEventListener('push', event => {
   try { payload = event.data?.json() || {}; } catch (_) { /* Even an empty push must show a visible notice. */ }
   if (!payload || typeof payload !== 'object') payload = {};
   const isTest = payload.kind === 'test';
-  const forecast = forecastNotice(payload);
-  const notice = payload.kind === 'vaca-arrival' ? {
+  const arrival = payload.variant === 'radar-anomaly' ? RADAR : {
     title: '🐮 Tienes un mensaje de la Vaca',
     body: 'Patita, hay algo MUUUY importante que tienes que ver. Entra en Casa Tosico y abre el mensaje de la Vaca. ✨',
     tag: 'castori-vaca-arrival-2026-11', url: OFFICE_PATH + '#inicio'
-  } : forecast;
+  };
+  const notice = payload.kind === 'vaca-arrival' ? arrival : forecastNotice(payload);
   const count = pushCount(payload.unread_count);
   // Conversations retain fixed private copy. A requested forecast is built only
   // from a validated date and percentage, never from arbitrary message content.
@@ -57,7 +62,8 @@ self.addEventListener('push', event => {
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = officeURL(event.notification.data?.url);
+  const target = officeURL(event.notification.tag === RADAR.tag ? RADAR.url : event.notification.data?.url);
+  const radar = target === officeURL(RADAR.url);
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
@@ -65,7 +71,9 @@ self.addEventListener('notificationclick', event => {
       try { url = new URL(client.url); } catch (_) { continue; }
       if (url.origin !== self.location.origin || !url.pathname.startsWith(OFFICE_PATH)) continue;
       try {
-        const navigated = client.url === target ? client : await client.navigate(target);
+        // A tab can still be running the build from before the anomaly.
+        // Follow the radar link even when that hash is already in its URL.
+        const navigated = !radar && client.url === target ? client : await client.navigate(target);
         if (navigated) { await navigated.focus(); return; }
       } catch (_) { /* Another office window may still be usable. */ }
     }

@@ -25,6 +25,20 @@ SESSION = {"Origin": ORIGIN, "Cookie": f"{COOKIE}=session-a"}
 
 
 class CalendarTests(unittest.TestCase):
+    def test_anomaly_stays_separate_from_private_plans_and_past_visit(self):
+        epsilon = timedelta(microseconds=1)
+        start = datetime(2026, 12, 23, 20, tzinfo=timezone.utc)
+        midnight = datetime(2026, 12, 23, 23, tzinfo=timezone.utc)
+        end = midnight + timedelta(days=1)
+        self.assertIsNone(vaca_visit.radar_anomaly(start - epsilon))
+        for now, day in [(start, "2026-12-23"), (midnight - epsilon, "2026-12-23"),
+                         (midnight, "2026-12-24"), (end - epsilon, "2026-12-24")]:
+            self.assertEqual(vaca_visit.radar_anomaly(now), {"day": day})
+            self.assertIsNone(_anunciadores_snapshot({}, 11, now))
+            self.assertEqual(vaca_visit.public_visit(now), {"arrived": True, "today": False})
+        self.assertIsNone(vaca_visit.radar_anomaly(end))
+        self.assertIsNone(vaca_visit.radar_anomaly(start.replace(year=2027)))
+
     def test_madrid_midnights_and_no_recurrence(self):
         epsilon = timedelta(microseconds=1)
         for i in range(2):
@@ -211,6 +225,18 @@ class AnunciadoresTests(unittest.IsolatedAsyncioTestCase):
         data["web_bridge"]["inboxes"].clear()
         main.save_data(data)
         self.assertIsNone(self.bridge.mirror_visit_letter(now))
+
+    async def test_announcement_is_read_only_for_both_roles_and_ends_on_christmas(self):
+        for route, headers in ((PROXY, AUTH), (PORTAL, SESSION),
+                               (PROXY, {**AUTH, "X-Castori-Actor": "owner"})):
+            for now, expected in ((vaca_visit.ANOMALY_START, {"day":"2026-12-23"}),
+                                  (vaca_visit.ANOMALY_END, None)):
+                self.clock.now.return_value = now
+                result = await (await self.client.get(route + "state", headers=headers)).json()
+                self.assertEqual(result["radar_anomaly"], expected)
+                self.assertIsNone(result["anunciadores"])
+                self.assertNotIn("do-not-share", str(result))
+        self.assertEqual(main.load_data(), self.before)
 
     async def test_authentication_write_permissions_origin_and_exact_body(self):
         for name in ("anunciadores", "interferencia"):

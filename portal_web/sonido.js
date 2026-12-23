@@ -269,5 +269,9 @@
     });
   }
 
-  root.CastoriSound = { init, stop, cue, enabled: () => enabled };
+  root.CastoriSound = {
+    init, stop, cue, enabled: () => enabled,
+    primed: () => !!opening || audio?.state === 'running',
+    startFilm: event => { if (event?.isTrusted && enabled) unlock('bells'); }
+  };
 })(typeof window === 'undefined' ? globalThis : window);

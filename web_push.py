@@ -11,6 +11,8 @@ WEB_PUSH_FORECAST_REQUEST_ID separately authorizes one tomorrow forecast for
 Sandra's single valid Apple subscription, expiring no later than Madrid midnight.
 WEB_PUSH_ARRIVAL_REQUEST_ID separately authorizes the fixed arrival-message
 notice, with its own expiring receipt and the same single-Apple-device rule.
+The exact radar anomaly order uses a separate receipt in this queue. Only the
+operator can arm it after publication. A normal deployment cannot send it.
 """
 
 import asyncio
@@ -46,10 +48,14 @@ TAG = "castori-new-messages"
 TEST_TAG = "castori-test"
 TEST_BODY = "Esta es una notificación de prueba de Oficina Castori."
 ARRIVAL_TAG = "castori-vaca-arrival-2026-11"
+RADAR_ORDER = "anomalia-radar-20261223"
+RADAR_TAG = "castori-radar-anomalia"
 _EXACT_HOSTS = frozenset(("fcm.googleapis.com", "updates.push.services.mozilla.com"))
 _DOMAIN_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
 _TEST_REQUEST_ID = re.compile(r"[A-Za-z0-9_-]{8,64}\Z")
 _MADRID = ZoneInfo("Europe/Madrid")
+_RADAR_START = datetime(2026, 12, 23, tzinfo=_MADRID).timestamp()
+_RADAR_END = datetime(2026, 12, 25, tzinfo=_MADRID).timestamp()
 _FORECAST_URL = "https://oficinacastori.es/castori/#inicio"
 
 
@@ -140,7 +146,15 @@ def _arrival_receipts(state):
     return state["arrival_receipts"]
 
 
-def _arrival_payload():
+def _arrival_payload(request_id=None):
+    if request_id == RADAR_ORDER:
+        # Older non-declarative workers already know this kind. They open
+        # the home alert without treating it as an unread conversation.
+        return {"web_push": 8030, "mutable": False, "notification": {
+            "title": "🚨 Anomalía en el radar de pezuñas",
+            "body": "Patita, la Vaca cae en picado y los Patitos Anunciadores han tomado los mandos. ¡Abre el radar! 🐮",
+            "navigate": "https://oficinacastori.es/castori/#radar", "silent": False, "tag": RADAR_TAG},
+            "kind": "vaca-arrival", "variant": "radar-anomaly"}
     return {"web_push": 8030, "mutable": False, "notification": {
         "title": "🐮 Tienes un mensaje de la Vaca",
         "body": "Patita, hay algo MUUUY importante que tienes que ver. Entra en Casa Tosico y abre el mensaje de la Vaca. ✨",
@@ -317,7 +331,7 @@ def _post_webpush(subscription, payload, private_key, subject, *, expires_at=Non
             raise WebPushError("forecast_expired")
         topic = "castori-vaca-forecast-" + target.isoformat()
     elif payload.get("kind") == "vaca-arrival":
-        topic = ARRIVAL_TAG
+        topic = RADAR_TAG if payload.get("variant") == "radar-anomaly" else ARRIVAL_TAG
         if not _number(expires_at):
             raise WebPushError("arrival_expired")
         ttl = min(PUSH_TTL, int(expires_at - time.time()))
@@ -737,6 +751,8 @@ class WebPushService:
             return
         now = self.clock()
         expires_at = min(expires_at, now + MAX_EVENT_AGE)
+        if request_id == RADAR_ORDER:
+            expires_at = min(expires_at, _RADAR_END)
         if previous and _number(previous.get("expires_at")):
             expires_at = min(expires_at, previous["expires_at"])
         receipt = {**(previous or {}), "created_at": previous.get("created_at", now) if previous else now,
@@ -752,7 +768,7 @@ class WebPushService:
             if previous is None or previous.get("status") != status:
                 _log_arrival(request_id, receipt)
 
-        if expires_at <= now:
+        if expires_at <= now or (request_id == RADAR_ORDER and now < _RADAR_START):
             record("expired", "request_expired")
             return
         candidates = []
@@ -776,7 +792,7 @@ class WebPushService:
         outcome, http_status = "uncertain", None
         try:
             response = await asyncio.wait_for(
-                self._deliver(subscription, _arrival_payload(), expires_at=expires_at), SEND_TIMEOUT_SECONDS)
+                self._deliver(subscription, _arrival_payload(request_id), expires_at=expires_at), SEND_TIMEOUT_SECONDS)
             http_status = _http_status(response)
             if http_status is not None and 200 <= http_status < 300:
                 outcome = "sent"

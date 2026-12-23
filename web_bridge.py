@@ -1060,6 +1060,7 @@ class WebBridge:
         now = datetime.now(timezone.utc)
         result = {"actor": request["actor"], "read_only": read_only, "characters": characters, "wishes": public_wishes,
                   "vaca_visit": vaca_visit.public_visit(now),
+                  "radar_anomaly": vaca_visit.radar_anomaly(now),
                   "anunciadores": _anunciadores_snapshot(data, chat_id, now, read_only=read_only),
                   "unread": unread.summary(data, chat_id),
                   "private_consultation": {"active": active, "sharing": active},

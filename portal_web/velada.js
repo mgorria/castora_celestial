@@ -619,6 +619,7 @@
       if (kind === 'talk') conversation(delivery, saved);
       if (kind === 'night') bedtime(delivery);
       if (!saved && (kind === 'paper' || kind === 'talk')) root.CastoriAnunciadores?.opened?.(kind);
+      if (!saved) root.CastoriTormenta?.reading(kind);
     } catch (error) {
       if (controller.signal.aborted || ctx.mode() !== 'live' || !document.getElementById('modal').open) return;
       pending = null;

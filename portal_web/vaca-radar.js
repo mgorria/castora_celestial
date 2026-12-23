@@ -28,7 +28,19 @@
   // reloads, the seven-day outlook and the live panel, even during startup.
   const visitDay = '2026-12-19';
   const quietWeek = [1, 2, 1, 3, 2, 4, 2];
+  // The server owns the Madrid date. A visitor's clock (or a demo) cannot
+  // bring the anomaly back after the alert ends.
+  function anomalyDay() {
+    const day = root.CastoriAnomalia?.day;
+    if (root.document?.body?.dataset.mode === 'demo') return null;
+    return day === '2026-12-23' || day === '2026-12-24' ? day : null;
+  }
+  function surge(day) {
+    const today = anomalyDay();
+    return !!today && (today === day || day === '2026-12-24');
+  }
   function quietChance(day) {
+    if (surge(day)) return null;
     if (!day || (day < visitDay && root.CastoriVisitaReal !== true)) return null;
     const offset = (Date.parse(day + 'T00:00:00Z') - Date.parse(visitDay + 'T00:00:00Z')) / 86400000;
     return quietWeek[Math.max(0, offset) % quietWeek.length] ?? null;
@@ -38,6 +50,27 @@
     post: { title: 'Una postal de recuerdo', activity: 'Dibuja un tejado y una estela de estrellas.', heading: 'Al álbum de la Castora Celestial.', quote: '«Aquí va una pezuña. Es mi firma.»', log: 'Una postal de Casa Tosico sale del puerto.' },
     lookout: { title: 'Una ventana conocida', activity: 'Guarda los prismáticos en su funda.', heading: 'Al banco del mirador.', quote: '«Esa lucecita me la sé de memoria, Patita.»', log: 'La Vaca manda un beso desde el mirador.' }
   };
+  const dive = [
+    { title: '¡La Vaca cae en picado!', activity: 'Los patitos han vuelto a sus puestos.', heading: 'Directa a la luz de Casa Tosico.', quote: '«Patita, ¿me ves? ¡Soy la estrella que lleva cuernos!»', log: 'Una pezuña acaba de romper la escala del radar.' },
+    { title: '¡Patos a estribor!', activity: 'Ocho picos discuten cuál es el freno.', heading: 'De morros hacia el tejado.', quote: '«Les pedí que me echaran un ala. ¡Se han tirado todos!»', log: 'La formación de patitos adelanta al cencerro.' },
+    { title: 'La capa hace de paracaídas', activity: 'Un patito de gorro rojo tira del cordón.', heading: 'La torre de Castori queda arriba.', quote: '«¿Quién ha cosido un bolsillo justo donde va el viento?»', log: 'Se abre la capa. Salen confeti y un pato de repuesto.' },
+    { title: 'Una curva de oreja a oreja', activity: 'La Vaca gira y los patitos derrapan.', heading: 'Por debajo de una nube de canela.', quote: '«¡Agárrate al gorro, que viene mi curva favorita!»', log: 'La estela de la Vaca dibuja una sonrisa.' },
+    { title: 'Aquí la torre de control', activity: 'Castori intenta contar las pezuñas.', heading: 'Cada vez se oye más cerca.', quote: '«Pezuñas, cuatro. Patos… Castori, trae otro ábaco.»', log: 'Un patito acaba de aterrizar en el micrófono.' },
+    { title: '¡Se ha escapado el cascabel!', activity: 'Tres patos lo persiguen en picado.', heading: 'Justo detrás de un tolón.', quote: '«No hagáis ruido, que igual Patita no se ha enterado.»', log: 'El cascabel cruza el mapa tres veces.' },
+    { title: 'El mapa se ha dado la vuelta', activity: 'Los patitos reman en el aire.', heading: 'Hacia la ventana que más brilla.', quote: '«Si pongo Casa Tosico arriba parece que estoy subiendo.»', log: 'El norte ha aparecido debajo del asiento de la Vaca.' },
+    { title: 'Un cuac en cada frecuencia', activity: 'La megafonía habla en idioma pato.', heading: 'A toda pezuña entre las luces.', quote: '«¡CUAC! Perdón, Patita. Es que se pega muuuucho.»', log: 'Todos los canales reciben el mismo mugido.' }
+  ];
+  const flock = [
+    [349,208,'gorro'], [11,208,'duende'], [71,184,'castori'], [143,190,'corte'],
+    [217,190,'salchicher'], [289,184,'mimosuga'], [99,99,'vaca'], [261,99,'dulcimiel']
+  ];
+  function duckContacts() {
+    return flock.map(([angle,radius,duck],index)=>{
+      const {x,y}=polar(angle,radius);
+      return `<span class="vr-duck" style="left:${(x/6).toFixed(2)}%;top:${(y/6).toFixed(2)}%;--bank:${index%2?17:-17}deg">
+        <img alt="" src="assets/anunciador-${duck}.webp" width="80" height="80"></span>`;
+    }).join('');
+  }
   const orbitName = chance => chance < 30 ? 'Órbita exterior' : chance < 50 ? 'Desvío astral' : chance < 70 ? 'Rumbo a Tosico' : 'Órbita de aproximación';
   const routeIcon = chance => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><ellipse cx="20" cy="21" rx="16" ry="10" stroke="currentColor" opacity=".35"/><ellipse cx="20" cy="21" rx="10" ry="6" stroke="currentColor" stroke-dasharray="2 3"/><path d="m16 21 4-4 4 4v6h-8Z" stroke="currentColor" stroke-linejoin="round"/><circle cx="${chance < 50 ? '5' : '29'}" cy="${chance < 50 ? '17' : '18'}" r="3" fill="currentColor"/></svg>`;
 
@@ -96,11 +129,12 @@
     }).join('');
   }
 
-  function scope(chance,props) {
+  function scope(chance,props,alert) {
     return `<div class="vaca-radar-stage" data-radar-stage data-chance="${chance}" data-echo="hidden" role="img" aria-label="Radar de Casa Tosico. La Vaca se mueve sola entre las tiendas, la gasolinera de brillo, las galletas, el correo y el mirador. El haz la descubre al pasar.">
       <div class="vr-face" aria-hidden="true">
         ${dial()}
         <div class="vr-beam" data-radar-beam></div>
+        ${alert ? duckContacts() + '<div class="vr-scramble"></div>' : ''}
         ${landmarks()}
         <div class="vr-boat"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <g stroke="#0c3831" stroke-width="2.2"><path fill="#fff1c5" d="M16 43V26h32v17"/><path fill="#e57264" d="m10 30 22-18 22 18-3 4-19-15-19 15Z"/>
@@ -119,7 +153,7 @@
         <svg viewBox="0 0 120 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 14h12l3-4 4 9 5-12 5 14 3-7h14l4-11 5 21 5-19 4 13 3-4h13l4-5 4 10 3-5h27"/></svg>
       </div>
       <div class="vr-meter vr-degrees" aria-hidden="true"><span>BARRIDO</span><strong data-radar-bearing>000°</strong></div>
-      <div class="vr-meter vr-range" aria-hidden="true"><span>ALCANCE</span><strong>6 millas</strong></div>
+      <div class="vr-meter vr-range" aria-hidden="true">${alert ? '<span>ANUNCIADORES</span><strong>8 ecos</strong>' : '<span>ALCANCE</span><strong>6 millas</strong>'}</div>
       <div class="vr-meter vr-last" aria-hidden="true"><span>ÚLTIMO ECO</span><strong data-radar-last>–––°</strong></div>
     </div>`;
   }
@@ -127,13 +161,14 @@
   function render(days) {
     if (!Array.isArray(days) || !days.length) return '';
     const today = days[0], chance = safeChance(today.chance);
+    const alert = surge(today.iso);
     const quiet = quietChance(today.iso) !== null;
-    const opening = quiet ? homeward.orbit : phases[0];
-    const intro = quiet ? 'La Vaca Mágica ya ha pasado por Casa Tosico. Todo en calma a bordo.' : 'Cinco paradas. Una vaca fugada. Muuu pocas explicaciones.';
+    const opening = alert ? dive[0] : quiet ? homeward.orbit : phases[0];
+    const intro = alert ? 'Los Anunciadores han roto el silencio. ¡La Vaca cae en picado hacia Casa Tosico!' : quiet ? 'La Vaca Mágica ya ha pasado por Casa Tosico. Todo en calma a bordo.' : 'Cinco paradas. Una vaca fugada. Muuu pocas explicaciones.';
     const props = stations.map(station => `<span class="vaca-radar-cow-prop" data-prop="${station.action}">${sprite(station.prop)}</span>`).join('');
-    return `<div class="vaca-forecast-heading"><div><p class="vaca-forecast-kicker">AUTOPISTA ASTRAL · CASA TOSICO</p><h3 id="vaca-forecast-title">Radar de pezuñas</h3><p class="vaca-forecast-intro">${intro}</p></div><span class="vaca-radar-seal" aria-hidden="true">PATRULLA<br><b>MUUU</b><span>DE ALTA MAR</span></span></div>
+    return `<div class="vaca-forecast-heading"><div><p class="vaca-forecast-kicker">${alert ? 'ANOMALÍA DETECTADA' : 'AUTOPISTA ASTRAL · CASA TOSICO'}</p><h3 id="vaca-forecast-title">Radar de pezuñas</h3><p class="vaca-forecast-intro">${intro}</p></div><span class="vaca-radar-seal" aria-hidden="true">${alert ? 'ALERTA<br><b>CUAC</b><span>NIVEL MÁXIMO</span>' : 'PATRULLA<br><b>MUUU</b><span>DE ALTA MAR</span>'}</span></div>
       <div class="vaca-radar-console">
-        <div class="vaca-radar-map-panel">${scope(chance,props)}<div class="vaca-radar-map-caption"><span data-radar-running>La Vaca va a su aire. El haz la descubre al pasar.</span><button type="button" data-radar-pause aria-pressed="false">Pausar radar</button></div><div class="vaca-radar-route-progress" data-radar-progress-track role="progressbar" aria-label="Recorrido de las travesuras" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-radar-progress></span></div></div>
+        <div class="vaca-radar-map-panel">${scope(chance,props,alert)}<div class="vaca-radar-map-caption"><span data-radar-running>La Vaca va a su aire. El haz la descubre al pasar.</span><button type="button" data-radar-pause aria-pressed="false">Pausar radar</button></div><div class="vaca-radar-route-progress" data-radar-progress-track role="progressbar" aria-label="Recorrido de las travesuras" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-radar-progress></span></div></div>
         <div class="vaca-radar-report"><div class="vaca-radar-today"><div><span>${quiet ? 'OTRA VISITA HOY' : 'POSIBLE VISITA HOY'}</span><strong>${escape(today.chance)}<small>%</small></strong></div><p>${quiet ? 'La Vaca ya ha venido.' : 'La probabilidad de visita.<br>El lío está garantizado.'}</p></div><div class="vaca-radar-phase"><span class="vaca-radar-report-kicker">ÚLTIMA TRAVESURA DETECTADA</span><h4 data-radar-phase>${opening.title}</h4><p class="vaca-radar-quote" data-radar-quote>${opening.quote}</p></div><dl class="vaca-radar-telemetry"><div><dt>Posición</dt><dd data-radar-distance>${escape(orbitName(chance))}</dd></div><div><dt>Sospechas</dt><dd data-radar-activity>${opening.activity}</dd></div><div><dt>Rumbo declarado</dt><dd data-radar-heading>${opening.heading}</dd></div></dl><div class="vaca-radar-logbook"><span class="vaca-radar-report-kicker">RASTRO DE TRAVESURAS</span><ol class="vaca-radar-log" data-radar-log aria-live="off"><li><i aria-hidden="true">✦</i><span>${opening.log}</span></li></ol></div></div>
       </div>
       <div class="vaca-radar-week-heading"><h4>Las próximas órbitas</h4><p class="vaca-forecast-range">${escape(today.dateLabel)} — ${escape(days[days.length - 1].dateLabel)}</p></div>
@@ -153,6 +188,7 @@
   function position(run) {
     const {index,progress}=phaseAt(run.elapsed);
     const step=run.step;
+    if(run.anomaly) return polar([330,30,321,340,36,23][step%6],125);
     if(index===0){
       const route=[306,341,16,16,342,313,351,18];
       const angle=route[step%route.length];
@@ -199,6 +235,24 @@
     if(label!==run.degrees.textContent)run.degrees.textContent=label;
   }
 
+  // The beam acquires one echo at the top of the dial. Keep that bearing
+  // for hit detection as the visible trail accelerates down a clear lane.
+  function divePoint(run, point) {
+    const t=Math.max(0,Math.min(1,(run.elapsed-run.detected)/2100));
+    const side=point.x<300?-1:1;
+    const x=point.x+side*(85-Math.abs(point.x-300))*Math.sin(Math.PI*t);
+    return {x, y:point.y+220*t*t};
+  }
+  function lightFlock(run) {
+    if(run.elapsed < run.nextPulse && !run.reduced)return;
+    run.nextPulse=run.elapsed+50;
+    run.ducks.forEach((duck,i)=>{
+      const after=wrap(run.sweep-flock[i][0]);
+      const strength=run.reduced?1:Math.max(0,1-after/178);
+      duck.style.setProperty('--echo',strength.toFixed(2));
+    });
+  }
+
   // Travel and arrival are one story. Change only on departure, never on a sweep.
   function storyFor(run,phase) {
     const stop=phases[phase].stop;
@@ -218,19 +272,22 @@
   }
 
   function paint(run, force = false, acquire = false) {
-    const state = phaseAt(run.elapsed), phase = state.index;
-    const current = phases[phase];
+    const state = phaseAt(run.elapsed);
+    const phase = run.anomaly ? Math.floor(run.elapsed/18000)%dive.length : state.index;
+    const current = run.anomaly ? {action:'dive',stop:'orbit',call:'¡EN PICADO!'} : phases[phase];
     if (!run.point) run.point=position(run);
     else if (run.stage.dataset.echo==='visible' && run.elapsed-run.detected>=2100) {
       run.step++;
       run.point=position(run);
       run.ahead=null;
     }
-    const point=run.point;
-    scan(run,point,acquire,current.call);
+    scan(run,run.point,acquire,current.call);
+    if(run.anomaly)lightFlock(run);
+    const point=run.anomaly?divePoint(run,run.point):run.point;
     run.cow.style.setProperty('--cow-x', (point.x / 6).toFixed(3) + '%');
     run.cow.style.setProperty('--cow-y', (point.y / 6).toFixed(3) + '%');
-    const tilt = run.paused ? -5 : current.action === 'travel' ? Math.sin(run.elapsed / 260) * 9 : Math.sin(run.elapsed / 420) * 5;
+    const tilt = run.paused ? -5 : run.anomaly ? (point.x<300?1:-1)*36 + Math.sin(run.elapsed/210)*19 :
+      current.action === 'travel' ? Math.sin(run.elapsed / 260) * 9 : Math.sin(run.elapsed / 420) * 5;
     run.cow.style.setProperty('--cow-tilt', tilt.toFixed(2) + 'deg');
     run.node.style.setProperty('--route-progress', (state.cycleTime / cycleDuration * 100).toFixed(2) + '%');
     const percent = Math.round(state.cycleTime / cycleDuration * 100);
@@ -245,8 +302,8 @@
     const changed = phase !== run.phase;
     if (changed || force) {
       const prior=run.story;
-      const story=storyFor(run,phase);
-      if(changed && !force && prior && current.action==='travel' && phase!==0){
+      const story=run.anomaly ? (run.story=dive[phase]) : storyFor(run,phase);
+      if(changed && !force && prior && (run.anomaly || (current.action==='travel' && phase!==0))){
         run.node.dispatchEvent?.(new root.CustomEvent('castori:radar-turn'));
       }
       run.phase = phase; run.node.dataset.radarPhase = String(phase);
@@ -254,7 +311,7 @@
       run.title.textContent = story.title; run.quote.textContent = story.quote;
       run.activity.textContent = story.activity; run.heading.textContent = story.heading;
       const station = stations.find(item => item.id === current.stop);
-      run.distance.textContent = current.stop === 'orbit' ? orbitName(run.chance) : current.action === 'travel' ? `Desvío hacia ${station.name.toLowerCase()}` : station.name;
+      run.distance.textContent = run.anomaly ? 'Descenso en picado' : current.stop === 'orbit' ? orbitName(run.chance) : current.action === 'travel' ? `Desvío hacia ${station.name.toLowerCase()}` : station.name;
       if (story!==prior) {
         run.logEntries.unshift(story.log); run.logEntries = run.logEntries.slice(0, 3);
         if (run.log) run.log.innerHTML = run.logEntries.map(entry => `<li><i aria-hidden="true">✦</i><span>${escape(entry)}</span></li>`).join('');
@@ -282,7 +339,7 @@
     if (run.lastFrame !== null) {
       const dt=Math.min(80, Math.max(0,time-run.lastFrame));
       run.elapsed+=dt;
-      run.sweep=wrap(run.sweep+dt*360/5600);
+      run.sweep=wrap(run.sweep+dt*360/(run.anomaly?3540:5600));
     }
     run.lastFrame = time;
     paint(run);
@@ -302,10 +359,11 @@
     run.pause.disabled = reduced || globalPause;
     run.pause.textContent = reduced ? 'Mínimo movimiento' : globalPause ? 'Movimiento en pausa' : run.localPaused ? 'Reanudar radar' : 'Pausar radar';
     run.pause.setAttribute('aria-pressed', String(run.paused));
-    if (reduced && !run.reduced) paint(run,true,true);
+    const freeze=reduced && !run.reduced;
     run.reduced=reduced;
+    if (freeze) paint(run,true,true);
     run.running.textContent = reduced ? 'La Vaca se ha quedado quietecita.' :
-      globalPause || run.localPaused ? 'Barrido en pausa.' : 'La Vaca va a su aire. El haz la descubre al pasar.';
+      globalPause || run.localPaused ? 'Barrido en pausa.' : run.anomaly ? '¡Ocho patitos escoltan a la Vaca!' : 'La Vaca va a su aire. El haz la descubre al pasar.';
     if (run.paused) cancelFrame(run);
     else if (run.frame === null && typeof root.requestAnimationFrame === 'function') run.frame = root.requestAnimationFrame(time => frame(run, time));
   }
@@ -326,6 +384,7 @@
     if (!stage) return;
     const run = {
       node, stage, sweep: 247, ahead: null, detected: -Infinity,
+      anomaly: surge(node.dataset.forecastDay), ducks: stage.querySelectorAll('.vr-duck'), nextPulse:0,
       quiet: quietChance(node.dataset.forecastDay) !== null, justVisited: node.dataset.forecastDay === visitDay,
       day: Math.floor(Date.parse((node.dataset.forecastDay || '2026-12-15')+'T00:00:00Z')/86400000),
       step:0, point:null,
@@ -343,6 +402,8 @@
       progressTrack: node.querySelector('[data-radar-progress-track]'),
       media: root.matchMedia?.('(prefers-reduced-motion: reduce)'), observer: null, intersection: null, click: null
     };
+    node.dataset.radarAnomaly=String(run.anomaly);
+    if(run.anomaly) stage.setAttribute('aria-label','Anomalía en el radar de Casa Tosico. Ocho patitos escoltan a la Vaca en caída libre. El haz la descubre al pasar.');
     if (![run.cow, run.title, run.quote, run.distance, run.activity, run.heading, run.pause, run.running].every(Boolean)) return;
     run.click = event => {
       if (event.target.closest?.('[data-radar-pause]') !== run.pause || run.pause.disabled) return;
@@ -369,5 +430,5 @@
     refresh(); paint(run, true);
   }
 
-  root.CastoriVacaRadar = { render, mount, refresh, unmount, quietChance };
+  root.CastoriVacaRadar = { render, mount, refresh, unmount, quietChance, anomalyDay, surge };
 })(typeof window === 'undefined' ? globalThis : window);

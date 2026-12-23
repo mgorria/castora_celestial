@@ -47,6 +47,8 @@
     </section>`;
   }
   function hero() {
+    if (root.CastoriAnomalia && ctx.mode()==='live' && root.CastoriTormenta)
+      return root.CastoriTormenta.poster()+entrance();
     return `<section class="hero cc-home" aria-labelledby="welcome-title">
       <div class="cc-view"><div class="cc-scene">
         <img class="hero-art" alt="" fetchpriority="high">
@@ -161,6 +163,7 @@
     root.CastoriQuilt.init(ctx);
     root.CastoriVelada?.init(ctx);root.CastoriTricks?.init(ctx);
     root.CastoriRadarChaos?.init(ctx);
+    root.CastoriTormenta?.init(ctx);
     root.CastoriCinema?.init({...ctx,remember:id=>ctx.remember('cinema-'+id)});
     doc.addEventListener('click',click);
     root.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',syncMotion);
@@ -180,11 +183,13 @@
     root.CastoriQuilt.mount();
     root.CastoriTricks?.mount();
     root.CastoriRadarChaos?.mount();
+    root.CastoriTormenta?.mount();
     root.CastoriCinema?.mount();
   }
   function clear() {
     observer?.disconnect(); clearTimeout(timer);
     root.CastoriRadarChaos?.clear();
+    root.CastoriTormenta?.clear();
     root.CastoriQuilt.clear();root.CastoriTricks?.stop?.();root.CastoriVelada?.stop();root.CastoriCinema?.destroy();
     root.CastoriSound?.stop();
   }

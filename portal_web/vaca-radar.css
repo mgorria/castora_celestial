@@ -223,3 +223,75 @@ body .decoration-review .vaca-radar-quote {font-size:1.12rem}
   .vaca-radar-telemetry dt {letter-spacing:0}
   .vaca-radar-map-panel {margin-inline:-6px}
 }
+
+/* A brass and holly alarm panel. The ship, cow and five charted ports
+   stay legible above the extra returns and the distorted scan bands. */
+.vaca-forecast[data-radar-anomaly=true] {
+  border-color:#dd997a;background:radial-gradient(ellipse at 10% 0%,#992d415e,transparent 56%),#201924;
+  box-shadow:inset 0 0 0 4px #2f1e2b,inset 0 0 0 5px #eca57866,0 12px 30px #12132630;
+}
+body .decoration-review [data-radar-anomaly=true] .vaca-forecast-kicker {
+  color:#ffc6a5;font:700 .82rem/1.5 var(--sans);letter-spacing:.13em;
+}
+[data-radar-anomaly=true] .vaca-forecast-kicker:before {
+  content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:.7em;
+  background:#ff8578;box-shadow:0 0 0 3px #fa565042,0 0 14px #f75330;
+}
+[data-radar-anomaly=true] .vaca-radar-seal {
+  color:#ffdfaa;border-color:#ffc093;background:#922134;box-shadow:inset 0 0 0 4px #922134,inset 0 0 0 5px #ffcb8277;
+  margin-right:7px;
+}
+[data-radar-anomaly=true] .vaca-radar-map-panel {
+  border-color:#f8bc79;
+  background:radial-gradient(ellipse at 50% 46%,#116054,#0c2830 54%,#14232c 68%,#5f2228 106%);
+}
+[data-radar-anomaly=true] .vaca-radar-stage:before {
+  content:"";position:absolute;inset:5px 5px auto;height:5px;opacity:.76;
+  background:repeating-linear-gradient(-55deg,#ffba76 0 9px,#ab2b36 9px 18px);border-radius:8px;
+}
+[data-radar-anomaly=true] .vr-meter strong {color:#ffd08c}
+[data-radar-anomaly=true] .vr-beam {
+  background:conic-gradient(transparent 0 264deg,#ffaa4805 280deg,#ffa94436 320deg,#ff903997 350deg,#ffba61aa 358deg,#ffeac2 359.7deg,transparent);
+}
+[data-radar-anomaly=true] .vr-beam:before {background:#fff7c0;box-shadow:0 0 6px #ffbc50,0 0 15px #fd463d}
+[data-radar-anomaly=true] .vaca-radar-cow-portrait {filter:drop-shadow(0 1px 3px #131222) drop-shadow(0 0 9px #ffbb61)}
+[data-radar-anomaly=true] .vaca-radar-route-progress>span {background:linear-gradient(90deg,#ff735c,#ffe0a7)}
+.vr-duck {
+  position:absolute;pointer-events:none;width:12%;aspect-ratio:1;z-index:2;
+  transform:translate(-50%,-50%) rotate(var(--bank)) scale(calc(.83 + var(--echo,0)*.24));
+  opacity:calc(.54 + var(--echo,0)*.46);
+}
+.vr-duck::before,.vr-duck::after {content:"";position:absolute;pointer-events:none}
+.vr-duck::before {
+  inset:10%;transform:scale(calc(1.45 - var(--echo,0)*.62));border:1.5px solid #ffd275;border-radius:100%;
+  opacity:var(--echo,0);background:#ffa12b30;
+}
+.vr-duck::after {
+  height:64%;width:30%;bottom:82%;left:35%;opacity:var(--echo,0);border-inline:1px solid #ffe494;
+  mask-image:linear-gradient(transparent,#000);
+}
+.vr-duck img {
+  position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 1px 2px #061518) drop-shadow(0 0 4px #ffc23480);
+}
+@container (max-width:395px) {
+  [data-radar-anomaly=true] .vr-port[data-station=lookout] span {left:20%}
+  [data-radar-anomaly=true] .vr-port[data-station=market] span {left:80%}
+  .vr-duck {width:11%}
+}
+.vr-scramble {
+  position:absolute;inset:9%;z-index:3;overflow:hidden;border-radius:50%;pointer-events:none;
+}
+.vr-scramble:before {
+  content:"";position:absolute;inset:0;opacity:0;
+  background:linear-gradient(transparent 15%,#ffe1914f 15% 16%,transparent 16% 26%,#6ae7bd30 26% 30%,transparent 30% 56%,#ff7b855c 56% 59%,#40eac867 59% 60%,transparent 60% 90%,#fff5b74d 90% 91%,transparent 91%);
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-radar-paused=false][data-radar-anomaly=true] .vr-scramble:before {animation:vr-rolling-sync 6.7s steps(6) infinite}
+}
+@keyframes vr-rolling-sync {
+  0%,73%,84%,100% {opacity:0;transform:translateY(-25%)}
+  74% {opacity:.68}
+  79% {opacity:.53;transform:translateY(12%)}
+  82% {opacity:.24;transform:translateY(-7%)}
+}

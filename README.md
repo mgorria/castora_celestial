@@ -1,5 +1,11 @@
 # Control Castora
 
+## Anomalía en el radar de pezuñas
+
+Del 23 de diciembre de 2026 a las 21:00 al inicio del 25, hora de Madrid, `state.radar_anomaly` activa una transmisión especial. La señal arranca en el 999 % el día 23 y en infinito el 24. La portada lleva al radar. El enlace `/castori/#radar` abre el panel después de entrar en la cuenta. La película se estrena una vez por perfil y navegador, con su propia clave independiente del estreno anterior.
+
+La bandada aparece en el radar y se cuela en la navegación y las lecturas. El movimiento reducido evita las interferencias y deja avanzar la película por pasos. La señal no altera las ediciones diarias, los turnos de los días anteriores ni los planes de visita. Al terminar el especial vuelve el radar en calma.
+
 ## Los Patitos Anunciadores y el sonido de la casa
 
 La Vaca Mágica vino a Casa Tosico el 19 de diciembre de 2026. A las 08:21 de Madrid terminaron las escenas de los Patitos Anunciadores y las interferencias breves, incluidas las solicitudes de pestañas antiguas. El servidor comunica la visita en `state.vaca_visit`. La portada, el periódico y la tertulia del día celebran la noticia. Hasta el 10 de enero incluido, los personajes pueden recordarla en la conversación. La carta que ya se envió por Telegram se archiva una sola vez en el buzón de la Vaca, sin otro aviso inmediato.

@@ -13,6 +13,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import unread_notifications as unread
 from web_push import (
+    RADAR_ORDER, RADAR_TAG,
     ARRIVAL_TAG, BODY, MAX_DEVICES, MAX_EVENT_AGE, MAX_TEST_RECEIPTS, NETWORK_TIMEOUT, STORE_KEY, TEST_BODY, TEST_TAG, WebPushError,
     WebPushService, _PushTransport, _arrival_payload, _forecast_payload, _post_webpush, validate_endpoint, validate_subscription,
 )
@@ -1017,6 +1018,55 @@ class WebPushArrivalRequestTests(unittest.IsolatedAsyncioTestCase):
 
     def receipt(self):
         return self.data[STORE_KEY]["arrival_receipts"][self.request_id]
+
+    async def test_radar_anomaly_requires_an_explicit_order_and_keeps_the_old_receipt(self):
+        self.now = datetime.fromisoformat('2026-12-23T21:15:00+01:00').timestamp()
+        identity = self.register()
+        self.register("desktop", endpoint="https://fcm.googleapis.com/fcm/send/desktop")
+        previous = {"status": "sent", "http_status": 201}
+        self.data[STORE_KEY]["arrival_receipts"] = {self.request_id: previous}
+        before = copy.deepcopy(self.data)
+        self.assertEqual((await self.restart().tick())["arrival_status"], "sent")
+        self.sender.assert_not_awaited()
+        with patch.dict("os.environ", {"WEB_PUSH_ARRIVAL_REQUEST_ID": "anomalia-radar-20261223",
+                                      "WEB_PUSH_ARRIVAL_EXPIRES_AT": str(self.now + 3600)}):
+            self.assertEqual((await self.make_service().tick())["arrival_status"], "sent")
+            self.assertEqual((await self.make_service().tick())["arrival_status"], "sent")
+        self.sender.assert_awaited_once()
+        sub, payload = self.sender.await_args.args
+        self.assertEqual(sub["endpoint"], subscription()["endpoint"])
+        self.assertEqual(payload, {"web_push": 8030, "mutable": False, "notification": {
+            "title": "🚨 Anomalía en el radar de pezuñas",
+            "body": "Patita, la Vaca cae en picado y los Patitos Anunciadores han tomado los mandos. ¡Abre el radar! 🐮",
+            "navigate": "https://oficinacastori.es/castori/#radar", "silent": False,
+            "tag": "castori-radar-anomalia"}, "kind": "vaca-arrival", "variant": "radar-anomaly"})
+        self.assertEqual(self.receipt(), previous)
+        self.assertEqual(self.data[STORE_KEY]["arrival_receipts"][RADAR_ORDER]["device_id"], identity)
+        for key in ("web_bridge", unread.STORE_KEY):
+            self.assertEqual(self.data[key], before[key])
+
+    async def test_radar_anomaly_never_broadcasts_and_expires_at_madrid_midnight(self):
+        self.request_id = RADAR_ORDER
+        end = datetime.fromisoformat('2026-12-25T00:00:00+01:00').timestamp()
+        self.now, self.expires_at = end - 120, end + 3600
+        self.assertEqual((await self.restart().tick())["arrival_status"], "waiting")
+        self.assertEqual(self.receipt()["expires_at"], end)
+        self.register("one")
+        self.register("two")
+        self.assertEqual((await self.restart().tick())["arrival_status"], "ambiguous")
+        self.service.unsubscribe(11, subscription("two")["endpoint"])
+        self.now = end
+        self.assertEqual((await self.restart().tick())["arrival_status"], "expired")
+        self.sender.assert_not_awaited()
+
+    def test_radar_transport_uses_a_separate_topic_with_a_bounded_lifetime(self):
+        now = datetime.fromisoformat('2026-12-23T21:15:00+01:00').timestamp()
+        with patch("web_push.time.time", return_value=now), patch("web_push._PushTransport"), \
+                patch("pywebpush.webpush", return_value=SimpleNamespace(status_code=201)) as send:
+            _post_webpush(subscription(), _arrival_payload(RADAR_ORDER), PRIVATE, "https://oficinacastori.es",
+                          expires_at=now + 1800)
+            self.assertEqual(send.call_args.kwargs["headers"]["Topic"], RADAR_TAG)
+            self.assertEqual(send.call_args.kwargs["ttl"], 1800)
 
     async def test_exact_notice_reserved_before_await_sent_once_and_independent_of_message_history(self):
         identity = self.register()

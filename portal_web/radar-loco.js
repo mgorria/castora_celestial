@@ -80,8 +80,21 @@
     '«Ya puedo quitarme los calcetines de andar de puntillas. ¡Qué alivio!»'
   ];
   const quietChance = day => root.CastoriVacaRadar?.quietChance?.(day);
+  const surge = day => root.CastoriVacaRadar?.surge?.(day);
+  const transmissions = [
+    ['999','¡En picado!','«Patita, ese número tan bajito era lo que me quedaba de freno. ¡Voy para abaaaajo!»'],
+    ['∞','Nochebuena','«¡Patita! Los patitos han puesto tu casa en el centro del universo.»'],
+    ['9999','Cuac, cuac, cuac','«¡Quitad las patitas del nueve! Eso también va por mí.»'],
+    ['∞²','Doble eco','«He oído dos muuus. El segundo era yo llegando antes que el primero.»'],
+    ['3600','Vuelta de campana','«He dado una voltereta y se me ha caído el horizonte al bolsillo.»'],
+    ['∞+1','Pico de señal','«Un infinito para el viaje y uno más por si tengo que dar un rodeo.»'],
+    ['777','Torre ocupada','«Castori dice que abra la capa. ¡La tengo llena de patitos!»'],
+    ['∞','Señal desbordada','«¡Patita, se me ha salido el porcentaje por la ventanilla!»']
+  ];
+  const transmission = (day,index) => transmissions[(index + (day==='2026-12-24'?1:0))%transmissions.length];
   function reading(day) {
     if (!day || day<'2026-12-15' || day>'2027-01-10') return null;
+    if(surge(day))return transmission(day,0);
     const n=(Date.parse(day+'T00:00:00Z')-start)/86400000;
     const chance=quietChance(day);
     if(chance!=null)return [String(chance),'Visita del 19 de diciembre',memories[n%memories.length]];
@@ -97,7 +110,7 @@
   }
   const spoken = value => String(value).replace('∞','infinito').replace('²',' al cuadrado').replace('³',' al cubo').replace('+',' más ').replace('−','menos ').replace('12!','doce factorial').replace('½','un medio').replace('⅓','un tercio').replace('⅔','dos tercios').replace('¾','tres cuartos').replace('√','raíz de ').replace('π','pi');
   const seen = new Set();
-  const storageKey=(mode,role)=>`castori.radar.boton.2026.v1.${mode}.${role}`;
+  const storageKey=(mode,role,alert=false)=>`castori.radar.${alert?'picado':'boton'}.2026.v1.${mode}.${role}`;
   function watched(key) {
     try {return seen.has(key)||root.localStorage.getItem(key)==='1';} catch {return seen.has(key);}
   }
@@ -148,7 +161,7 @@
   function onTurn() {
     if(!eligible() || film || board.dataset.radarCalm==='true' || !board.querySelector('[data-radar-live]') ||
        !ctx.motion() || board.dataset.radarPaused==='true' || doc.querySelector('dialog[open]'))return;
-    display(next(current,auto++,dayOffset),'watch');
+    display(board.dataset.radarAnomaly==='true' ? transmission(board.dataset.forecastDay,++auto) : next(current,auto++,dayOffset),'watch');
   }
   function sync(){
     if(film && (!board?.isConnected||!details?.open||doc.body.dataset.access!=='open'||doc.hidden))film.finish(false);
@@ -157,7 +170,9 @@
     const day=board.dataset.forecastDay, signal=reading(day);
     if(!signal)return;
     const calm=quietChance(day)!=null;
-    if(board.dataset.radarCalm!==String(calm)){
+    const alert=board.dataset.radarAnomaly==='true';
+    if(board.dataset.radarCalm!==String(calm) || details.dataset.radarAnomaly!==String(alert)){
+      details.dataset.radarAnomaly=String(alert);
       board.dataset.radarCalm=String(calm);
       board.querySelector('[data-radar-live]')?.remove();
       film?.finish(false);
@@ -166,14 +181,14 @@
       summary.insertAdjacentHTML('beforeend','<b data-radar-summary></b>');
     }
     if(!board.querySelector('[data-radar-live]')) {
-      summary.querySelector('small').textContent=calm?'La Vaca ya ha venido · Otra visita hoy':'La Mugidora ha tocado un botón';
+      summary.querySelector('small').textContent=alert?'¡Anomalía! La Vaca cae en picado':calm?'La Vaca ya ha venido · Otra visita hoy':'La Mugidora ha tocado un botón';
       dayOffset=(Date.parse(board.dataset.forecastDay+'T00:00:00Z')-start)/86400000;
       auto=0;
       board.classList.add('rmc-active');
       board.querySelector('.vaca-forecast-heading').insertAdjacentHTML('afterend',`<section class="rmc-live" data-radar-live aria-label="Probabilidad de ${calm?'otra ':''}visita hoy">
-        <div class="rmc-digits"><span>${calm?'OTRA VISITA HOY':'VISITA HOY'}</span><strong></strong></div>
+        <div class="rmc-digits"><span>${alert?'SEÑAL DE VISITA':calm?'OTRA VISITA HOY':'VISITA HOY'}</span><strong></strong></div>
         <div class="rmc-message"><span data-live-kind></span><blockquote></blockquote></div>
-        <button type="button" class="rmc-replay" data-radar-replay><i class="rmc-button" aria-hidden="true"></i>${calm?'Recordar viaje':'Ver película'}</button>
+        <button type="button" class="rmc-replay" data-radar-replay><i class="rmc-button" aria-hidden="true"></i>${alert?'Ver el picado':calm?'Recordar viaje':'Ver película'}</button>
       </section>`);
       display(signal);
       if(calm)return;
@@ -181,6 +196,10 @@
         const date=cell.querySelector('time')?.dateTime;
         if(quietChance(date)==null)dayCell(cell,reading(date));
       });
+      if(alert){
+        board.querySelector('.vaca-forecast-note').textContent='Castori ha perdido la cuenta al pasar del 100 %. El único dato confirmado es un MUUU cada vez más cerca.';
+        return;
+      }
       board.querySelector('.vaca-forecast-note').textContent='La Vaca ha hecho las cuentas con las pezuñas. Ni el infinito confirma una visita ni el cero la descarta.';
       board.querySelector('.vaca-forecast-intro').textContent='«Patita, mira el número. Pero no mucho rato, que se pone nervioso».';
     }
@@ -194,7 +213,7 @@
   function toggle() {
     root.CastoriVacaRadar.refresh();
     if(!eligible() || !board.querySelector('[data-radar-live]')){film?.finish(false);return;}
-    const key=storageKey(ctx.mode(),ctx.role());
+    const key=storageKey(ctx.mode(),ctx.role(),board.dataset.radarAnomaly==='true');
     if(board.dataset.radarCalm!=='true' && !watched(key) && !doc.querySelector('dialog[open]')){
       if(play())mark(key);
     }else if(!film)reveal();
@@ -222,7 +241,7 @@
     details.addEventListener('toggle',toggle);
     details.addEventListener('click',click);
     observer=new root.MutationObserver(sync);
-    observer.observe(board,{attributes:true,attributeFilter:['data-forecast-day','data-radar-paused','hidden']});
+    observer.observe(board,{attributes:true,attributeFilter:['data-forecast-day','data-radar-paused','data-radar-anomaly','hidden']});
     observer.observe(board.parentElement,{attributes:true,attributeFilter:['hidden']});
     sync();
     board.addEventListener('castori:radar-turn',onTurn);
@@ -236,7 +255,8 @@
   function play() {
     if(film||!eligible())return false;
     const reduced=!ctx.motion()||board.dataset.userPaused==='true';
-    film=root.CastoriRadarMovie.show({reduced,arrived:board.dataset.radarCalm==='true',done:(toRadar)=>{
+    const player=board.dataset.radarAnomaly==='true' ? root.CastoriPicado : root.CastoriRadarMovie;
+    film=player?.show({reduced,arrived:board.dataset.radarCalm==='true',done:(toRadar)=>{
       film=null;doc.body.classList.remove('rmc-showing');
       root.CastoriVacaRadar.refresh();
       if(toRadar)reveal();

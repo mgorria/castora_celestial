@@ -1,0 +1,44 @@
+/* The movie uses the radar's projection room. All movement on screen shares
+   the same clock, including the sweep, camera, trails and interference. */
+dialog.rmc-film.pc-film {
+  border-color:#ceaf78;
+  background:#10282e;
+  box-shadow:0 20px 90px #070d1fcc,0 0 38px #99faef16;
+}
+.pc-film::backdrop {background:#061721ed}
+.pc-film .rmc-cinema {background:radial-gradient(ellipse at 56% 65%,#21515744,transparent 65%),#0e242d}
+.pc-film .rmc-cinema header {border-bottom:1px solid #deb66961}
+.pc-film .rmc-cinema header span {letter-spacing:.11em;color:#ffe4a8}
+.pc-film .rmc-cinema button {background:#12333c;border-color:#789497}
+.pc-film .rmc-cinema button:hover {background:#1b4550;border-color:#cfeeed}
+.pc-film .rmc-cinema button[data-rmc-next] {background:#ffe0a2;color:#292130;border-color:#dabb7d}
+.pc-film .rmc-cinema button[data-rmc-audio][aria-pressed=true] {border-color:#9ae6d2;color:#c3ffea}
+.pc-stage {position:relative;overflow:hidden;width:100%;aspect-ratio:2;max-height:56dvh;background:#021827}
+.pc-stage canvas {display:block;width:100%;height:100%;position:absolute;inset:0}
+.pc-stage::after {position:absolute;content:"";inset:0;pointer-events:none;box-shadow:inset 0 -45px 39px -32px #020d20cc,inset 0 0 36px #03142644}
+.pc-stage .rmc-progress {inset:auto 6% 3.4%;width:auto;gap:6px}
+.pc-stage .rmc-progress::before {background:#fff5da55}
+.pc-film .rmc-cinema section {padding:18px 22px 10px;min-height:120px}
+.pc-film .rmc-cinema footer {padding:6px 20px 16px}
+body dialog.pc-film .rmc-cinema p {max-width:53ch}
+@media(max-width:780px) {
+  .pc-stage {aspect-ratio:1.28}
+  .pc-film .rmc-cinema header {gap:5px;padding:8px 13px}
+  .pc-film .rmc-cinema header span {font-size:.77rem;letter-spacing:.08em}
+  .pc-film .rmc-cinema section {min-height:144px;padding:15px 14px 6px}
+  .pc-film .rmc-cinema footer {padding:5px 12px 12px}
+  body dialog.pc-film .rmc-cinema h2 {font-size:clamp(1.38rem,5.4vw,1.8rem)}
+  body dialog.pc-film .rmc-cinema p {font-size:1.05rem;line-height:1.35;margin-top:8px}
+}
+@media(max-width:540px) and (orientation:portrait) {
+  .pc-stage {aspect-ratio:1;max-height:calc(94dvh - 298px);min-height:170px}
+  .pc-film .rmc-cinema footer {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  .pc-film .rmc-cinema footer button {padding:8px 11px;font-size:.86rem}
+  .pc-film .rmc-cinema footer [data-rmc-audio] {min-height:40px;margin-right:auto;border:1px solid #789497;text-decoration:none}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .pc-stage {height:calc(95dvh - 55px);max-height:none;aspect-ratio:auto;grid-row:2/4}
+  .pc-film .rmc-cinema section {min-height:0;padding:10px 12px}
+  .pc-film .rmc-cinema footer {padding:4px 8px 12px}
+  .pc-film .rmc-cinema footer button {padding-inline:10px}
+}
