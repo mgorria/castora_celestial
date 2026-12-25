@@ -81,6 +81,7 @@
   ];
   const quietChance = day => root.CastoriVacaRadar?.quietChance?.(day);
   const surge = day => root.CastoriVacaRadar?.surge?.(day);
+  const voyage = () => root.CastoriVacaRadar?.voyage?.();
   const transmissions = [
     ['999','¡En picado!','«Patita, ese número tan bajito era lo que me quedaba de freno. ¡Voy para abaaaajo!»'],
     ['∞','Nochebuena','«¡Patita! Los patitos han puesto tu casa en el centro del universo.»'],
@@ -93,6 +94,8 @@
   ];
   const transmission = (day,index) => transmissions[(index + (day==='2026-12-24'?1:0))%transmissions.length];
   function reading(day) {
+    const trip=voyage();
+    if(trip) return day===trip.day ? [String(trip.signal),trip.title,trip.line] : null;
     if (!day || day<'2026-12-15' || day>'2027-01-10') return null;
     if(surge(day))return transmission(day,0);
     const n=(Date.parse(day+'T00:00:00Z')-start)/86400000;
@@ -126,7 +129,9 @@
     if(!node)return;
     node.textContent=value;
     const pct=doc.createElement('small');pct.textContent='%';node.append(pct);
-    node.setAttribute('aria-label',`${spoken(value)} por ciento de probabilidad de ${board.dataset.radarCalm==='true'?'otra visita':'visita'}`);
+    const meaning=board.dataset.radarReturn ? 'de fuerza de la señal' :
+      `de probabilidad de ${board.dataset.radarCalm==='true'?'otra visita':'visita'}`;
+    node.setAttribute('aria-label',`${spoken(value)} por ciento ${meaning}`);
     node.dataset.digits=String(value.length);
   }
   function dayCell(cell,signal) {
@@ -159,7 +164,7 @@
   // One new number on the same beat as a new story. A daily offset keeps
   // the first surprise fresh even on short visits.
   function onTurn() {
-    if(!eligible() || film || board.dataset.radarCalm==='true' || !board.querySelector('[data-radar-live]') ||
+    if(!eligible() || film || board.dataset.radarReturn || board.dataset.radarCalm==='true' || !board.querySelector('[data-radar-live]') ||
        !ctx.motion() || board.dataset.radarPaused==='true' || doc.querySelector('dialog[open]'))return;
     display(board.dataset.radarAnomaly==='true' ? transmission(board.dataset.forecastDay,++auto) : next(current,auto++,dayOffset),'watch');
   }
@@ -171,14 +176,26 @@
     if(!signal)return;
     const calm=quietChance(day)!=null;
     const alert=board.dataset.radarAnomaly==='true';
-    if(board.dataset.radarCalm!==String(calm) || details.dataset.radarAnomaly!==String(alert)){
+    const trip=voyage();
+    if(!summary.querySelector('[data-radar-summary]')){
+      summary.insertAdjacentHTML('beforeend','<b data-radar-summary></b>');
+    }
+    if(trip) {
+      if(details.dataset.radarReturn!==trip.phase) film?.finish(false);
+      details.dataset.radarReturn=trip.phase;
+      details.dataset.radarAnomaly='false';
+      board.dataset.radarCalm='false';
+      board.classList.add('rmc-active');
+      summary.querySelector('small').textContent=trip.route+' · El último lazo';
+      setNumber(summary.querySelector('[data-radar-summary]'),signal[0]);
+      return;
+    }
+    if(details.dataset.radarReturn || board.dataset.radarCalm!==String(calm) || details.dataset.radarAnomaly!==String(alert)){
+      delete details.dataset.radarReturn;
       details.dataset.radarAnomaly=String(alert);
       board.dataset.radarCalm=String(calm);
       board.querySelector('[data-radar-live]')?.remove();
       film?.finish(false);
-    }
-    if(!summary.querySelector('[data-radar-summary]')){
-      summary.insertAdjacentHTML('beforeend','<b data-radar-summary></b>');
     }
     if(!board.querySelector('[data-radar-live]')) {
       summary.querySelector('small').textContent=alert?'¡Anomalía! La Vaca cae en picado':calm?'La Vaca ya ha venido · Otra visita hoy':'La Mugidora ha tocado un botón';
@@ -214,7 +231,7 @@
     root.CastoriVacaRadar.refresh();
     if(!eligible() || !board.querySelector('[data-radar-live]')){film?.finish(false);return;}
     const key=storageKey(ctx.mode(),ctx.role(),board.dataset.radarAnomaly==='true');
-    if(board.dataset.radarCalm!=='true' && !watched(key) && !doc.querySelector('dialog[open]')){
+    if(!board.dataset.radarReturn && board.dataset.radarCalm!=='true' && !watched(key) && !doc.querySelector('dialog[open]')){
       if(play())mark(key);
     }else if(!film)reveal();
   }
@@ -241,7 +258,7 @@
     details.addEventListener('toggle',toggle);
     details.addEventListener('click',click);
     observer=new root.MutationObserver(sync);
-    observer.observe(board,{attributes:true,attributeFilter:['data-forecast-day','data-radar-paused','data-radar-anomaly','hidden']});
+    observer.observe(board,{attributes:true,attributeFilter:['data-forecast-day','data-radar-paused','data-radar-anomaly','data-radar-return','hidden']});
     observer.observe(board.parentElement,{attributes:true,attributeFilter:['hidden']});
     sync();
     board.addEventListener('castori:radar-turn',onTurn);
@@ -253,17 +270,19 @@
     root.addEventListener('pageshow',sync);
   }
   function play() {
-    if(film||!eligible())return false;
+    if(film||!eligible()||board.dataset.radarReturn==='delivered')return false;
     const reduced=!ctx.motion()||board.dataset.userPaused==='true';
-    const player=board.dataset.radarAnomaly==='true' ? root.CastoriPicado : root.CastoriRadarMovie;
-    film=player?.show({reduced,arrived:board.dataset.radarCalm==='true',done:(toRadar)=>{
+    const done=toRadar=>{
       film=null;doc.body.classList.remove('rmc-showing');
       root.CastoriVacaRadar.refresh();
       if(toRadar)reveal();
-    }});
+    };
+    const player=board.dataset.radarAnomaly==='true' ? root.CastoriPicado : root.CastoriRadarMovie;
+    film=board.dataset.radarReturn ? root.CastoriDespiste?.show({reduced,done})
+      : player?.show({reduced,arrived:board.dataset.radarCalm==='true',done});
     if(!film){reveal();return false;}
     doc.body.classList.add('rmc-showing');root.CastoriVacaRadar.refresh();
     return true;
   }
-  root.CastoriRadarChaos={reading,next,storageKey,init,mount,clear};
+  root.CastoriRadarChaos={reading,next,storageKey,init,mount,clear,play};
 })(typeof window === 'undefined' ? globalThis : window);

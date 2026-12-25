@@ -6,6 +6,9 @@ from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
+import vaca_visit
+from velada_regreso import CHRONICLES, with_chronicle
+
 
 MADRID = ZoneInfo("Europe/Madrid")
 START = date(2026, 12, 15)
@@ -81,32 +84,40 @@ def saved_titles(patches):
             continue
         index = int(number)
         if kind == "talk" and index < len(catalogue()["issues"]):
-            day = _saved_talk_day(patches[key], index)
+            day = _saved_talk_day(_saved_at(patches[key]), index)
             titles[key] = _issue(index, day)["title"]
         elif kind == "night" and index < len(catalogue()["books"]):
             titles[key] = catalogue()["books"][index]["title"]
     return titles
 
 
-def _saved_talk_day(stamp, edition, today=date.max):
-    """Talk keys repeat. Only a matching stitch date identifies a dated version."""
+def _saved_at(stamp):
     if not isinstance(stamp, str):
         return None
     try:
         saved = datetime.fromisoformat(stamp)
-        day = saved.astimezone(MADRID).date() if saved.tzinfo else saved.date()
+        return saved.astimezone(MADRID) if saved.tzinfo else saved.replace(tzinfo=MADRID)
     except (ValueError, OverflowError):
         return None
+
+
+def _saved_talk_day(saved, edition, today=date.max):
+    """Talk keys repeat. Only a matching stitch date identifies a dated version."""
+    if not saved:
+        return None
+    day = saved.date()
     return day if day <= today and slot(day) == edition else None
 
 
-def delivery(key, patches, now):
+def delivery(key, patches, now, *, delivered_at=None):
     day, edition, book, reply = schedule(now)
+    read_at = now.astimezone(MADRID)
     replay = key not in {"paper", "talk", "night"}
     choice = 0
     if replay:
         if key not in patches or not KEY.fullmatch(key):
             return None
+        read_at = _saved_at(patches[key])
         kind, number, *ending = key.split("-")
         if kind == "paper":
             try:
@@ -120,7 +131,7 @@ def delivery(key, patches, now):
         elif kind == "talk":
             edition = int(number)
             choice = int(ending[0]) if ending else 0
-            day = _saved_talk_day(patches[key], edition, day)
+            day = _saved_talk_day(read_at, edition, day)
         else:
             book = int(number)
     else:
@@ -131,6 +142,12 @@ def delivery(key, patches, now):
     if kind == "night":
         return {"kind": kind, "index": book, "book": data["books"][book]}
     issue = _issue(edition, day)
+    # A clipping stitched before the handover keeps its original column, even
+    # if the handover and the next reading happened on the same Madrid date.
+    if day in CHRONICLES and read_at and read_at.date() == day:
+        trip = vaca_visit.return_trip(read_at, delivered_at=delivered_at)
+        if trip and trip["phase"] != "delivered":
+            issue = with_chronicle(issue, day)
     if kind == "paper":
         return {"kind": kind, "index": edition, "day": day.isoformat(),
                 "item": {field: issue[field] for field in

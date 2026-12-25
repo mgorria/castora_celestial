@@ -1,5 +1,11 @@
 # Control Castora
 
+## El último lazo
+
+Del 25 de diciembre de 2026 al 10 de enero de 2027, hora de Madrid, `state.return_trip` publica una postal al día. El radar mide la fuerza de la señal y el corto se abre a petición. Hasta Reyes hay una columna y una apertura de tertulia en la edición habitual. Las lecturas guardadas conservan la versión de su día.
+
+En **Despacho del Castor → La Vaca Mágica → El último lazo**, el propietario puede confirmar la entrega una sola vez cuando ya se haya hecho. El servidor guarda el instante y cambia la postal, el radar y la memoria de las conversaciones en ambos accesos. No se envían avisos ni se activa una campaña. Ninguna fecha marca la entrega por sí sola. El especial se retira al terminar la temporada.
+
 ## Anomalía en el radar de pezuñas
 
 Del 23 de diciembre de 2026 a las 21:00 al inicio del 25, hora de Madrid, `state.radar_anomaly` activa una transmisión especial. La señal arranca en el 999 % el día 23 y en infinito el 24. La portada lleva al radar. El enlace `/castori/#radar` abre el panel después de entrar en la cuenta. La película se estrena una vez por perfil y navegador, con su propia clave independiente del estreno anterior.

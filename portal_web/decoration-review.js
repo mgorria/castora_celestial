@@ -8,8 +8,9 @@
   const VISIT_START = calendar?.VISIT_START ?? Date.parse('2026-11-13T00:00:00+01:00');
   const VISIT_END = calendar?.VISIT_END ?? Date.parse('2026-11-14T00:00:00+01:00');
   const currentTime = () => calendar?.now() ?? Date.now();
-  const activeDay = now => root.CastoriVacaRadar?.anomalyDay?.() ?? dayKey(now);
-  const visiting = now => now >= VISIT_START && now < VISIT_END;
+  const voyage = () => root.CastoriVacaRadar?.voyage?.();
+  const activeDay = now => voyage()?.day ?? root.CastoriVacaRadar?.anomalyDay?.() ?? dayKey(now);
+  const visiting = now => !voyage() && now >= VISIT_START && now < VISIT_END;
   const units = [['days', 'días'], ['hours', 'horas'], ['minutes', 'minutos'], ['seconds', 'segundos']];
   const madridDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' });
   const shortDate = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', day: 'numeric', month: 'short' });
@@ -37,6 +38,8 @@
     return `${parts.year}-${parts.month}-${parts.day}`;
   }
   function forecast(now = currentTime()) {
+    const trip = voyage();
+    if (trip) return [{iso: trip.day, signal: trip.signal}];
     // UTC here represents a civil date, so moving one day also works across
     // month/year and daylight-saving boundaries without skipping a day.
     const firstDay = Date.parse(activeDay(now) + 'T00:00:00Z');
@@ -133,6 +136,7 @@
       weather.setAttribute('data-forecast-day', today);
     } else {
       if (weather.hidden || weather.getAttribute('data-forecast-day') !== today ||
+          (weather.getAttribute('data-radar-return') || '') !== (voyage()?.phase || '') ||
           (weather.getAttribute('data-radar-anomaly')==='true') !== !!root.CastoriVacaRadar?.surge?.(today)) {
         root.CastoriVacaRadar?.unmount();
         weather.innerHTML = forecastBody(forecast(now));

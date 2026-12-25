@@ -852,6 +852,7 @@ class WebBridge:
         app.router.add_get("/castori-web/cinema", self._cinema)
         app.router.add_get("/castori-web/admin-cinema", self._admin_cinema)
         app.router.add_post("/castori-web/admin-cinema", self._admin_cinema)
+        app.router.add_post("/castori-web/admin-return", self._admin_return)
         app.router.add_get("/castori-web/events", self._events)
         app.router.add_post("/castori-web/read", self._mark_read)
         app.router.add_get("/castori-web/request", self._request_status)
@@ -957,6 +958,27 @@ class WebBridge:
             return _failure(exc.code, exc.status)
         return web.json_response(result, headers={"Cache-Control": "no-store"})
 
+    async def _admin_return(self, request):
+        if not self._admin_authorized(request):
+            return _failure("owner_required", 403)
+        if request.query or request.content_type != "application/json":
+            return _failure("invalid_body")
+        try:
+            body = await request.json()
+        except (ValueError, UnicodeError):
+            return _failure("invalid_body")
+        if body != {"action": "delivered"}:
+            return _failure("invalid_body")
+        data = copy.deepcopy(self.load())
+        now = datetime.now(timezone.utc)
+        trip = vaca_visit.return_trip(now, data.get("return_delivered_at"))
+        if trip is None:
+            return _failure("not_in_season", 409)
+        if trip["phase"] != "delivered":
+            data["return_delivered_at"] = now.isoformat()
+            self.save(data)
+        return web.json_response({"ok": True}, headers={"Cache-Control": "no-store"})
+
     async def _admin_cinema(self, request):
         if not self._admin_authorized(request):
             return _failure("owner_required", 403)
@@ -1061,6 +1083,7 @@ class WebBridge:
         result = {"actor": request["actor"], "read_only": read_only, "characters": characters, "wishes": public_wishes,
                   "vaca_visit": vaca_visit.public_visit(now),
                   "radar_anomaly": vaca_visit.radar_anomaly(now),
+                  "return_trip": vaca_visit.return_trip(now, data.get("return_delivered_at")),
                   "anunciadores": _anunciadores_snapshot(data, chat_id, now, read_only=read_only),
                   "unread": unread.summary(data, chat_id),
                   "private_consultation": {"active": active, "sharing": active},
@@ -1263,8 +1286,10 @@ class WebBridge:
         if set(request.query) != {"id"} or len(request.query.getall("id")) != 1:
             return _failure("invalid_query")
         _, chat_id = self._view_identity(request)
-        patches = self.load().get("web_quilts", {}).get(str(chat_id), {})
-        result = velada.delivery(request.query["id"], patches, datetime.now(timezone.utc))
+        data = self.load()
+        patches = data.get("web_quilts", {}).get(str(chat_id), {})
+        result = velada.delivery(request.query["id"], patches, datetime.now(timezone.utc),
+                                 delivered_at=data.get("return_delivered_at"))
         if result is None:
             return _failure("edition_not_available", 404)
         return web.json_response(result, headers={"Cache-Control": "no-store"})

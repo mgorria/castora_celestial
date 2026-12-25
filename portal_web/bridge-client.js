@@ -45,6 +45,7 @@
     cinema: (id, signal) => request('/cinema' + (id == null ? '' : '?id=' + encodeURIComponent(id)), { signal }),
     adminCinema: signal => request('/admin-cinema', { signal }),
     adminCinemaAction: body => request('/admin-cinema', { body }),
+    finishReturn: () => request('/admin-return', { body: { action: 'delivered' } }),
     state: signal => request('/state', { signal }),
     events: (animal, after, signal) => request('/events?animal=' + encodeURIComponent(animal) + '&after=' + encodeURIComponent(after || 0), { signal }),
     read: body => request('/read', { body }),

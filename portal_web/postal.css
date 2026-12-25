@@ -1,0 +1,61 @@
+/* El último lazo. A postcard with a gilt edge and a travelling stamp. */
+.ul-postcard {
+  --wine:#842b31; --ink-brown:#49251e;
+  display:grid;grid-template-columns:47% 53%;position:relative;isolation:isolate;
+  border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 29% 42%,#fffdf4,#fff2d6 58%,#ebce9d);
+  box-shadow:0 10px 24px #53280d12,0 1px 3px #442b0f24;color:var(--ink-brown)
+}
+.ul-postcard::after{content:"";position:absolute;inset:7px;pointer-events:none;border:1px solid #d5ac62bb;border-radius:16px;box-shadow:0 0 0 3px #fff3cc40;z-index:3}
+.ul-photo{position:relative;grid-area:1/2;min-height:384px;overflow:hidden;isolation:isolate;background:#552638}
+.ul-photo:before,.ul-photo:after{content:"";position:absolute;inset:0;pointer-events:none}
+.ul-photo:before{background:linear-gradient(180deg,#240c130f 53%,#2408136e)}
+.ul-photo:after{background:radial-gradient(circle at 0 center,#fff1d2 4px,transparent 4.7px) 0 0/10px 14px repeat-y}
+.ul-scene{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;z-index:-1}
+.ul-duck{position:absolute;width:26%;bottom:-2%;right:3.5%;filter:drop-shadow(0 6px 12px #280c16a8);transform:rotate(8deg);transform-origin:50% 90%}
+body:not(.cc-still) .ul-duck{animation:ul-hello 7s ease-in-out infinite}
+@keyframes ul-hello{0%,62%,100%{transform:rotate(8deg)}70%,84%{transform:translateY(-5%) rotate(-7deg)}78%{transform:rotate(-3deg)}}
+.ul-stamp{position:absolute;right:22px;top:21px;width:78px;aspect-ratio:1;border:3px double;border-radius:50%;display:grid;place-content:center;justify-items:center;background:#641523bf;color:#fff4ce;font-size:9px;font-weight:650;letter-spacing:.13em;text-transform:uppercase;transform:rotate(14deg);box-shadow:0 1px 7px #350d0699}
+.ul-stamp b{font:italic 600 17px/1.26 var(--serif);text-transform:lowercase;letter-spacing:0;border-block:1px solid;margin-bottom:4px;padding:1px 3px 4px}
+.ul-stamp i{font-style:normal;font-size:12px}
+.ul-tag{position:absolute;bottom:9%;left:5%;padding:9px 16px 9px 27px;background:linear-gradient(155deg,#ffefd1,#ffdc9b);border-radius:11px 3px 3px 11px;box-shadow:0 3px 9px #2b0d1280,inset 0 0 0 2px #ab6d3d4d;color:#78252b;transform:rotate(-8deg);font:italic 600 clamp(17px,1.7vw,23px)/1.2 var(--serif)}
+.ul-tag:before{content:"";position:absolute;top:calc(50% - 5px);left:9px;width:6px;height:6px;border:2px solid #ac7234;border-radius:100%;background:#780e19}
+.ul-tag:after{content:"";position:absolute;top:calc(50% - 6px);right:calc(100% - 14px);width:74px;height:5px;border-radius:9px;background:#a4292b;border-block:1px solid #f1975c;transform:rotate(5deg)}
+.ul-letter{grid-area:1/1;display:grid;align-content:center;justify-items:start;padding:clamp(28px,3vw,54px);padding-right:clamp(20px,2.4vw,48px)}
+.ul-mark{display:flex;align-items:center;gap:10px;font:700 11px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.2em;color:var(--wine)}
+.ul-mark svg{width:26px}
+.ul-letter #ul-title{font:500 clamp(35px,3.55vw,59px)/1.06 var(--serif);text-wrap:balance;color:var(--ink-brown);letter-spacing:-.036em;margin:19px 0 14px}
+.ul-letter p{font:450 clamp(15px,1.13vw,18px)/1.55 var(--sans);max-width:45ch;margin:0;color:#583b33;text-wrap:pretty}
+.ul-sign{justify-self:end;align-self:start;margin:5px 4px 0 0;transform:rotate(-3deg);font:italic 500 20px/1.45 var(--serif);color:var(--wine)}
+.ul-sign span{font:24px/1 Georgia,serif}
+.ul-links{display:flex;gap:2px 18px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.ul-links button{font:650 14px/1.15 var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}
+.ul-play{border-radius:30px;background:var(--wine);color:#fff7e2;box-shadow:0 3px 10px #5516292b;padding:12px 19px}
+.ul-play svg{fill:currentColor;width:16px;height:16px}
+.ul-play:hover{background:#671d26}
+.ul-radar{color:#672529;padding:5px 2px}
+.ul-radar:hover{text-decoration:underline;text-underline-offset:4px}
+.ul-radar span{font-size:18px}
+.ul-house{margin:-6px 0 18px}
+.ul-house summary,.cc-return-desk summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:42px;padding:10px 0}
+.ul-house summary{text-align:center;font-size:13px}
+.cc-return-desk>.admin-card-note,.cc-return-desk details p{margin:8px 0 14px}
+@media(max-width:1020px) {
+  .ul-letter{padding:30px 21px 30px 26px}.ul-links{gap:0 11px}.ul-links button{font-size:13px}.ul-play{padding-inline:13px}
+}
+@media(max-width:740px) {
+  .ul-postcard{grid-template-columns:minmax(0,1fr);border-radius:18px}
+  .ul-photo{grid-area:1/1;min-height:0;aspect-ratio:1.75;width:100%}
+  .ul-photo:after{background:radial-gradient(circle at 50% 100%,#fff5dc 4px,transparent 4.6px) 0 100%/13px 10px repeat-x}
+  .ul-stamp{right:12px;top:12px;width:61px;font-size:7px}
+  .ul-stamp b{font-size:13px;padding:0 0 2px}.ul-stamp i{font-size:10px}
+  .ul-tag{font-size:15px;bottom:12%;padding:7px 12px 7px 24px}
+  .ul-duck{width:22%;bottom:0}
+  .ul-letter{grid-area:2/1;padding:20px clamp(19px,6vw,36px) 23px}
+  .ul-letter #ul-title{font-size:clamp(30px,8.35vw,41px);margin:9px 0 11px}
+  .ul-letter p{font-size:15px;line-height:1.46}
+  .ul-mark{font-size:10px}.ul-mark svg{width:21px;height:14px}
+  .ul-links{margin-top:14px;gap:0 16px}.ul-sign{font-size:18px}
+  .ul-house{margin:-12px 0 9px}
+}
+@media(max-width:355px){.ul-links{gap:0 8px}.ul-links button{font-size:12px;gap:4px}.ul-play{padding:10px}.ul-letter p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){body:not(.cc-still) .ul-duck{animation:none}}

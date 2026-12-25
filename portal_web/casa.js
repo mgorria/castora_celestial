@@ -46,10 +46,36 @@
       ${[['map','El mapa','Ocho lugares'],['paper','El Castori Ilustrado','El periódico'],['talk','La tertulia','¿Qué se cuentan?'],['night','Buenas noches','Un cuento al oído']].map(([id,title,copy])=>`<button data-casa="${id}"><span>${art(id)}</span><strong>${title}</strong><small>${copy}</small></button>`).join('')}
     </section>`;
   }
+  function postcard(trip) {
+    const delivered=trip.phase==='delivered';
+    const scene=({forgot:'radar-infinito',outbound:'vaca-arrival-departure',search:'radar-boton',
+      homebound:'vaca-arrival-highway',near:'vaca-arrival-arrival',delivered:'vaca-arrival-arrival'})[trip.phase] || 'radar-infinito';
+    const stamp=new Date(trip.day+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numeric', month:'short',timeZone:'Europe/Madrid'});
+    return `<section class="ul-postcard" aria-labelledby="ul-title">
+      <div class="ul-photo" aria-hidden="true">
+        <img class="ul-scene" src="assets/${scene}.webp" fetchpriority="high" alt="">
+        <span class="ul-stamp"><i>✦</i><b>${ctx.esc(stamp)}</b>Castora</span>
+        <img class="ul-duck" src="assets/anunciador-gorro.webp" alt="">
+        <span class="ul-tag">Para Patita</span>
+      </div>
+      <div class="ul-letter">
+        <div class="ul-mark"><svg viewBox="0 0 32 23" aria-hidden="true"><rect x="1" y="2" width="30" height="19" rx="2"/><path d="M2 3l14 11L30 3M2 20l10-9m18 9-10-9"/></svg>El último lazo</div>
+        <h1 id="ul-title">${ctx.esc(trip.title)}</h1>
+        <p>${ctx.esc(trip.line)}</p>
+        <div class="ul-sign">La Vaca Mágica <span aria-hidden="true">♡</span></div>
+        <div class="ul-links">
+          ${delivered?'<button type="button" class="ul-play" data-vaca-chat>Hablar con la Vaca</button>':
+            `<button type="button" class="ul-play" data-ul-film>${art('play')} Ver el despiste</button>`}
+          <button type="button" class="ul-radar" data-ul-radar>Abrir radar <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+    </section>`;
+  }
   function hero() {
+    const trip = ctx?.mode()==='live' && root.CastoriRegreso;
     if (root.CastoriAnomalia && ctx.mode()==='live' && root.CastoriTormenta)
       return root.CastoriTormenta.poster()+entrance();
-    return `<section class="hero cc-home" aria-labelledby="welcome-title">
+    const house = `<section class="hero cc-home" aria-labelledby="welcome-title">
       <div class="cc-view"><div class="cc-scene">
         <img class="hero-art" alt="" fetchpriority="high">
         <div class="cc-weather" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="--dx:${(i*41)%100}%;--lag:-${(i*73)%120/10}s"></i>`).join('')}</div>
@@ -67,7 +93,9 @@
         <div class="hero-buttons">${root.CastoriVisitaHoy ? '<button class="button" data-vaca-chat>Leer su carta</button>' : '<button class="button" data-chat="mimosuga">¿Charlamos un ratito?</button>'}<button class="text-button" id="discover-friends">Ver a mis amigos</button></div>
       </div>
       <button class="hero-caption" data-casa="window" aria-label="Ver la casa a otras horas"></button>
-    </section>${entrance()}`;
+    </section>`;
+    return trip ? postcard(trip)+entrance()+
+      `<details class="ul-house"><summary>Asomarme a la casa del árbol</summary>${house}</details>` : house+entrance();
   }
   function paint() {
     clearTimeout(timer);
@@ -140,6 +168,12 @@
   function click(event) {
     const b=event.target.closest('button');
     if(!b || b.disabled || doc.body.dataset.access!=='open')return;
+    if ((b.hasAttribute('data-ul-film') || b.hasAttribute('data-ul-radar')) && ctx.mode()==='live' && root.CastoriRegreso) {
+      if(root.location.hash!=='#radar')root.history.pushState(null,'','#radar');
+      root.CastoriTormenta.openRadar();
+      if (b.hasAttribute('data-ul-film')) root.CastoriRadarChaos.play();
+      return;
+    }
     if (b.hasAttribute('data-christmas-motion')) setTimeout(syncMotion);
     const {casa,place,hour,recipe,order}=b.dataset;
     if(casa)open(casa);

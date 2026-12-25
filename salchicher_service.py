@@ -13,7 +13,7 @@ from character_voice import character_instructions, visit_memory
 from salchicher_copy import REPLIES, assistant_texts, select_reply
 from salchicher_triage import urgent_signal
 from salchicher_vademecum import CARE, DIAGNOSES, catalog_for_prompt, render_storybook
-from vaca_visit import visit_arrived
+from vaca_visit import current_trip, visit_arrived
 
 logger = logging.getLogger("control-castora.salchicher")
 LORE_FILE = Path(__file__).parent / "lore" / "personajes" / "doctor-salchicher.md"
@@ -91,6 +91,11 @@ def _about_visit(text):
     return bool(re.search(r"\b(?:vaca magica|mugidora|patitos anunciadores)\b", normalized(text)))
 
 
+def _about_parcel(text):
+    return bool(re.search(r"\b(?:la vaca|mugidora|patitos? anunciadores?)\b", normalized(text))
+                and re.search(r"\b(?:regalo|paquete|lazo|despiste|castora|volver|vuelta|olvidado)\b", normalized(text)))
+
+
 def _social_intent(text):
     """Only complete social turns bypass selection; a new concern still gets read."""
     value = re.sub(r"[¡!¿?.,;:…]+", " ", normalized(text)).strip()
@@ -142,6 +147,10 @@ def render_decision(data: dict[str, Any], asked: list[str], *, history=None, sty
         return select_reply("identity", style), []
     if action == "chat":
         current = _current_turn(history)
+        if _about_parcel(current) and (trip := current_trip()):
+            if trip["phase"] == "delivered":
+                return "Ya tienes el último regalo, Patita. A la Mugidora aún le duran los coloretes del abrazo.", []
+            return f"Me acaba de llegar una postal de la Mugidora, Patita. Te la leo. «{trip['line']}»", []
         intent = _social_intent(current)
         if not intent and _about_visit(current) and visit_arrived():
             intent = "cow_visit"
@@ -309,7 +318,7 @@ Ejemplo JSON de una receta, sin copiarlo en todas las consultas:
 "detail":"sleepy_bookmark"},"care":[{"id":"whisper_library","flourish":"paw_seal"},
 {"id":"bear_relay","flourish":"bear_envelope"}],"opening":"bookmark","closing":"glasses"}.
 """
-    if _about_visit(current) and (memory := visit_memory()):
+    if (_about_visit(current) or _about_parcel(current)) and (memory := visit_memory()):
         instructions += memory + ("Elige chat si solo habla de la visita de la Mugidora. "
                                   "Si pide cuidados, da prioridad a esa petición.")
     payload = {"persona": persona,

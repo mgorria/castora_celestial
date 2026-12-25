@@ -181,3 +181,27 @@ body .decoration-review [data-radar-anomaly=true].rmc-active .vaca-forecast-day[
 @media(max-width:370px){
   .cc-review[data-radar-anomaly=true]>summary img {display:none}
 }
+/* A radio signal from the missing parcel's voyage. */
+.cc-review[data-radar-return]>summary {
+  color:#fff1d2;border-radius:14px;padding:13px clamp(9px,2vw,22px);border:1px solid #d6b17a;
+  background:radial-gradient(ellipse at 0% 50%,#1d6a6499,transparent 58%),linear-gradient(115deg,#113a40,#15273a);
+  box-shadow:inset 0 0 0 3px #19313b,inset 0 0 0 4px #ffda9266;
+}
+.cc-review[data-radar-return]>summary img {background:#fff1c8;border:1px solid #ffc981}
+.cc-review[data-radar-return]>summary span small {color:#b6ecdc;text-wrap:pretty}
+.cc-review[data-radar-return]>summary [data-radar-summary] {color:#ffdd9f;text-align:center}
+.cc-review[data-radar-return]>summary [data-radar-summary]::before {
+  display:block;content:'SEÑAL';font:650 .7rem/1.3 var(--sans);letter-spacing:.1em;color:#a6e5dc;
+}
+[data-radar-return] .rmc-live {
+  background:radial-gradient(ellipse at 0 100%,#2476717d,transparent 60%),linear-gradient(112deg,#183244,#112333);
+}
+[data-radar-return] .rmc-live [data-live-kind] {color:#9ff0e0}
+[data-radar-return] .rmc-digits strong {color:#ffdd98;text-shadow:0 0 22px #ffbf6638}
+[data-radar-return=delivered] .rmc-live {grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+@media(max-width:780px){
+  [data-radar-return=delivered] .rmc-live {grid-template-columns:1fr}
+}
+@media(max-width:370px){
+  .cc-review[data-radar-return]>summary img {display:none}
+}

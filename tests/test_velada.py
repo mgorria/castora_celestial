@@ -162,6 +162,71 @@ class VeladaTests(unittest.TestCase):
                     replay = v.delivery(talk_key, {talk_key: stamp}, later)
                     self.assertEqual(replay['item'], new_talk['item'])
 
+    def test_return_has_13_dated_columns_and_openings_in_the_original_daily_slots(self):
+        first = datetime(2026, 12, 25, tzinfo=v.MADRID)
+        columns, openings = set(), set()
+        original = json.dumps(v.catalogue())
+        for offset in range(-1, 14):
+            now = (first + timedelta(days=offset)).astimezone(timezone.utc)
+            day, edition, book, reply = v.schedule(now)
+            with self.subTest(day=day):
+                base = v.catalogue()['issues'][edition]
+                paper = v.delivery('paper', {}, now)
+                talk = v.delivery('talk', {}, now)
+                self.assertEqual(paper['index'], edition)
+                self.assertEqual(talk['index'], edition)
+                for field in ('headline', 'lead', 'section', 'portrait', 'brief', 'caption'):
+                    self.assertEqual(paper['item'][field], base[field])
+                self.assertEqual(talk['item']['title'], base['title'])
+                self.assertEqual(talk['reply'], reply)
+                self.assertEqual(talk['answer'][:2], base['choices'][reply - 1][:2])
+                self.assertEqual(v.delivery('night', {}, now)['book'], v.catalogue()['books'][book])
+                column, lines = paper['item']['column'], talk['item']['lines']
+                if offset in (-1, 13):
+                    self.assertEqual(column, base['column'])
+                    self.assertEqual(lines, base['lines'])
+                    continue
+                self.assertNotEqual(column, base['column'])
+                self.assertEqual(len(lines), len(base['lines']) + 2)
+                self.assertEqual(lines[-1], base['lines'][-1])
+                for voice, text in lines[:2]:
+                    self.assertIn(voice, 'cmvsd')
+                    self.assertTrue(text.strip())
+                columns.add(column[0])
+                openings.add(lines[0][1])
+                later = now + timedelta(hours=23, minutes=59)
+                self.assertEqual(v.delivery('paper', {}, later), paper)
+                self.assertEqual(v.delivery('talk', {}, later), talk)
+        self.assertEqual(len(columns), 13)
+        self.assertEqual(len(openings), 13)
+        self.assertEqual(json.dumps(v.catalogue()), original)
+
+    def test_early_handover_stops_new_clippings_but_preserves_stitched_ones(self):
+        before = datetime(2026, 12, 30, 23, 5, tzinfo=timezone.utc)  # 31st in Madrid
+        handover = before + timedelta(hours=3)
+        delivered = handover.isoformat()
+        later = handover + timedelta(days=40)
+        for kind, key in [('paper', 'paper-20261231'), ('talk', 'talk-72-1'), ('talk', 'talk-72')]:
+            with self.subTest(key=key):
+                self.assertIsNone(v.delivery(key, {}, later, delivered_at=delivered))
+                saved = v.delivery(kind, {}, before)
+                if key == 'talk-72-1':
+                    saved['choice'] = 1
+                elif key == 'talk-72':
+                    saved.update(reply=0, answer=None)
+                stitched = {key: before.isoformat()}
+                self.assertEqual(v.delivery(key, stitched, later, delivered_at=delivered), saved)
+                regular = v.delivery(kind, {}, handover, delivered_at=delivered)
+                self.assertNotEqual(saved['item'], regular['item'])
+                self.assertEqual(v.delivery(kind, stitched, handover, delivered_at=delivered), regular)
+                self.assertEqual(v.delivery(key, {key: delivered}, later, delivered_at=delivered)['item'],
+                                 regular['item'])
+        for days in range(7):
+            now = handover + timedelta(days=days)
+            base = v.catalogue()['issues'][v.schedule(now)[1]]
+            self.assertEqual(v.delivery('paper', {}, now, delivered_at=delivered)['item']['column'], base['column'])
+            self.assertEqual(v.delivery('talk', {}, now, delivered_at=delivered)['item']['lines'], base['lines'])
+
     def test_existing_bookmarks_keep_original_text_and_selected_ending(self):
         now = datetime(2027, 1, 15, 21, tzinfo=v.MADRID)
         stored = dict.fromkeys(['paper-20261215', 'night-0', 'talk-0-2', 'talk-0', 'clock'])

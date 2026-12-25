@@ -1,0 +1,43 @@
+/* The storybook shares the radar's native dialog and accessible controls. */
+dialog.rmc-film.dp-film {
+  border-color:#e4b575;
+  background:#39172c;
+  box-shadow:0 20px 90px #130a1ccc,0 0 42px #bd3b4722;
+}
+.dp-film::backdrop {background:#140d20eb}
+.dp-film .rmc-cinema {background:radial-gradient(ellipse at 48% 68%,#9b414256,transparent 71%),#34162b}
+.dp-film .rmc-cinema header {border-bottom:1px solid #deb66961}
+.dp-film .rmc-cinema header span {letter-spacing:.14em;color:#ffe4a8}
+.dp-film .rmc-cinema button {background:#492039;border-color:#aa7765}
+.dp-film .rmc-cinema button:hover {background:#672744;border-color:#ffe8b1}
+.dp-film .rmc-cinema button[data-rmc-next] {background:#ffe0a2;color:#461e2b;border-color:#dabb7d}
+.dp-film .rmc-cinema button[data-rmc-audio][aria-pressed=true] {border-color:#fbc09e;color:#ffe4bb}
+.dp-stage {position:relative;overflow:hidden;width:100%;aspect-ratio:1.88;max-height:56dvh;background:#21152c}
+.dp-stage canvas {display:block;width:100%;height:100%;position:absolute;inset:0}
+.dp-stage::after {position:absolute;content:"";inset:0;pointer-events:none;box-shadow:inset 0 -45px 39px -32px #281427ee,inset 0 0 32px #47192944}
+.dp-stage .rmc-progress {inset:auto 9% 4%;width:auto;gap:6px}
+.dp-stage .rmc-progress::before {background:#fff5da55}
+.dp-film .rmc-cinema section {padding:17px 22px 8px;min-height:130px}
+.dp-film .rmc-cinema footer {padding:6px 20px 16px}
+body dialog.dp-film .rmc-cinema p {max-width:54ch}
+@media(max-width:780px) {
+  .dp-stage {aspect-ratio:1.28}
+  .dp-film .rmc-cinema header {gap:5px;padding:8px 13px}
+  .dp-film .rmc-cinema header span {font-size:.77rem;letter-spacing:.08em}
+  .dp-film .rmc-cinema section {min-height:146px;padding:15px 14px 6px}
+  .dp-film .rmc-cinema footer {padding:5px 12px 12px}
+  body dialog.dp-film .rmc-cinema h2 {font-size:clamp(1.38rem,5.4vw,1.8rem)}
+  body dialog.dp-film .rmc-cinema p {font-size:1.05rem;line-height:1.35;margin-top:8px}
+}
+@media(max-width:540px) and (orientation:portrait) {
+  .dp-stage {aspect-ratio:1;max-height:calc(94dvh - 298px);min-height:170px}
+  .dp-film .rmc-cinema footer {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  .dp-film .rmc-cinema footer button {padding:8px 11px;font-size:.86rem}
+  .dp-film .rmc-cinema footer [data-rmc-audio] {min-height:40px;margin-right:auto;border:1px solid #aa7765;text-decoration:none}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .dp-stage {height:calc(95dvh - 55px);max-height:none;aspect-ratio:auto;grid-row:2/4}
+  .dp-film .rmc-cinema section {min-height:0;padding:10px 12px}
+  .dp-film .rmc-cinema footer {padding:4px 8px 12px}
+  .dp-film .rmc-cinema footer button {padding-inline:10px}
+}

@@ -28,6 +28,7 @@ from telegram.ext import (
 from telegram.request import HTTPXRequest
 
 import database
+import vaca_visit
 from character_voice import has_out_of_character_language
 from private_context import context_for
 from salchicher import Salchicher
@@ -3009,6 +3010,7 @@ async def main() -> None:
     acquire_single_instance_lock()
     _ = owner_chat_id()
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+    vaca_visit.delivery_reader = lambda: load_data().get("return_delivered_at")
 
     if STARTUP_DELAY_SECONDS > 0:
         logger.info("Esperando %s segundos antes de iniciar polling", STARTUP_DELAY_SECONDS)

@@ -14,7 +14,7 @@ PUBLIC_GET = ("state", "events", "request", "history", "stories", "story", "cons
 PUBLIC_POST = ("message", "callback", "consultation-action", "consultation-message", "read",
                "push-subscribe", "push-unsubscribe", "stitch", "anunciadores", "interferencia")
 ADMIN_GET = ("admin-state", "admin-events", "admin-invitation", "admin-owner-invitation", "admin-auth", "admin-cinema")
-ADMIN_POST = ("admin-action", "admin-callback", "admin-invitation", "admin-owner-invitation", "admin-auth", "admin-cinema")
+ADMIN_POST = ("admin-action", "admin-callback", "admin-invitation", "admin-owner-invitation", "admin-auth", "admin-cinema", "admin-return")
 ASSET_EXTENSIONS = {".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ico", ".webmanifest"}
 LOGGABLE_API_PATHS = frozenset(
     "/api/bridge/" + route for route in PUBLIC_GET + PUBLIC_POST + ADMIN_GET + ADMIN_POST

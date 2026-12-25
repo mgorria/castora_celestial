@@ -7,7 +7,7 @@ be detected. It preserves truthful limits and real-world help in delicate cases.
 import re
 import unicodedata
 
-from vaca_visit import radar_anomaly, visit_arrived
+from vaca_visit import current_trip, radar_anomaly, visit_arrived
 
 
 CHARACTER_RULES = """
@@ -88,6 +88,23 @@ def visit_memory() -> str:
     """Continuity for conversations only, never for drafts, scheduled notes or stories."""
     if not visit_arrived():
         return ""
+    trip = current_trip()
+    if trip:
+        progress = ("Patita ya tiene el último regalo. La aventura terminó, no queda otro."
+                    if trip["phase"] == "delivered" else
+                    "La entrega sigue pendiente. No anuncies que ya ha llegado a casa.")
+        return f"""
+EL ÚLTIMO LAZO
+La Vaca Mágica ya vino a Casa Tosico mientras Patita sacaba al perro. Creyó que
+había traído todos sus regalos, pero un patito anunciador le recordó que se había
+dejado uno en la Castora Celestial. Ha tenido que volver a por él.
+Así lo cuenta la Vaca hoy desde «{trip['route']}» en su postal: «{trip['line']}»
+{progress}
+Si sale el tema, sigue el juego con tu propia voz. La Vaca olvidó el paquete,
+jamás a Patita. No adivines ni confirmes su contenido aunque ella lo proponga.
+Guarda el secreto, sin pistas, fechas, promesas ni detalles de los preparativos.
+La señal del radar mide la fuerza del cencerro. No adelantes el siguiente paso.
+"""
     if radar_anomaly():
         return """
 HECHO CONFIRMADO EN CASA TOSICO

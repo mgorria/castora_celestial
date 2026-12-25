@@ -65,6 +65,9 @@
   function updateControls() {
     if (!controls) return;
     controls.hidden = !active || doc.body.dataset.access !== 'open';
+    const title = controls.querySelector('.christmas-controls-title strong');
+    if (title) title.textContent = root.CastoriRegreso && root.CastoriRegreso.phase !== 'delivered'
+      ? 'El cencerro anda de viaje' : 'El cascabeleo está en casa';
     const soundButton = controls.querySelector('[data-christmas-sound]');
     soundButton.textContent = soundMuted ? 'Activar sonido' : 'Silenciar efectos';
     soundButton.setAttribute('aria-label', soundMuted ? 'Activar sonido de la casa y cascabeles' : 'Silenciar efectos de la casa y cascabeles');

@@ -104,6 +104,38 @@ class SharedHouseTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.bridge.tasks)
         self.assertTrue(all(not app.updates for app in self.apps.values()))
 
+    async def test_confirm_return_in_the_unlocked_desk_once_for_both_sites(self):
+        body = {"action": "delivered"}
+        transports = (("/castori-web/", OWNER, SANDRA),
+                      ("/api/bridge/", {"Cookie": COOKIE + "=owner", "Origin": ORIGIN},
+                       {"Cookie": COOKIE + "=sandra", "Origin": ORIGIN}))
+        with patch("web_bridge.datetime", wraps=datetime) as clock:
+            clock.now.return_value = datetime(2027, 1, 6, 8, tzinfo=timezone.utc)
+            for prefix, owner, reader in transports:
+                for headers, status in ((owner, 423), (reader, 403)):
+                    result = await self.client.post(prefix + "admin-return", json=body, headers=headers)
+                    self.assertEqual(result.status, status)
+                state = await (await self.get("state", reader, prefix)).json()
+                self.assertEqual(state["return_trip"]["phase"], "near")
+            self.access.status.return_value["unlocked"] = True
+            self.accounts.desk_status.return_value["unlocked"] = True
+            url = "/castori-web/admin-return"
+            for bad in ({"action": "next"}, dict(body, day="2027-01-06"), {}):
+                self.assertEqual((await self.client.post(url, json=bad, headers=OWNER)).status, 400)
+            self.assertNotIn("return_delivered_at", self.data)
+            for prefix, owner, reader in transports:
+                result = await self.client.post(prefix + "admin-return", json=body, headers=owner)
+                self.assertEqual(result.status, 200)
+                state = await (await self.get("state", reader, prefix)).json()
+                self.assertEqual(state["return_trip"]["phase"], "delivered")
+                self.assertNotIn("return_delivered_at", state)
+                self.assertEqual(self.data["return_delivered_at"], "2027-01-06T08:00:00+00:00")
+                clock.now.return_value = datetime(2027, 1, 6, 10, tzinfo=timezone.utc)
+            clock.now.return_value = datetime(2027, 1, 12, 8, tzinfo=timezone.utc)
+            self.assertEqual((await self.client.post(url, json=body, headers=OWNER)).status, 409)
+        self.assertFalse(self.bridge.tasks)
+        self.assertTrue(all(not app.updates for app in self.apps.values()))
+
     async def test_cinema_uses_both_desk_locks_and_hides_every_future_scene(self):
         scene = {"action": "schedule", "id": "secret-clock-1234", "kind": "visita",
                  "at": "2098-01-06T08:30", "note": "Prueba de una sorpresa"}
