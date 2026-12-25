@@ -273,7 +273,7 @@
   }
   function clearAccountContent(keepNotifications = false) {
     window.CastoriVacaArrival?.stop();
-    window.CastoriDecorationReview?.unmount(); window.CastoriMystery?.unmount(true);
+    window.CastoriDecorationReview?.unmount();
     connectVersion++; stopPolling(); clearLiveState(keepNotifications); sending.clear(); callbackBusy.clear(); serverState = { characters: [], wishes: [] }; actorKey = undefined;
     main.innerHTML = ''; document.getElementById('friend-nav').innerHTML = ''; document.getElementById('connection-banner').innerHTML = ''; document.getElementById('modal-content').innerHTML = ''; closeMenu();
   }
@@ -321,7 +321,6 @@
   function card(id) { return `<button class="character-card ${unreadCount(id) ? 'has-unread' : ''}" data-chat="${id}"><div class="portrait-wrap">${portrait(id)}${unreadBadge(unreadCount(id), 'card-unread')}</div><h3>${esc(characters[id].name)}</h3><p>${esc(window.CastoriVisitaHoy ? visitNotes[id] : details[id].short)}</p><span class="card-bottom">${esc(ready(id) ? (id === 'salchicher' ? 'Visitar el consultorio' : id === 'vaca' ? 'Charlar con la Vaca' : 'Entrar a charlar') : status(id))} ${icon('arrow')}</span></button>`; }
   function mountHomeDetails() {
     window.CastoriDecorationReview?.mount(main.querySelector('[data-decoration-review]'));
-    window.CastoriMystery?.mount(main.querySelector('[data-seasonal-mystery]'));
     window.CastoriChristmas?.refresh();
     window.CastoriCasa?.mount();
     window.CastoriAnunciadores?.sync();
@@ -329,8 +328,7 @@
   function home() {
     const review = window.CastoriDecorationReview?.render();
     const special = mode === 'live' && (window.CastoriAnomalia || window.CastoriRegreso);
-    const mystery = window.CastoriMystery?.render() || '';
-    return `${window.CastoriVacaArrival?.render() || ''}${unreadOverview()}<div data-cinema-home></div>${window.CastoriCasa?.hero() || ''}${special ? '' : mystery}${review ? `<details class="cc-review"><summary><img src="assets/vaca-v2.png" alt=""><span>${special ? 'Radar de pezuñas' : 'Radar de pezuñas y veredicto de la Vaca'}<small>${window.CastoriRegreso ? esc(window.CastoriRegreso.route) + ' · El último lazo' : 'Casa Tosico · Recorrido y próximas órbitas'}</small></span></summary>${review}</details>` : ''}${special ? mystery : ''}<section id="our-friends"><div class="section-heading"><div><h2>¿Con quién te apetece hablar?</h2><p>Tu pequeño universo, con todas sus historias.</p></div><span class="aside-note">Siempre hay una silla para ti.</span></div><div class="character-grid">${orderedIds().map(card).join('')}</div></section><div class="below-home"><button class="story-feature" data-story="${stories[0].id}"><span class="mini-book">${icon('book')}</span><span><span class="eyebrow">UN CUENTO PARA TI</span><h3>${esc(stories[0].title)}</h3><p>Una historia de bienvenida, guardada para ti.</p></span>${icon('arrow')}</button><div class="daily-note"><span>✧</span><div><span class="eyebrow">UNA COSITA PARA RECORDAR</span><blockquote>Lo bonito también está<br>en los días normales.</blockquote></div></div></div>`;
+    return `${window.CastoriVacaArrival?.render() || ''}${unreadOverview()}<div data-cinema-home></div>${window.CastoriCasa?.hero() || ''}${review ? `<details class="cc-review"><summary><img src="assets/vaca-v2.png" alt=""><span>${special ? 'Radar de pezuñas' : 'Radar de pezuñas y veredicto de la Vaca'}<small>${window.CastoriRegreso ? esc(window.CastoriRegreso.route) + ' · El último lazo' : 'Casa Tosico · Recorrido y próximas órbitas'}</small></span></summary>${review}</details>` : ''}<section id="our-friends"><div class="section-heading"><div><h2>¿Con quién te apetece hablar?</h2><p>Tu pequeño universo, con todas sus historias.</p></div><span class="aside-note">Siempre hay una silla para ti.</span></div><div class="character-grid">${orderedIds().map(card).join('')}</div></section><div class="below-home"><button class="story-feature" data-story="${stories[0].id}"><span class="mini-book">${icon('book')}</span><span><span class="eyebrow">UN CUENTO PARA TI</span><h3>${esc(stories[0].title)}</h3><p>Una historia de bienvenida, guardada para ti.</p></span>${icon('arrow')}</button><div class="daily-note"><span>✧</span><div><span class="eyebrow">UNA COSITA PARA RECORDAR</span><blockquote>Lo bonito también está<br>en los días normales.</blockquote></div></div></div>`;
   }
   function demoHistory(id) {
     if (id === 'corte') return [];

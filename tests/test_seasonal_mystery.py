@@ -47,7 +47,7 @@ class CurrentCampaignTests(unittest.TestCase):
         self.assertEqual([entry["release_at"] for entry in calendar["entries"]],
                          [f"2026-12-{day:02d}T00:00:00+01:00" for day in DAYS])
         self.assertEqual(calendar["finale_at"], calendar["entries"][-1]["release_at"])
-        self.assertEqual(calendar["expires_at"], "2027-01-11T00:00:00+01:00")
+        self.assertEqual(calendar["expires_at"], "2026-12-25T00:00:00+01:00")
         self.assertTrue({entry["id"] for entry in calendar["entries"]}.isdisjoint({f"{i:02d}" for i in range(1, 8)}))
         for count, entry in enumerate(calendar["entries"], 1):
             instant = at(entry["release_at"])
@@ -60,6 +60,13 @@ class CurrentCampaignTests(unittest.TestCase):
         self.assertTrue(after["closed"])
         self.assertIsNone(after["next_unlock_at"])
         self.assertEqual(len(seasonal_mystery.public_snapshot(at("2026-12-24T12:00:00+01:00"))["entries"]), 7)
+
+    def test_open_tabs_receive_an_empty_archive_from_christmas_onwards(self):
+        for instant in ("2026-12-24T23:00:00+00:00", "2027-01-06T09:00:00+01:00"):
+            result = seasonal_mystery.public_snapshot(at(instant))
+            self.assertFalse(result["visible"])
+            self.assertEqual(result["entries"], [])
+            self.assertIsNone(result["next_unlock_at"])
 
 
 class MysteryCalendarTests(unittest.TestCase):

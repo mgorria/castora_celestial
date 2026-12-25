@@ -629,7 +629,7 @@ Mimosuga, Vaca y Corte reciben únicamente el contexto de la conversación actua
 
 La portada publica el **5,1/10**, primer aprobado de Casa Tosico, desde el cierre del plazo del 1 de diciembre de 2026. La Vaca lo celebra y el termómetro marca el 51 %. La previsión del radar conserva su pico del 80 % el 1 de diciembre y su ventana de días próximos.
 
-`seasonal_mystery.json` sustituye la campaña anterior por siete sobres que se abren los días **5, 8, 11, 14, 17, 19 y 21 de diciembre de 2026**, a medianoche de Madrid. El 21 cierra las pistas, sin prometer ni confirmar una entrega. El servidor filtra sobres futuros y soluciones; el navegador recibe sólo las cartas ya abiertas. La serie se retira el 11 de enero de 2027.
+El gabinete de los siete sellos se retiró de la portada el 25 de diciembre de 2026. El servidor conserva el calendario en `seasonal_mystery.json` y devuelve el archivo vacío a las pestañas que aún tengan abierta la versión anterior.
 
 ## Avisos de mensajes sin leer
 

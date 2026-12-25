@@ -41,7 +41,6 @@
     anunciadores: (day, signal) => request('/anunciadores', { body: { day }, signal }),
     interferencia: (day, signal) => request('/interferencia', { body: { day }, signal }),
     stitch: (id, keep) => request('/stitch', { body: { id, keep } }),
-    seasonalMystery: signal => request('/seasonal-mystery', { signal }),
     cinema: (id, signal) => request('/cinema' + (id == null ? '' : '?id=' + encodeURIComponent(id)), { signal }),
     adminCinema: signal => request('/admin-cinema', { signal }),
     adminCinemaAction: body => request('/admin-cinema', { body }),
